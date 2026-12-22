@@ -5,6 +5,7 @@ requests only through `js/core/api.js` and keeps no Supabase service key.
 
 ## Run locally
 
+
 Use Node.js 20 or newer. From this directory:
 
 ```powershell

@@ -1,0 +1,412 @@
+﻿// Admin account management with search, editing, disabling, and CSV import.
+import { apiRequest } from "../core/api.js";
+import { getProfile } from "../core/auth.js";
+import { initPage } from "../core/page.js";
+import { showToast } from "../core/toast.js";
+
+const pageSize = 25;
+const tableBody = document.getElementById("users-table-body");
+const filterForm = document.getElementById("users-filter-form");
+const feedback = document.getElementById("users-feedback");
+const paginationLabel = document.getElementById("users-pagination-label");
+const previousButton = document.getElementById("users-previous");
+const nextButton = document.getElementById("users-next");
+const userDialog = document.getElementById("user-dialog");
+const userForm = document.getElementById("user-form");
+const userFeedback = document.getElementById("user-form-feedback");
+const saveUserButton = document.getElementById("save-user");
+const userPasswordField = document.getElementById("user-password-field");
+const importDialog = document.getElementById("import-dialog");
+const importForm = document.getElementById("import-form");
+const importFeedback = document.getElementById("import-feedback");
+const importReport = document.getElementById("import-report");
+const importButton = document.getElementById("submit-import");
+const disableDialog = document.getElementById("disable-dialog");
+const disableFeedback = document.getElementById("disable-feedback");
+const confirmDisableButton = document.getElementById("confirm-disable");
+
+let page = 1;
+let totalPages = 1;
+let currentUsers = [];
+let editingUserId = null;
+let changingUserId = null;
+let targetActiveStatus = false;
+let latestRequest = 0;
+
+function setButtonBusy(button, busy, label) {
+    button.disabled = busy;
+    button.classList.toggle("is-loading", busy);
+    if (busy) button.setAttribute("aria-busy", "true");
+    else button.removeAttribute("aria-busy");
+    const text = button.querySelector("span:last-child");
+    if (text) {
+        if (busy) button.dataset.idleLabel = text.textContent;
+        text.textContent = busy ? label : button.dataset.idleLabel || label;
+    }
+}
+
+function setTableMessage(message, { isError = false, retry = false } = {}) {
+    tableBody.replaceChildren();
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    const state = document.createElement("div");
+    state.className = "empty-state";
+    const icon = document.createElement("span");
+    icon.className = "empty-state-icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = isError ? "!" : "*";
+    const title = document.createElement("h2");
+    title.className = "empty-state-title";
+    title.textContent = isError ? "Could not load users" : "No users found";
+    const description = document.createElement("p");
+    description.className = "empty-state-description";
+    description.textContent = message;
+    state.append(icon, title, description);
+    if (retry) {
+        const button = document.createElement("button");
+        button.className = "button button-secondary";
+        button.type = "button";
+        button.textContent = "Try again";
+        button.addEventListener("click", () => loadUsers());
+        state.append(button);
+    }
+    cell.append(state);
+    row.append(cell);
+    tableBody.append(row);
+}
+
+function setLoading() {
+    tableBody.replaceChildren();
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 5;
+    const skeletons = document.createElement("div");
+    skeletons.className = "users-skeleton-row";
+    for (let index = 0; index < 5; index += 1) {
+        const skeleton = document.createElement("span");
+        skeleton.className = "skeleton skeleton-line";
+        skeletons.append(skeleton);
+    }
+    cell.append(skeletons);
+    row.append(cell);
+    tableBody.append(row);
+    feedback.textContent = "Loading accounts...";
+}
+
+function makeAction(label, className, onClick, ariaLabel) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.textContent = label;
+    button.setAttribute("aria-label", ariaLabel);
+    button.addEventListener("click", onClick);
+    return button;
+}
+
+function renderUsers(users) {
+    tableBody.replaceChildren();
+    if (users.length === 0) {
+        setTableMessage("Try a different search or filter, or create a new account.");
+        return;
+    }
+
+    for (const user of users) {
+        const row = document.createElement("tr");
+        const nameCell = document.createElement("td");
+        const nameWrap = document.createElement("div");
+        nameWrap.className = "user-name-cell";
+        const name = document.createElement("strong");
+        name.textContent = user.full_name || "Unnamed user";
+        const email = document.createElement("span");
+        email.textContent = user.email || "";
+        nameWrap.append(name, email);
+        nameCell.append(nameWrap);
+
+        const roleCell = document.createElement("td");
+        roleCell.className = "user-role";
+        roleCell.textContent = user.role || "Not set";
+        const codeCell = document.createElement("td");
+        codeCell.textContent = user.student_code || "Not set";
+        const statusCell = document.createElement("td");
+        const status = document.createElement("span");
+        status.className = user.is_active ? "badge status-approved" : "badge status-rejected";
+        status.textContent = user.is_active ? "Active" : "Disabled";
+        statusCell.append(status);
+        const actionsCell = document.createElement("td");
+        const actions = document.createElement("div");
+        actions.className = "table-actions";
+        actions.append(makeAction("Edit", "button button-secondary", () => openEditDialog(user), `Edit ${user.full_name}`));
+        if (user.id !== getProfile()?.id) {
+            const actionLabel = user.is_active ? "Disable" : "Enable";
+            const actionClass = user.is_active ? "button button-danger" : "button button-secondary";
+            actions.append(makeAction(actionLabel, actionClass, () => openStatusDialog(user, !user.is_active), `${actionLabel} ${user.full_name}`));
+        }
+        actionsCell.append(actions);
+        row.append(nameCell, roleCell, codeCell, statusCell, actionsCell);
+        tableBody.append(row);
+    }
+}
+
+function readFilters() {
+    const data = new FormData(filterForm);
+    return {
+        search: String(data.get("search") || "").trim(),
+        role: String(data.get("role") || ""),
+        is_active: String(data.get("is_active") || "")
+    };
+}
+
+async function loadUsers() {
+    const requestId = ++latestRequest;
+    setLoading();
+    const filters = readFilters();
+    const params = new URLSearchParams({ page: String(page), limit: String(pageSize) });
+    if (filters.search) params.set("search", filters.search);
+    if (filters.role) params.set("role", filters.role);
+    if (filters.is_active) params.set("is_active", filters.is_active);
+
+    try {
+        const response = await apiRequest(`/users?${params.toString()}`);
+        if (requestId !== latestRequest) return;
+        const result = response.data;
+        currentUsers = Array.isArray(result.items) ? result.items : [];
+        totalPages = Math.max(1, Number(result.total_pages) || 1);
+        page = Number(result.page) || page;
+        renderUsers(currentUsers);
+        feedback.textContent = `${Number(result.total) || 0} account${Number(result.total) === 1 ? "" : "s"}`;
+        paginationLabel.textContent = `Page ${page} of ${totalPages}`;
+        previousButton.disabled = page <= 1;
+        nextButton.disabled = page >= totalPages;
+    } catch (error) {
+        if (requestId !== latestRequest) return;
+        currentUsers = [];
+        feedback.textContent = error.message;
+        paginationLabel.textContent = "Users could not be loaded.";
+        previousButton.disabled = true;
+        nextButton.disabled = true;
+        setTableMessage(error.message, { isError: true, retry: true });
+    }
+}
+
+function clearUserForm() {
+    userForm.reset();
+    userForm.elements.language.value = "en";
+    userForm.elements.role.value = "student";
+    userForm.elements.email.readOnly = false;
+    userForm.elements.role.disabled = false;
+    userForm.elements.password.required = true;
+    userForm.elements.password.value = "";
+    userPasswordField.hidden = false;
+    userFeedback.textContent = "";
+}
+
+function showDialog(dialog) {
+    if (!dialog.open) dialog.showModal();
+}
+
+function openCreateDialog() {
+    editingUserId = null;
+    clearUserForm();
+    document.getElementById("user-dialog-title").textContent = "Create user";
+    document.getElementById("user-dialog-description").textContent = "Create an account for a school user.";
+    saveUserButton.querySelector("span:last-child").textContent = "Create user";
+    showDialog(userDialog);
+    userForm.elements.email.focus();
+}
+
+function openEditDialog(user) {
+    editingUserId = user.id;
+    clearUserForm();
+    document.getElementById("user-dialog-title").textContent = "Edit user";
+    document.getElementById("user-dialog-description").textContent = `Update ${user.full_name || user.email}.`;
+    saveUserButton.querySelector("span:last-child").textContent = "Save changes";
+    userForm.elements.email.value = user.email || "";
+    userForm.elements.email.readOnly = true;
+    userForm.elements.role.disabled = user.id === getProfile()?.id;
+    userForm.elements.password.required = false;
+    userPasswordField.hidden = true;
+    userForm.elements.full_name.value = user.full_name || "";
+    userForm.elements.role.value = user.role || "student";
+    userForm.elements.student_code.value = user.student_code || "";
+    userForm.elements.gender.value = user.gender || "";
+    userForm.elements.phone.value = user.phone || "";
+    userForm.elements.language.value = user.language || "en";
+    showDialog(userDialog);
+    userForm.elements.full_name.focus();
+}
+
+function closeDialog(dialog) {
+    if (dialog.open) dialog.close();
+}
+
+function cleanOptional(value) {
+    const trimmed = String(value || "").trim();
+    return trimmed || null;
+}
+
+userForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    userFeedback.textContent = "";
+    const formData = new FormData(userForm);
+    const payload = {
+        full_name: String(formData.get("full_name") || "").trim(),
+        student_code: cleanOptional(formData.get("student_code")),
+        gender: cleanOptional(formData.get("gender")),
+        phone: cleanOptional(formData.get("phone")),
+        language: String(formData.get("language") || "en")
+    };
+    // Disabled controls are omitted from FormData; omit the protected self-role too.
+    if (!editingUserId || editingUserId !== getProfile()?.id) {
+        payload.role = String(formData.get("role") || "");
+    }
+    if (!editingUserId) {
+        payload.email = String(formData.get("email") || "").trim();
+        payload.password = String(formData.get("password") || "");
+    }
+
+    setButtonBusy(saveUserButton, true, editingUserId ? "Saving..." : "Creating...");
+    try {
+        const response = await apiRequest(editingUserId ? `/users/${encodeURIComponent(editingUserId)}` : "/users", {
+            method: editingUserId ? "PUT" : "POST",
+            body: JSON.stringify(payload)
+        });
+        closeDialog(userDialog);
+        showToast(editingUserId ? "User updated." : "User account created.", "success");
+        await loadUsers();
+        if (response.data?.id) {
+            const updated = currentUsers.find((item) => item.id === response.data.id);
+            if (!updated && page !== 1) {
+                page = 1;
+                await loadUsers();
+            }
+        }
+    } catch (error) {
+        userFeedback.textContent = error.message;
+        showToast(error.message, "error");
+    } finally {
+        setButtonBusy(saveUserButton, false, "Save user");
+    }
+});
+
+function openStatusDialog(user, shouldEnable) {
+    changingUserId = user.id;
+    targetActiveStatus = shouldEnable;
+    disableFeedback.textContent = "";
+    document.getElementById("disable-dialog-title").textContent = shouldEnable ? "Enable this account?" : "Disable this account?";
+    document.getElementById("disable-dialog-copy").textContent = shouldEnable
+        ? `${user.full_name || user.email} will be able to sign in again.`
+        : `${user.full_name || user.email} will no longer be able to sign in.`;
+    confirmDisableButton.textContent = shouldEnable ? "Enable account" : "Disable account";
+    confirmDisableButton.className = shouldEnable ? "button" : "button button-danger";
+    showDialog(disableDialog);
+}
+
+confirmDisableButton.addEventListener("click", async () => {
+    if (!changingUserId) return;
+    confirmDisableButton.disabled = true;
+    confirmDisableButton.classList.add("is-loading");
+    try {
+        await apiRequest(`/users/${encodeURIComponent(changingUserId)}`, {
+            method: "PATCH",
+            body: JSON.stringify({ is_active: targetActiveStatus })
+        });
+        closeDialog(disableDialog);
+        showToast(targetActiveStatus ? "Account enabled." : "Account disabled.", "success");
+        await loadUsers();
+    } catch (error) {
+        disableFeedback.textContent = error.message;
+        showToast(error.message, "error");
+    } finally {
+        confirmDisableButton.disabled = false;
+        confirmDisableButton.classList.remove("is-loading");
+        changingUserId = null;
+    }
+});
+
+importForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    importFeedback.textContent = "";
+    importReport.replaceChildren();
+    importReport.hidden = true;
+    const file = importForm.elements.file.files?.[0];
+    if (!file) {
+        importFeedback.textContent = "Choose a CSV file to import.";
+        return;
+    }
+
+    const body = new FormData();
+    body.append("file", file);
+    setButtonBusy(importButton, true, "Importing...");
+    try {
+        const response = await apiRequest("/users/import", { method: "POST", body });
+        const result = response.data;
+        importFeedback.textContent = `Created ${result.created_count}; failed ${result.failed_count}.`;
+        const failedRows = (result.rows || []).filter((row) => row.status === "failed");
+        for (const item of failedRows) {
+            const line = document.createElement("li");
+            line.textContent = `Row ${item.row}${item.email ? ` (${item.email})` : ""}: ${(item.errors || []).join(" ")}`;
+            importReport.append(line);
+        }
+        importReport.hidden = failedRows.length === 0;
+        if (result.failed_count === 0) {
+            importForm.reset();
+            showToast(`Imported ${result.created_count} user accounts.`, "success");
+        } else {
+            showToast("Import finished with some rows needing attention.", "warning");
+        }
+        await loadUsers();
+    } catch (error) {
+        importFeedback.textContent = error.message;
+        showToast(error.message, "error");
+    } finally {
+        setButtonBusy(importButton, false, "Import users");
+    }
+});
+
+function init() {
+    if (!initPage(["admin"])) return;
+    document.getElementById("open-create-user").addEventListener("click", openCreateDialog);
+    document.getElementById("open-import").addEventListener("click", () => {
+        importForm.reset();
+        importFeedback.textContent = "";
+        importReport.replaceChildren();
+        importReport.hidden = true;
+        showDialog(importDialog);
+    });
+    document.getElementById("close-user-dialog").addEventListener("click", () => closeDialog(userDialog));
+    document.getElementById("cancel-user-dialog").addEventListener("click", () => closeDialog(userDialog));
+    document.getElementById("close-import-dialog").addEventListener("click", () => closeDialog(importDialog));
+    document.getElementById("cancel-import-dialog").addEventListener("click", () => closeDialog(importDialog));
+    document.getElementById("cancel-disable").addEventListener("click", () => closeDialog(disableDialog));
+    userForm.elements.role.addEventListener("change", () => {
+        if (userForm.elements.role.value !== "student") userForm.elements.student_code.value = "";
+    });
+    filterForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        page = 1;
+        loadUsers();
+    });
+    for (const name of ["role", "is_active"]) {
+        filterForm.elements[name].addEventListener("change", () => {
+            page = 1;
+            loadUsers();
+        });
+    }
+    previousButton.addEventListener("click", () => {
+        if (page > 1) {
+            page -= 1;
+            loadUsers();
+        }
+    });
+    nextButton.addEventListener("click", () => {
+        if (page < totalPages) {
+            page += 1;
+            loadUsers();
+        }
+    });
+    loadUsers();
+}
+
+init();
+

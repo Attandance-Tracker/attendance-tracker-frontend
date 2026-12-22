@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/workflows.css">
+    <link rel="stylesheet" href="../css/admin-tools.css">
+    <title>Settings · Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content admin-tool-page">
+                <div class="page-heading">
+                    <p class="text-caption" data-i18n="settingsEyebrow">SCHOOL ADMINISTRATION</p>
+                    <h1 data-i18n="navSettings">Settings</h1>
+                    <p data-i18n="settingsIntro">Update school branding, attendance rules, and alert thresholds.</p>
+                </div>
+                <section class="page-card">
+                    <h2 class="card-title" data-i18n="schoolSettings">School settings</h2>
+                    <section class="empty-state" id="settings-loading" aria-live="polite">
+                        <span class="skeleton skeleton-title"></span><span class="skeleton skeleton-line"></span>
+                    </section>
+                    <section class="empty-state error-state" id="settings-error" hidden>
+                        <h2 class="empty-state-title" data-i18n="settingsUnavailable">Settings are unavailable</h2>
+                        <p id="settings-error-message" class="empty-state-description"></p>
+                        <button class="button button-secondary" id="settings-retry" type="button" data-i18n="tryAgain">Try again</button>
+                    </section>
+                    <form id="settings-form" class="workflow-form settings-form" hidden>
+                        <label class="field-label workflow-wide" for="school-name"><span data-i18n="schoolName">School name</span>
+                            <input id="school-name" name="school_name" type="text" maxlength="160" required>
+                        </label>
+                        <label class="field-label workflow-wide" for="school-logo"><span data-i18n="schoolLogo">School logo</span>
+                            <input id="school-logo" name="logo" type="file" accept="image/jpeg,image/png,image/webp">
+                        </label>
+                        <img id="school-logo-preview" class="school-logo-preview" alt="" hidden>
+                        <label class="field-label" for="late-default"><span data-i18n="lateAfterMinutes">Default late minutes</span>
+                            <input id="late-default" name="late_after_minutes_default" type="number" min="0" max="240" required>
+                        </label>
+                        <label class="field-label" for="minimum-rate"><span data-i18n="minimumAttendanceRate">Minimum attendance rate (%)</span>
+                            <input id="minimum-rate" name="min_attendance_rate" type="number" min="0" max="100" step="0.01" required>
+                        </label>
+                        <label class="field-label" for="face-threshold"><span data-i18n="faceMatchThreshold">Face match threshold</span>
+                            <input id="face-threshold" name="face_match_threshold" type="number" min="0" max="2" step="0.001" required>
+                        </label>
+                        <label class="field-label" for="absence-alert"><span data-i18n="consecutiveAbsenceRule">Consecutive absence alert</span>
+                            <input id="absence-alert" name="consecutive_absence_alert" type="number" min="1" max="365" required>
+                        </label>
+                        <label class="choice workflow-wide">
+                            <input id="geofence-enabled" name="geofence_enabled" type="checkbox">
+                            <span data-i18n="enableGeofence">Enable school geofence</span>
+                        </label>
+                        <label class="field-label" for="geofence-lat"><span data-i18n="latitude">Latitude</span>
+                            <input id="geofence-lat" name="geofence_lat" type="number" min="-90" max="90" step="any">
+                        </label>
+                        <label class="field-label" for="geofence-lng"><span data-i18n="longitude">Longitude</span>
+                            <input id="geofence-lng" name="geofence_lng" type="number" min="-180" max="180" step="any">
+                        </label>
+                        <label class="field-label" for="geofence-radius"><span data-i18n="radiusMetres">Radius (metres)</span>
+                            <input id="geofence-radius" name="geofence_radius_m" type="number" min="1" max="100000">
+                        </label>
+                        <button class="button button-secondary" id="use-current-location" type="button" data-i18n="useCurrentLocation">Use my current location</button>
+                        <label class="choice workflow-wide">
+                            <input id="email-enabled" name="email_notifications_enabled" type="checkbox">
+                            <span data-i18n="emailNotifications">Enable email notifications</span>
+                        </label>
+                        <p class="field-hint workflow-wide" data-i18n="emailProviderNote">Email delivery requires a configured mail provider; in-app notifications remain available.</p>
+                        <button class="button workflow-wide" id="settings-save" type="submit" data-i18n="saveSettings">Save settings</button>
+                    </form>
+                </section>
+
+                <section class="page-card">
+                    <div class="workflow-heading">
+                        <div><h2 class="card-title" data-i18n="schoolHolidays">School holidays</h2><p class="card-description" data-i18n="holidayHelp">Holidays are displayed in monthly reports and skipped when closing sessions.</p></div>
+                    </div>
+                    <form id="holiday-form" class="workflow-form admin-holiday-form">
+                        <label class="field-label" for="holiday-date"><span data-i18n="date">Date</span><input id="holiday-date" type="date" required></label>
+                        <label class="field-label" for="holiday-name"><span data-i18n="holidayName">Holiday name</span><input id="holiday-name" type="text" maxlength="160" required></label>
+                        <button class="button" id="holiday-save" type="submit" data-i18n="addHoliday">Add holiday</button>
+                        <button class="button button-quiet" id="holiday-cancel-edit" type="button" hidden data-i18n="cancel">Cancel</button>
+                    </form>
+                    <div class="holiday-import-row">
+                        <label class="field-label" for="holiday-csv"><span data-i18n="importHolidayCsv">Import holidays CSV</span>
+                            <input id="holiday-csv" type="file" accept=".csv,text/csv">
+                        </label>
+                        <button class="button button-secondary" id="holiday-import" type="button" data-i18n="importCsv">Import CSV</button>
+                    </div>
+                    <p class="field-hint" data-i18n="holidayCsvFormat">CSV columns: date,name (YYYY-MM-DD).</p>
+                    <div id="holiday-import-results" class="import-results" hidden></div>
+                    <section class="empty-state" id="holidays-loading" aria-live="polite">
+                        <span class="skeleton skeleton-title"></span><span class="skeleton skeleton-line"></span>
+                    </section>
+                    <section class="empty-state error-state" id="holidays-error" hidden>
+                        <h2 class="empty-state-title" data-i18n="holidaysUnavailable">Holidays are unavailable</h2>
+                        <p id="holidays-error-message" class="empty-state-description"></p>
+                        <button class="button button-secondary" id="holidays-retry" type="button" data-i18n="tryAgain">Try again</button>
+                    </section>
+                    <section class="empty-state" id="holidays-empty" hidden>
+                        <h2 class="empty-state-title" data-i18n="holidaysEmpty">No holidays configured</h2>
+                    </section>
+                    <div class="table-wrap" id="holidays-table-wrap" hidden>
+                        <table class="data-table">
+                            <thead><tr><th data-i18n="date">Date</th><th data-i18n="holidayName">Holiday</th><th data-i18n="actions">Actions</th></tr></thead>
+                            <tbody id="holidays-table-body"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script type="module" src="../js/pages/settings.js"></script>
+</body>
+</html>

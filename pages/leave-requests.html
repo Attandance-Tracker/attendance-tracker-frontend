@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/workflows.css">
+    <title>Leave requests · Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content">
+                <div class="page-heading">
+                    <p class="text-caption" data-i18n="leaveEyebrow">STUDENT SUPPORT</p>
+                    <h1 data-i18n="leaveTitle">Leave requests</h1>
+                    <p data-i18n="leaveIntro">Submit and review student leave requests.</p>
+                </div>
+                <section class="page-card" id="leave-create-card">
+                    <h2 class="card-title" data-i18n="leaveNewRequest">New leave request</h2>
+                    <form id="leave-create-form" class="workflow-form">
+                        <label class="field-label" for="leave-class"><span data-i18n="leaveClassOptional">Class (optional)</span>
+                            <select id="leave-class"><option value="" data-i18n="leaveAllClasses">All classes</option></select>
+                        </label>
+                        <label class="field-label" for="leave-start"><span data-i18n="startDate">Start date</span>
+                            <input id="leave-start" type="date" required>
+                        </label>
+                        <label class="field-label" for="leave-end"><span data-i18n="endDate">End date</span>
+                            <input id="leave-end" type="date" required>
+                        </label>
+                        <label class="field-label workflow-wide" for="leave-reason"><span data-i18n="leaveReason">Reason</span>
+                            <textarea id="leave-reason" maxlength="2000" rows="4" required></textarea>
+                        </label>
+                        <label class="field-label workflow-wide" for="leave-attachment"><span data-i18n="leaveAttachment">Attachment (optional)</span>
+                            <input id="leave-attachment" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+                            <small class="field-hint" data-i18n="leaveAttachmentHelp">Private PDF, JPEG, or PNG; 5 MB maximum.</small>
+                        </label>
+                        <button class="button" type="submit" data-i18n="leaveSubmit">Submit request</button>
+                    </form>
+                </section>
+                <section class="page-card workflow-list-card">
+                    <div class="workflow-heading">
+                        <h2 class="card-title" data-i18n="leaveListTitle">Leave requests</h2>
+                        <button class="button button-secondary" id="leave-refresh" type="button" data-i18n="refresh">Refresh</button>
+                    </div>
+                    <section class="empty-state" id="leave-loading" aria-live="polite">
+                        <span class="spinner" aria-hidden="true"></span>
+                        <h2 class="empty-state-title" data-i18n="loading">Loading...</h2>
+                    </section>
+                    <section class="empty-state" id="leave-empty" hidden>
+                        <h2 class="empty-state-title" data-i18n="leaveEmpty">No leave requests</h2>
+                        <p class="empty-state-description" data-i18n="leaveEmptyHelp">Submitted requests and their decisions will appear here.</p>
+                    </section>
+                    <section class="empty-state error-state" id="leave-error" hidden>
+                        <h2 class="empty-state-title" data-i18n="leaveUnavailable">Leave requests are unavailable</h2>
+                        <p id="leave-error-message" class="empty-state-description"></p>
+                        <button class="button button-secondary" id="leave-retry" type="button" data-i18n="tryAgain">Try again</button>
+                    </section>
+                    <div id="leave-request-list" class="workflow-list" aria-live="polite"></div>
+                    <nav class="workflow-pagination" id="leave-pagination" aria-label="Leave request pages" hidden>
+                        <button class="button button-secondary" id="leave-previous" type="button" data-i18n="previous">Previous</button>
+                        <span id="leave-page-label"></span>
+                        <button class="button button-secondary" id="leave-next" type="button" data-i18n="next">Next</button>
+                    </nav>
+                </section>
+            </main>
+        </div>
+    </div>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script type="module" src="../js/pages/leave-requests.js"></script>
+</body>
+</html>

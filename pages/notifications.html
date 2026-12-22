@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/workflows.css">
+    <title>Notifications · Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content">
+                <div class="page-heading">
+                    <p class="text-caption" data-i18n="notificationsEyebrow">UPDATES</p>
+                    <h1 data-i18n="navNotifications">Notifications</h1>
+                    <p data-i18n="notificationsIntro">Recent attendance and leave-request updates for your account.</p>
+                </div>
+                <section class="page-card">
+                    <div class="workflow-heading">
+                        <div>
+                            <h2 class="card-title" data-i18n="notificationsInbox">Notification inbox</h2>
+                            <p id="notifications-unread-count" class="card-description"></p>
+                        </div>
+                        <button class="button button-secondary" id="notifications-mark-all" type="button" data-i18n="notificationsMarkAll">Mark all read</button>
+                    </div>
+                    <section class="empty-state" id="notifications-loading" aria-live="polite">
+                        <span class="spinner" aria-hidden="true"></span>
+                        <h2 class="empty-state-title" data-i18n="loading">Loading...</h2>
+                    </section>
+                    <section class="empty-state" id="notifications-empty" hidden>
+                        <h2 class="empty-state-title" data-i18n="notificationsEmpty">You're all caught up</h2>
+                        <p class="empty-state-description" data-i18n="notificationsEmptyHelp">New updates will appear here.</p>
+                    </section>
+                    <section class="empty-state error-state" id="notifications-error" hidden>
+                        <h2 class="empty-state-title" data-i18n="notificationsUnavailable">Notifications are unavailable</h2>
+                        <p id="notifications-error-message" class="empty-state-description"></p>
+                        <button class="button button-secondary" id="notifications-retry" type="button" data-i18n="tryAgain">Try again</button>
+                    </section>
+                    <div id="notifications-groups" class="notification-groups" aria-live="polite"></div>
+                    <nav class="workflow-pagination" id="notifications-pagination" aria-label="Notification pages" hidden>
+                        <button class="button button-secondary" id="notifications-previous" type="button" data-i18n="previous">Previous</button>
+                        <span id="notifications-page-label"></span>
+                        <button class="button button-secondary" id="notifications-next" type="button" data-i18n="next">Next</button>
+                    </nav>
+                </section>
+            </main>
+        </div>
+    </div>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script type="module" src="../js/pages/notifications.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/workflows.css">
+    <link rel="stylesheet" href="../css/camera.css">
+    <title>Face attendance kiosk · Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content kiosk-page">
+                <div class="page-heading kiosk-heading">
+                    <div><p class="text-caption" data-i18n="kioskEyebrow">CLASSROOM KIOSK</p><h1 data-i18n="kioskTitle">Face attendance kiosk</h1></div>
+                    <time id="kiosk-clock" class="kiosk-clock" aria-live="off"></time>
+                </div>
+                <section class="page-card kiosk-controls">
+                    <label class="field-label" for="kiosk-session-select"><span data-i18n="kioskSession">Open face-enabled session</span>
+                        <select id="kiosk-session-select"></select>
+                    </label>
+                    <p id="kiosk-model-status" class="field-hint" role="status" aria-live="polite" data-i18n="faceModelsNotLoaded">Recognition models are loading.</p>
+                    <p id="kiosk-prompt" class="kiosk-prompt" role="status" aria-live="polite" data-i18n="kioskReady">Choose a session and start scanning.</p>
+                    <section id="kiosk-face-debug" class="face-debug-panel" hidden aria-label="Face check-in diagnostics">
+                        <h3>Face check-in diagnostics</h3>
+                        <ol data-face-debug-list></ol>
+                    </section>
+                    <div class="workflow-actions">
+                        <button class="button" id="kiosk-start" type="button" data-i18n="kioskStart">Start kiosk</button>
+                        <button class="button button-secondary" id="kiosk-start-session" type="button" data-i18n="startSession">Start session</button>
+                        <button class="button button-danger" id="kiosk-exit" type="button" hidden data-i18n="kioskExit">Exit kiosk</button>
+                        <a class="button button-secondary" href="./take-attendance.html" data-i18n="kioskBack">Back to attendance</a>
+                    </div>
+                </section>
+                <section class="kiosk-camera-card">
+                    <div class="kiosk-camera-picker" id="kiosk-camera-picker"></div>
+                    <video id="kiosk-video" class="kiosk-video" autoplay muted playsinline aria-label="Kiosk camera preview"></video>
+                    <div class="kiosk-overlay" aria-hidden="true"></div>
+                    <div id="kiosk-success" class="kiosk-success" hidden role="status" aria-live="assertive">
+                        <img id="kiosk-student-photo" alt="" hidden>
+                        <h2 id="kiosk-student-name"></h2>
+                        <p id="kiosk-student-status"></p>
+                    </div>
+                </section>
+                <section class="page-card kiosk-roster" aria-labelledby="kiosk-roster-title">
+                    <h2 class="card-title" id="kiosk-roster-title" data-i18n="faceLiveRoster">Live class roster</h2>
+                    <div class="face-roster-counters" aria-live="polite">
+                        <span><strong data-i18n="present">Present</strong> <b id="kiosk-count-present">0</b></span>
+                        <span><strong data-i18n="late">Late</strong> <b id="kiosk-count-late">0</b></span>
+                        <span><strong data-i18n="absent">Absent</strong> <b id="kiosk-count-absent">0</b></span>
+                        <span><strong data-i18n="waiting">Waiting</strong> <b id="kiosk-count-waiting">0</b></span>
+                    </div>
+                    <progress id="kiosk-roster-progress" max="1" value="0" aria-label="Attendance progress"></progress>
+                    <div id="kiosk-face-warning" class="face-warning-list" hidden></div>
+                    <div class="workflow-actions">
+                        <a id="kiosk-manual-mark" class="button button-secondary" href="./take-attendance.html" data-i18n="markManually">Mark manually</a>
+                        <button id="kiosk-close-session" class="button button-danger" type="button" data-i18n="closeAndMarkAbsent">Close session &amp; mark absent</button>
+                    </div>
+                    <p id="kiosk-close-summary" class="field-hint" role="status" aria-live="polite"></p>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead><tr>
+                                <th data-i18n="student">Student</th>
+                                <th data-i18n="status">Status</th>
+                                <th data-i18n="time">Time</th>
+                                <th data-i18n="faceData">Face data</th>
+                            </tr></thead>
+                            <tbody id="kiosk-roster-body"></tbody>
+                        </table>
+                    </div>
+                    <p id="kiosk-roster-empty" class="empty-state-description" data-i18n="rosterEmpty">Choose a session to load its roster.</p>
+                </section>
+                <p class="face-disclaimer" data-i18n="faceLivenessDisclaimer">Basic blink/head-turn liveness prompts reduce casual spoofing but are not security-grade anti-spoofing.</p>
+                <section class="empty-state error-state" id="kiosk-error-state" hidden>
+                    <h2 class="empty-state-title" data-i18n="kioskUnavailable">Kiosk unavailable</h2>
+                    <p id="kiosk-error-message" class="empty-state-description"></p>
+                    <button class="button button-secondary" id="kiosk-retry" type="button" data-i18n="tryAgain">Try again</button>
+                </section>
+            </main>
+        </div>
+    </div>
+    <dialog class="modal" id="kiosk-pin-dialog" aria-labelledby="kiosk-pin-title">
+        <form method="dialog" class="form-stack" id="kiosk-pin-form">
+            <h2 class="card-title" id="kiosk-pin-title" data-i18n="kioskPinTitle">Enter kiosk exit PIN</h2>
+            <label class="field-label" for="kiosk-pin"><span data-i18n="kioskPin">Exit PIN</span>
+                <input id="kiosk-pin" type="password" inputmode="numeric" autocomplete="off" minlength="4" maxlength="64" required>
+            </label>
+            <p id="kiosk-pin-error" class="field-error" hidden></p>
+            <div class="dialog-actions">
+                <button class="button button-secondary" id="kiosk-pin-cancel" type="button" data-i18n="cancel">Cancel</button>
+                <button class="button" type="submit" data-i18n="kioskVerifyPin">Verify and exit</button>
+            </div>
+        </form>
+    </dialog>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <script type="module" src="../js/pages/kiosk.js"></script>
+</body>
+</html>

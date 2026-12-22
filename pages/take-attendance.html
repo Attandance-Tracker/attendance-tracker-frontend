@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/camera.css">
+    <title>Take Attendance · Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content">
+                <div class="page-heading">
+                    <p class="text-caption" data-i18n="attendanceEyebrow">CLASSROOM</p>
+                    <h1 data-i18n="takeAttendanceTitle">Take attendance</h1>
+                    <p data-i18n="attendanceIntro">Start a session, record attendance, and monitor check-ins live.</p>
+                </div>
+                <section class="page-card attendance-setup">
+                    <div class="attendance-setup-header">
+                        <div>
+                            <h2 class="card-title" data-i18n="sessionSetup">Session setup</h2>
+                            <p class="card-description" data-i18n="sessionSetupHelp">Choose an open session or schedule and start a new one.</p>
+                        </div>
+                        <button class="button button-secondary" id="reload-sessions" type="button" data-i18n="refresh">Refresh</button>
+                    </div>
+                    <div class="attendance-setup-grid">
+                        <label class="field-label" for="class-select"><span data-i18n="className">Class</span>
+                            <select id="class-select" required><option value="" data-i18n="selectClass">Select a class</option></select>
+                        </label>
+                        <label class="field-label" for="session-select"><span data-i18n="existingSession">Existing session</span>
+                            <select id="session-select"><option value="" data-i18n="selectSession">Select a session</option></select>
+                        </label>
+                    </div>
+                    <form id="new-session-form" class="attendance-new-session">
+                        <label class="field-label" for="session-start"><span data-i18n="startDateTime">Start date and time</span>
+                            <input id="session-start" name="start_time" type="datetime-local" required>
+                        </label>
+                        <label class="field-label" for="session-end"><span data-i18n="endDateTime">End date and time</span>
+                            <input id="session-end" name="end_time" type="datetime-local" required>
+                        </label>
+                        <label class="field-label" for="late-minutes"><span data-i18n="lateAfterMinutes">Late after (minutes)</span>
+                            <input id="late-minutes" name="late_after_minutes" type="number" min="0" max="240" value="10" required>
+                        </label>
+                        <fieldset class="method-options">
+                            <legend data-i18n="enabledMethods">Enabled methods</legend>
+                            <label><input type="checkbox" name="method" value="manual" checked> <span data-i18n="manual">Manual</span></label>
+                            <label><input type="checkbox" name="method" value="code"> <span data-i18n="code">Code</span></label>
+                            <label><input type="checkbox" name="method" value="qr"> <span data-i18n="qr">QR</span></label>
+                            <label><input type="checkbox" name="method" value="face"> <span data-i18n="faceMethod">Face</span></label>
+                        </fieldset>
+                        <label class="choice geofence-choice"><input id="require-geofence" type="checkbox"> <span data-i18n="requireGeofence">Require school location</span></label>
+                        <button class="button attendance-create-button" id="create-start-session" type="submit" data-i18n="createStartSession">Create and start session</button>
+                    </form>
+                    <div class="attendance-active-session" id="active-session-summary" hidden></div>
+                    <a class="button button-secondary" href="./kiosk.html" data-i18n="openFaceKiosk">Open face kiosk</a>
+                </section>
+
+                <div class="attendance-session-content" id="session-content" hidden>
+                    <section class="attendance-counters" aria-label="Live attendance counts">
+                        <article class="attendance-counter"><span data-i18n="present">Present</span><strong id="count-present">0</strong></article>
+                        <article class="attendance-counter"><span data-i18n="late">Late</span><strong id="count-late">0</strong></article>
+                        <article class="attendance-counter"><span data-i18n="absent">Absent</span><strong id="count-absent">0</strong></article>
+                        <article class="attendance-counter"><span data-i18n="remaining">Remaining</span><strong id="count-remaining">0</strong></article>
+                    </section>
+                    <section class="page-card">
+                        <div class="attendance-method-header">
+                            <div>
+                                <h2 class="card-title" id="selected-session-title">Attendance</h2>
+                                <p class="card-description" id="selected-session-meta"></p>
+                            </div>
+                            <button class="button button-danger" id="close-session" type="button" data-i18n="closeSession">Close session</button>
+                        </div>
+                        <div class="segmented-control attendance-tabs" role="tablist" aria-label="Attendance methods">
+                            <button class="segment-button" type="button" role="tab" data-method="manual" data-i18n="manual">Manual</button>
+                            <button class="segment-button" type="button" role="tab" data-method="code" data-i18n="code">Code</button>
+                            <button class="segment-button" type="button" role="tab" data-method="qr" data-i18n="qr">QR</button>
+                            <button class="segment-button" type="button" role="tab" data-method="scan" data-i18n="scanStudentQr">Scan student QR</button>
+                        </div>
+                        <section class="attendance-panel" id="manual-panel" role="tabpanel">
+                            <div class="directory-toolbar">
+                                <label class="field-label attendance-search" for="attendance-search"><span data-i18n="searchStudents">Search students</span>
+                                    <input id="attendance-search" type="search" maxlength="100" placeholder="Search name or student ID">
+                                </label>
+                                <button class="button button-secondary" id="mark-all-present" type="button" data-i18n="markAllPresent">Mark all present</button>
+                            </div>
+                            <p class="directory-meta" id="attendance-feedback" aria-live="polite"></p>
+                            <div class="table-wrap">
+                                <table class="data-table">
+                                    <thead><tr>
+                                        <th scope="col" data-i18n="student">Student</th>
+                                        <th scope="col" data-i18n="attendanceStatus">Attendance</th>
+                                        <th scope="col" data-i18n="note">Note</th>
+                                    </tr></thead>
+                                    <tbody id="attendance-students"><tr><td colspan="3"><span class="skeleton skeleton-title"></span></td></tr></tbody>
+                                </table>
+                            </div>
+                            <div class="sticky-save-bar">
+                                <span id="unsaved-count" data-i18n="noChanges">No unsaved changes</span>
+                                <button class="button" id="save-attendance" type="button" disabled data-i18n="saveAttendance">Save attendance</button>
+                            </div>
+                        </section>
+                        <section class="attendance-panel" id="code-panel" role="tabpanel" hidden>
+                            <div class="code-display">
+                                <p data-i18n="shareCheckInCode">Share this code with your students</p>
+                                <strong id="check-in-code">------</strong>
+                                <p><span data-i18n="expiresIn">Expires in</span> <span id="code-countdown">--:--</span></p>
+                                <div class="attendance-actions">
+                                    <button class="button" id="generate-code" type="button" data-i18n="generateCode">Generate code</button>
+                                    <button class="button button-secondary" id="copy-code" type="button" data-i18n="copyCode">Copy code</button>
+                                </div>
+                            </div>
+                        </section>
+                        <section class="attendance-panel" id="qr-panel" role="tabpanel" hidden>
+                            <div class="qr-display">
+                                <div id="session-qr" aria-label="Rotating session QR code"></div>
+                                <p data-i18n="scanSessionQr">Students can scan this rotating QR code to check in.</p>
+                                <p><span data-i18n="refreshesIn">Refreshes in</span> <span id="qr-countdown">--</span>s</p>
+                            </div>
+                        </section>
+                        <section class="attendance-panel" id="scan-panel" role="tabpanel" hidden>
+                            <p class="card-description" data-i18n="scanStudentQrHelp">Scan a student's signed QR card to record their attendance.</p>
+                            <button class="button" id="start-student-scanner" type="button" data-i18n="startScanner">Start camera scanner</button>
+                            <div id="student-qr-camera-picker"></div>
+                            <div id="student-qr-reader" class="qr-reader" aria-live="polite"></div>
+                            <div id="student-qr-camera-name"></div>
+                            <p id="scanner-message" class="field-hint" aria-live="polite"></p>
+                        </section>
+                    </section>
+                </div>
+                <section class="page-card empty-state" id="attendance-page-state" aria-live="polite">
+                    <span class="spinner" aria-hidden="true"></span>
+                    <h2 class="empty-state-title" data-i18n="loadingSessions">Loading sessions...</h2>
+                </section>
+                <section class="page-card error-state" id="attendance-error-state" hidden>
+                    <h2 class="empty-state-title" data-i18n="attendanceUnavailable">Attendance is unavailable</h2>
+                    <p class="empty-state-description" id="attendance-error-message"></p>
+                    <button class="button button-secondary" id="retry-attendance" type="button" data-i18n="tryAgain">Try again</button>
+                </section>
+            </main>
+        </div>
+    </div>
+    <dialog class="modal" id="edit-reason-dialog" aria-labelledby="edit-reason-title">
+        <form method="dialog" class="form-stack" id="edit-reason-form">
+            <h2 class="card-title" id="edit-reason-title" data-i18n="attendanceEditReason">Reason for attendance changes</h2>
+            <label class="field-label" for="edit-reason"><span data-i18n="reason">Reason</span>
+                <textarea id="edit-reason" maxlength="1000" required></textarea>
+            </label>
+            <p class="field-error" id="edit-reason-error" hidden></p>
+            <div class="dialog-actions">
+                <button class="button button-secondary" id="cancel-edit-reason" type="button" data-i18n="cancel">Cancel</button>
+                <button class="button" type="submit" data-i18n="saveChanges">Save changes</button>
+            </div>
+        </form>
+    </dialog>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script type="module" src="../js/pages/take-attendance.js"></script>
+</body>
+</html>

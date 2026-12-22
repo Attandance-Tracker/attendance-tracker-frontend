@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/workflows.css">
+    <link rel="stylesheet" href="../css/camera.css">
+    <title>Check in · Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content">
+                <div class="page-heading"><p class="text-caption" data-i18n="studentOverviewEyebrow">YOUR ATTENDANCE</p><h1 data-i18n="checkInNow">Check in</h1><p data-i18n="studentCheckInHelp">Enter your class code or scan the classroom QR code.</p></div>
+                <section class="student-checkin-layout">
+                    <article class="page-card">
+                        <h2 class="card-title" data-i18n="availableSessions">Available sessions</h2>
+                        <label class="field-label" for="student-session-select"><span data-i18n="selectSession">Select a session</span>
+                            <select id="student-session-select"><option value="" data-i18n="selectSession">Select a session</option></select>
+                        </label>
+                        <p id="student-session-feedback" class="field-hint" aria-live="polite"></p>
+                        <form id="student-code-form" class="form-stack">
+                            <label class="field-label" for="student-check-in-code"><span data-i18n="enterSixDigitCode">Enter six-digit code</span>
+                                <input id="student-check-in-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+                            </label>
+                            <button class="button" type="submit" data-i18n="checkInWithCode">Check in with code</button>
+                        </form>
+                        <div class="student-qr-scanner">
+                            <button class="button button-secondary" id="start-class-qr-scanner" type="button" data-i18n="scanClassQr">Scan class QR</button>
+                            <div id="class-qr-camera-picker"></div>
+                            <div class="qr-reader" id="class-qr-reader"></div>
+                            <div id="class-qr-camera-name"></div>
+                            <p id="class-qr-message" class="field-hint" aria-live="polite"></p>
+                        </div>
+                        <section class="face-checkin">
+                            <h2 class="card-title" data-i18n="faceCheckInTitle">Face check-in</h2>
+                            <p id="student-face-status" class="field-hint" data-i18n="faceCheckInHelp">Use face check-in only if you have registered your face data and the selected session enables it.</p>
+                            <div id="student-face-camera-picker"></div>
+                            <video id="student-face-video" class="face-video" autoplay muted playsinline aria-label="Camera preview"></video>
+                            <p id="student-face-prompt" class="field-hint" role="status" aria-live="polite"></p>
+                            <section id="student-face-debug" class="face-debug-panel" hidden aria-label="Face check-in diagnostics">
+                                <h3>Face check-in diagnostics</h3>
+                                <ol data-face-debug-list></ol>
+                            </section>
+                            <div class="workflow-actions">
+                                <button class="button button-secondary" id="start-face-check-in" type="button" data-i18n="faceCheckInButton">Check in with face</button>
+                                <a class="button button-quiet" href="./face-scan.html" data-i18n="faceRegisterLink">Manage my face data</a>
+                            </div>
+                            <p class="face-disclaimer" data-i18n="faceLivenessDisclaimer">Basic blink/head-turn prompts reduce casual spoofing but are not security-grade anti-spoofing.</p>
+                        </section>
+                        <div class="check-in-result" id="student-check-in-result" hidden role="status">
+                            <img id="student-check-in-photo" alt="" hidden>
+                            <strong id="student-check-in-name"></strong>
+                            <span id="student-check-in-student-code"></span>
+                            <span id="student-check-in-status"></span>
+                            <time id="student-check-in-time"></time>
+                        </div>
+                        <div class="empty-state" id="student-check-in-error" hidden>
+                            <h2 class="empty-state-title" data-i18n="checkInUnavailable">Check-in is unavailable</h2>
+                            <p id="student-check-in-error-message" class="empty-state-description"></p>
+                            <button class="button button-secondary" id="retry-student-check-in" type="button" data-i18n="tryAgain">Try again</button>
+                        </div>
+                    </article>
+                    <article class="page-card student-id-card">
+                        <h2 class="card-title" data-i18n="studentQrCard">My student QR card</h2>
+                        <p class="card-description" data-i18n="studentQrCardHelp">Show this signed card to a teacher scanning attendance. It refreshes daily.</p>
+                        <div class="student-qr-card-preview">
+                            <div id="student-id-qr" aria-label="Personal signed student QR code"></div>
+                            <strong id="student-id-name"></strong>
+                            <span id="student-id-code"></span>
+                        </div>
+                        <p id="student-qr-expiry" class="field-hint"></p>
+                    </article>
+                </section>
+            </main>
+        </div>
+    </div>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <script type="module" src="../js/pages/check-in.js"></script>
+</body>
+</html>

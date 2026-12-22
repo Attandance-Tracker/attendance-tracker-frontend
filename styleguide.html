@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8fafc">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./css/variables.css">
+    <link rel="stylesheet" href="./css/base.css">
+    <link rel="stylesheet" href="./css/components.css">
+    <title>UI Styleguide · Attendance Tracker</title>
+</head>
+<body class="styleguide-page">
+    <main class="sg-container">
+        <header class="sg-header">
+            <div class="sg-header-copy">
+                <p class="text-caption">ATTENDANCE TRACKER · UI KIT</p>
+                <h1 class="text-display">Interface styleguide</h1>
+                <p>Shared colors, type, controls, data displays, and feedback patterns. Toggle the theme to preview every component in light and dark mode.</p>
+            </div>
+            <button class="button button-secondary" id="styleguide-theme-toggle" type="button" aria-pressed="false">
+                Switch to dark mode
+            </button>
+        </header>
+
+        <section class="sg-section" aria-labelledby="sg-colors-title">
+            <div class="sg-section-heading">
+                <h2 id="sg-colors-title">Color and attendance states</h2>
+                <p>Blue is the brand color. Attendance states use the same colors in badges, grids, and charts.</p>
+            </div>
+            <div class="sg-swatch-list" aria-label="Brand color scale">
+                <div class="sg-swatch sg-brand-50">Brand 50<span>#EFF6FF</span></div>
+                <div class="sg-swatch sg-brand-100">Brand 100<span>#DBEAFE</span></div>
+                <div class="sg-swatch sg-brand-500">Brand 500<span>#3B82F6</span></div>
+                <div class="sg-swatch sg-brand-600">Brand 600<span>#2563EB</span></div>
+                <div class="sg-swatch sg-brand-700">Brand 700<span>#1D4ED8</span></div>
+                <div class="sg-swatch sg-brand-900">Brand 900<span>#1E3A8A</span></div>
+            </div>
+            <div class="sg-status-grid" aria-label="Attendance status colors">
+                <div class="sg-status-cell status-present">P · Present</div>
+                <div class="sg-status-cell status-late">T · Late</div>
+                <div class="sg-status-cell status-absent">U · Absent</div>
+                <div class="sg-status-cell status-excused">E · Excused</div>
+            </div>
+        </section>
+
+        <section class="sg-section" aria-labelledby="sg-type-title">
+            <div class="sg-section-heading">
+                <h2 id="sg-type-title">Typography</h2>
+                <p>Inter with system fallbacks, a clear heading scale, and tabular numbers for data.</p>
+            </div>
+            <div class="sg-stack">
+                <p class="text-display">Attendance at a glance</p>
+                <h1>Page title · 36 px</h1>
+                <h2>Section heading · 24 px</h2>
+                <h3>Card heading · 20 px</h3>
+                <h4>Subsection · 18 px</h4>
+                <p>Body copy · 16 px. Clear language keeps school attendance easy to scan.</p>
+                <p class="text-small">Supporting text · 14 px</p>
+                <p class="text-caption">CAPTION · 12 PX</p>
+                <p class="tabular-nums">Tabular data: 08:30 · 1,284 students · 96.4%</p>
+            </div>
+        </section>
+
+        <section class="sg-section" aria-labelledby="sg-buttons-title">
+            <div class="sg-section-heading">
+                <h2 id="sg-buttons-title">Buttons and action states</h2>
+                <p>Primary, secondary, ghost, destructive, icon, loading, and disabled states.</p>
+            </div>
+            <div class="sg-row">
+                <button class="button" type="button">Primary action</button>
+                <button class="button button-secondary" type="button">Secondary</button>
+                <button class="button button-ghost" type="button">Ghost</button>
+                <button class="button button-danger" type="button">Delete</button>
+                <button class="button button-icon button-secondary" type="button" aria-label="More actions">•••</button>
+                <button class="button is-loading" type="button" aria-busy="true" disabled>
+                    <span class="button-spinner" aria-hidden="true"></span>Saving
+                </button>
+                <button class="button" type="button" disabled>Disabled</button>
+            </div>
+        </section>
+
+        <section class="sg-section" aria-labelledby="sg-forms-title">
+            <div class="sg-section-heading">
+                <h2 id="sg-forms-title">Form controls</h2>
+                <p>Inputs, select, textarea, validation, checkbox, radio, toggle, and segmented controls.</p>
+            </div>
+            <div class="sg-grid">
+                <label class="field sg-inline-field">
+                    <span class="field-label">Search students</span>
+                    <input type="search" placeholder="Name or student ID">
+                    <span class="field-hint">Search by a student’s name or ID.</span>
+                </label>
+                <label class="field sg-inline-field">
+                    <span class="field-label">Class</span>
+                    <select>
+                        <option>Choose a class</option>
+                        <option>Grade 8 · Room 204</option>
+                    </select>
+                </label>
+                <label class="field sg-inline-field">
+                    <span class="field-label">Email address</span>
+                    <input type="email" value="not-an-email" aria-invalid="true" aria-describedby="sg-email-error">
+                    <span class="field-error" id="sg-email-error">Enter a valid email address.</span>
+                </label>
+                <label class="field sg-inline-field">
+                    <span class="field-label">Note</span>
+                    <textarea placeholder="Add a note"></textarea>
+                </label>
+            </div>
+            <div class="sg-row">
+                <label class="choice"><input type="checkbox" checked> Include archived students</label>
+                <label class="choice"><input type="radio" name="sg-view" checked> Table view</label>
+                <label class="choice"><input type="radio" name="sg-view"> Card view</label>
+                <label class="toggle">
+                    <input class="toggle-input" type="checkbox" checked>
+                    <span class="toggle-track" aria-hidden="true"></span>
+                    <span>Email notifications</span>
+                </label>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Attendance status">
+                <button type="button" aria-pressed="true">Present</button>
+                <button type="button" aria-pressed="false">Late</button>
+                <button type="button" aria-pressed="false">Absent</button>
+                <button type="button" aria-pressed="false">Excused</button>
+            </div>
+        </section>
+
+        <section class="sg-section" aria-labelledby="sg-tabs-title">
+            <div class="sg-section-heading">
+                <h2 id="sg-tabs-title">Tabs and chips</h2>
+                <p>Clear selected states and compact status labels.</p>
+            </div>
+            <div class="tabs" role="tablist" aria-label="Report views">
+                <button class="tab" type="button" role="tab" aria-selected="true">Overview</button>
+                <button class="tab" type="button" role="tab" aria-selected="false">By class</button>
+                <button class="tab" type="button" role="tab" aria-selected="false">By student</button>
+            </div>
+            <div class="sg-row">
+                <span class="badge">All students</span>
+                <span class="badge status-present">Present</span>
+                <span class="badge status-late">Late</span>
+                <span class="badge status-absent">Absent</span>
+                <span class="badge status-excused">Excused</span>
+                <span class="chip status-pending">Pending</span>
+                <span class="chip status-approved">Approved</span>
+                <span class="chip status-rejected">Rejected</span>
+            </div>
+        </section>
+
+        <section class="sg-section" aria-labelledby="sg-avatar-title">
+            <div class="sg-section-heading">
+                <h2 id="sg-avatar-title">Avatars and cards</h2>
+                <p>Consistent profile identity, content cards, and attendance summary cards.</p>
+            </div>
+            <div class="sg-row">
+                <span class="avatar avatar-small" aria-label="Ari Chan">AC</span>
+                <span class="avatar" aria-label="Maly Sok">MS</span>
+                <span class="avatar avatar-large" aria-label="Dara Lim">DL</span>
+                <span class="avatar-group" aria-label="Three students">
+                    <span class="avatar avatar-small">AC</span>
+                    <span class="avatar avatar-small">MS</span>
+                    <span class="avatar avatar-small">DL</span>
+                </span>
+            </div>
+            <div class="sg-grid">
+                <article class="card">
+                    <header class="card-header">
+                        <div>
+                            <h3 class="card-title">Class 8A</h3>
+                            <p class="card-description">Mathematics · Today, 08:00</p>
+                        </div>
+                        <span class="badge status-present">In progress</span>
+                    </header>
+                    <p>Attendance is ready to review before saving.</p>
+                    <footer class="card-footer">
+                        <span class="text-small text-muted">32 students</span>
+                        <button class="button button-secondary button-small" type="button">View class</button>
+                    </footer>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-label">Attendance today</span>
+                    <strong class="stat-value">96.4%</strong>
+                    <span class="stat-trend">↑ 2.1% from last week</span>
+                </article>
+            </div>
+        </section>
+
+        <section class="sg-section" aria-labelledby="sg-progress-title">
+            <div class="sg-section-heading">
+                <h2 id="sg-progress-title">Progress</h2>
+                <p>Attendance rates use tabular values and the shared semantic palette.</p>
+            </div>
+            <div class="sg-grid">
+                <div class="sg-stack">
+                    <span class="text-small">Class attendance · 72%</span>
+                    <div class="progress" role="progressbar" aria-label="Class attendance" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar status-present sg-progress-72"></div>
+                    </div>
+                    <span class="text-small">Late check-ins · 18%</span>
+                    <div class="progress" role="progressbar" aria-label="Late check-ins" aria-valuenow="18" aria-valuemin="0" aria-valuemax="100">
+                        <div class="progress-bar status-late sg-progress-18"></div>
+                    </div>
+                </div>
+                <div class="sg-row">
+                    <div class="progress-ring sg-progress-ring-72" role="img" aria-label="Attendance rate 72 percent">
+                        <span class="progress-ring-value">72%</span>
+                    </div>
+                    <div class="sg-stack">
+                        <span class="badge status-present">Present · 72%</span>
+                        <span class="badge status-late">Late · 12%</span>
+                        <span class="badge status-absent">Absent · 8%</span>
+                        <span class="badge status-excused">Excused · 8%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="sg-section" aria-labelledby="sg-table-title">
+            <div class="sg-section-heading">
+                <h2 id="sg-table-title">Tables and pagination</h2>
+                <p>Scrollable table container, sticky column headers, row hover, and responsive controls.</p>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr><th scope="col">Student</th><th scope="col">Class</th><th scope="col">Present</th><th scope="col">Rate</th><th scope="col">Status</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Ari Chan</td><td>Grade 8A</td><td class="is-numeric">28</td><td class="is-numeric">96%</td><td><span class="badge status-present">Present</span></td></tr>
+                        <tr><td>Maly Sok</td><td>Grade 8A</td><td class="is-numeric">25</td><td class="is-numeric">86%</td><td><span class="badge status-late">Late</span></td></tr>
+                        <tr><td>Dara Lim</td><td>Grade 8B</td><td class="is-numeric">17</td><td class="is-numeric">58%</td><td><span class="badge status-absent">At risk</span></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav class="pagination" aria-label="Pagination">
+                <span class="text-small text-muted">Showing 1–3 of 24 students</span>
+                <ul class="pagination-list">
+                    <li><a class="pagination-link" href="#sg-table-title" aria-label="Previous page">‹</a></li>
+                    <li><a class="pagination-link" href="#sg-table-title" aria-current="page">1</a></li>
+                    <li><a class="pagination-link" href="#sg-table-title">2</a></li>
+                    <li><a class="pagination-link" href="#sg-table-title">3</a></li>
+                    <li><a class="pagination-link" href="#sg-table-title" aria-label="Next page">›</a></li>
+                </ul>
+            </nav>
+        </section>
+
+        <section class="sg-section" aria-labelledby="sg-overlays-title">
+            <div class="sg-section-heading">
+                <h2 id="sg-overlays-title">Menus, tooltips, dialogs, and drawers</h2>
+                <p>Layered surfaces use shared borders, elevation, and focus states.</p>
+            </div>
+            <div class="sg-row">
+                <details class="dropdown" open>
+                    <summary>More actions <span aria-hidden="true">⌄</span></summary>
+                    <div class="dropdown-menu">
+                        <a href="#sg-overlays-title">Edit student</a>
+                        <button type="button">Export record</button>
+                        <button type="button">Archive student</button>
+                    </div>
+                </details>
+                <button class="button button-secondary" type="button" data-tooltip="Short helpful context appears here">Hover for tooltip</button>
+            </div>
+            <div class="sg-modal-row">
+                <section class="modal-preview" role="dialog" aria-labelledby="sg-modal-title">
+                    <header class="modal-header">
+                        <h3 class="card-title" id="sg-modal-title">Edit attendance</h3>
+                        <button class="button button-icon button-ghost" type="button" aria-label="Close preview">×</button>
+                    </header>
+                    <p class="text-small text-muted">Update this attendance record for Ari Chan.</p>
+                    <footer class="modal-footer">
+                        <button class="button button-secondary" type="button">Cancel</button>
+                        <button class="button" type="button">Save changes</button>
+                    </footer>
+                </section>
+                <aside class="drawer-preview" aria-label="Student details drawer preview">
+                    <header class="card-header">
+                        <h3 class="card-title">Student details</h3>
+                        <button class="button button-icon button-ghost" type="button" aria-label="Close drawer preview">×</button>
+                    </header>
+                    <div class="sg-row"><span class="avatar">AC</span><strong>Ari Chan</strong></div>
+                    <p class="card-description">Grade 8A · Student ID 08-142</p>
+                </aside>
+            </div>
+        </section>
+
+        <section class="sg-section" aria-labelledby="sg-feedback-title">
+            <div class="sg-section-heading">
+                <h2 id="sg-feedback-title">Feedback and loading states</h2>
+                <p>Toasts, alerts, skeletons, empty states, and confirmation patterns.</p>
+            </div>
+            <div class="sg-grid">
+                <div class="sg-stack">
+                    <div class="toast">Information saved for this session.</div>
+                    <div class="toast toast-success">Attendance saved successfully.</div>
+                    <div class="toast toast-warning">Three students are still unmarked.</div>
+                    <div class="toast toast-error">Could not save. Try again.</div>
+                </div>
+                <div class="sg-stack" aria-label="Skeleton loading preview">
+                    <span class="skeleton skeleton-title"></span>
+                    <span class="skeleton skeleton-line"></span>
+                    <span class="skeleton skeleton-line-short"></span>
+                    <div class="sg-row"><span class="skeleton skeleton-avatar"></span><span class="skeleton skeleton-line"></span></div>
+                </div>
+            </div>
+            <div class="sg-grid">
+                <div class="empty-state">
+                    <span class="empty-state-icon" aria-hidden="true">⌕</span>
+                    <h3 class="empty-state-title">No students found</h3>
+                    <p class="empty-state-description">Try another name or clear the filters to see all students.</p>
+                    <button class="button button-secondary" type="button">Clear filters</button>
+                </div>
+                <div class="sg-stack">
+                    <div class="alert alert-info" role="status">Reports use the school’s current attendance rules.</div>
+                    <div class="alert alert-success" role="status">All 32 students have been marked present.</div>
+                    <div class="alert alert-warning" role="status">Attendance is not complete yet.</div>
+                    <div class="alert alert-danger" role="alert">The selected session has already closed.</div>
+                </div>
+            </div>
+            <div class="sg-confirm-preview confirm-dialog" role="group" aria-labelledby="sg-confirm-title">
+                <div>
+                    <h3 class="card-title" id="sg-confirm-title">Delete this class?</h3>
+                    <p class="card-description">This action cannot be undone. Attendance history will be retained.</p>
+                </div>
+                <div class="confirm-dialog-actions">
+                    <button class="button button-secondary" type="button">Cancel</button>
+                    <button class="button button-danger" type="button">Delete class</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="sg-section" aria-labelledby="sg-breadcrumbs-title">
+            <div class="sg-section-heading">
+                <h2 id="sg-breadcrumbs-title">Breadcrumbs</h2>
+                <p>Keep location and parent pages visible in deeper workflows.</p>
+            </div>
+            <nav class="breadcrumbs" aria-label="Breadcrumb">
+                <ol>
+                    <li><a href="#sg-breadcrumbs-title">Students</a></li>
+                    <li><a href="#sg-breadcrumbs-title">Grade 8A</a></li>
+                    <li aria-current="page">Ari Chan</li>
+                </ol>
+            </nav>
+        </section>
+    </main>
+    <script type="module" src="./js/pages/styleguide.js"></script>
+</body>
+</html>

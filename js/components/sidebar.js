@@ -1,0 +1,114 @@
+// Render role-specific navigation and account actions in the shared shell.
+import { getProfile, getRole } from "../core/auth.js";
+import { translate } from "../core/i18n.js";
+
+const navigation = {
+    admin: [
+        ["navOverview", "dashboard.html"],
+        ["navClasses", "classes.html"],
+        ["navStudents", "students.html"],
+        ["navUsers", "users.html"],
+        ["navTakeAttendance", "take-attendance.html"],
+        ["navKiosk", "kiosk.html"],
+        ["navFaceData", "face-scan.html"],
+        ["navReports", "reports.html"],
+        ["navLeaveRequests", "leave-requests.html"],
+        ["navNotifications", "notifications.html"],
+        ["navAuditLog", "audit-log.html"],
+        ["navCameraTest", "camera-test.html"],
+        ["navSettings", "settings.html"],
+        ["navProfile", "profile.html"]
+    ],
+    teacher: [
+        ["navOverview", "dashboard.html"],
+        ["navClasses", "classes.html"],
+        ["navStudents", "students.html"],
+        ["navTakeAttendance", "take-attendance.html"],
+        ["navKiosk", "kiosk.html"],
+        ["navReports", "reports.html"],
+        ["navLeaveRequests", "leave-requests.html"],
+        ["navNotifications", "notifications.html"],
+        ["navCameraTest", "camera-test.html"],
+        ["navProfile", "profile.html"]
+    ],
+    student: [
+        ["navStudentDashboard", "student-dashboard.html"],
+        ["navCheckIn", "check-in.html"],
+        ["navFaceData", "face-scan.html"],
+        ["navLeaveRequests", "leave-requests.html"],
+        ["navNotifications", "notifications.html"],
+        ["navProfile", "profile.html"]
+    ]
+};
+
+const iconPaths = {
+    navOverview: '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
+    navClasses: '<path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="M7 9v6c2 2 8 2 10 0V9M21 7v7"/>',
+    navStudents: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    navUsers: '<path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/>',
+    navTakeAttendance: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18M8 15l2 2 5-5"/>',
+    navKiosk: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 7h10M7 12h4M7 17h6"/>',
+    navFaceData: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="4"/>',
+    navReports: '<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>',
+    navLeaveRequests: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+    navNotifications: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/>',
+    navAuditLog: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    navCameraTest: '<path d="M14.5 4H9.5L8 6H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="12.5" r="3.5"/>',
+    navSettings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-2.83 2.83-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21h-4v-.17a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06-2.83-2.83.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3v-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06 2.83-2.83.06.06A1.65 1.65 0 0 0 8.92 4.7h.08a1.65 1.65 0 0 0 1-1.51V3h4v.19a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 2.83 2.83-.06.06A1.65 1.65 0 0 0 19.4 9v.01a1.65 1.65 0 0 0 1.51 1H21v4h-.09A1.65 1.65 0 0 0 19.4 15Z"/>',
+    navProfile: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
+    navStudentDashboard: '<path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10M9 21v-6h6v6"/>',
+    navCheckIn: '<path d="M20 13V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8"/><path d="m16 19 2 2 4-4"/>'
+};
+
+function icon(key) {
+    return `<svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[key] || iconPaths.navOverview}</svg>`;
+}
+
+export function renderSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    if (!sidebar) return;
+
+    const role = getRole();
+    const profile = getProfile();
+    const links = navigation[role] || [];
+    const currentPage = window.location.pathname.split("/").at(-1);
+
+    sidebar.replaceChildren();
+    const brand = document.createElement("a");
+    brand.className = "brand sidebar-brand";
+    brand.href = role === "student" ? "./student-dashboard.html" : "./dashboard.html";
+    brand.innerHTML = '<span class="sidebar-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5h14v14H5z"/><path d="m8 12 2.5 2.5L16 9"/></svg></span><span>Attendance Tracker</span>';
+    sidebar.append(brand);
+
+    const nav = document.createElement("nav");
+    nav.setAttribute("aria-label", "Main navigation");
+    for (const [labelKey, page] of links) {
+        const link = document.createElement("a");
+        link.href = `./${page}`;
+        link.innerHTML = `${icon(labelKey)}<span data-i18n="${labelKey}"></span>`;
+        link.querySelector("[data-i18n]").textContent = translate(labelKey);
+        if (page === currentPage) link.setAttribute("aria-current", "page");
+        nav.append(link);
+    }
+    sidebar.append(nav);
+
+    const footer = document.createElement("div");
+    footer.className = "sidebar-footer";
+    const user = document.createElement("div");
+    user.className = "sidebar-user";
+    const avatar = document.createElement("span");
+    avatar.className = "avatar avatar-small";
+    avatar.setAttribute("aria-hidden", "true");
+    avatar.textContent = (profile?.full_name || profile?.email || "U").trim().charAt(0).toUpperCase();
+    const details = document.createElement("span");
+    details.className = "sidebar-user-details";
+    const name = document.createElement("strong");
+    name.textContent = profile?.full_name || "School account";
+    const roleLabel = document.createElement("small");
+    roleLabel.textContent = role ? `${role.charAt(0).toUpperCase()}${role.slice(1)}` : "Account";
+    details.append(name, roleLabel);
+    user.append(avatar, details);
+
+    footer.append(user);
+    sidebar.append(footer);
+}

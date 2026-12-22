@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <title>Students | Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content">
+                <div class="page-heading">
+                    <p class="text-caption" data-i18n="studentsEyebrow">ACADEMIC MANAGEMENT</p>
+                    <h1 data-i18n="studentsTitle">Students</h1>
+                    <p data-i18n="studentsIntro">View student profiles, class enrollment, and attendance progress.</p>
+                </div>
+                <section class="directory-page" aria-label="Student directory">
+                    <div class="directory-toolbar">
+                        <form class="directory-filters student-filters" id="students-filter-form">
+                            <label class="sr-only" for="students-search" data-i18n="searchStudents">Search students</label>
+                            <input id="students-search" name="search" type="search" maxlength="100" placeholder="Search name or student ID" data-i18n-placeholder="studentsSearchPlaceholder">
+                            <label class="sr-only" for="students-class-filter" data-i18n="filterByClass">Filter by class</label>
+                            <select id="students-class-filter" name="class_id"><option value="" data-i18n="allClasses">All classes</option></select>
+                            <label class="sr-only" for="students-status-filter" data-i18n="filterByStatus">Filter by status</label>
+                            <select id="students-status-filter" name="is_active">
+                                <option value="" data-i18n="allStatuses">All statuses</option>
+                                <option value="true" data-i18n="active">Active</option>
+                                <option value="false" data-i18n="inactive">Inactive</option>
+                            </select>
+                            <button class="button button-secondary" type="submit" data-i18n="search">Search</button>
+                        </form>
+                    </div>
+                    <p class="directory-meta" id="students-feedback" role="status" aria-live="polite"></p>
+                    <section class="card">
+                        <div class="table-wrap">
+                            <table class="data-table student-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" data-i18n="student">Student</th>
+                                        <th scope="col" data-i18n="studentCode">Student ID</th>
+                                        <th scope="col" data-i18n="gender">Gender</th>
+                                        <th scope="col" data-i18n="classes">Classes</th>
+                                        <th scope="col" data-i18n="attendanceRate">Attendance rate</th>
+                                        <th scope="col" data-i18n="status">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="students-table-body">
+                                    <tr><td colspan="6"><span class="skeleton skeleton-title"></span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                    <div class="directory-pagination">
+                        <span id="students-pagination-label" data-i18n="loading">Loading...</span>
+                        <div class="directory-actions">
+                            <button class="button button-secondary" id="students-previous" type="button" disabled data-i18n="previous">Previous</button>
+                            <button class="button button-secondary" id="students-next" type="button" disabled data-i18n="next">Next</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <dialog class="modal drawer-modal student-drawer" id="student-drawer" aria-labelledby="student-drawer-title">
+        <section class="form-stack">
+            <header class="modal-header">
+                <div>
+                    <h2 class="card-title" id="student-drawer-title" data-i18n="studentDetails">Student details</h2>
+                    <p class="card-description" id="student-drawer-subtitle"></p>
+                </div>
+                <button class="button button-icon button-quiet" id="close-student-drawer" type="button" aria-label="Close student details">×</button>
+            </header>
+            <div class="student-profile-summary" id="student-profile-summary"></div>
+            <section class="drawer-section">
+                <h3 data-i18n="enrolledClasses">Enrolled classes</h3>
+                <div id="student-class-list" class="student-class-list"></div>
+            </section>
+            <section class="drawer-section">
+                <h3 data-i18n="attendanceSummary">Attendance summary</h3>
+                <div class="attendance-summary-grid" id="student-attendance-summary"></div>
+            </section>
+            <section class="drawer-section">
+                <h3 data-i18n="faceData">Face data</h3>
+                <p id="student-face-status"></p>
+            </section>
+            <footer class="modal-footer"><button class="button button-secondary" id="done-student-drawer" type="button" data-i18n="close">Close</button></footer>
+        </section>
+    </dialog>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script type="module" src="../js/pages/students.js"></script>
+</body>
+</html>

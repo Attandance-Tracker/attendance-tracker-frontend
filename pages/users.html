@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <title>Users | Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content">
+                <div class="page-heading">
+                    <p class="text-caption">ADMINISTRATION</p>
+                    <h1>Users</h1>
+                    <p>Manage school accounts, roles, and student codes.</p>
+                </div>
+                <section class="users-page" aria-label="User management">
+                    <div class="users-toolbar">
+                        <form class="users-filters" id="users-filter-form">
+                            <label class="sr-only" for="users-search">Search users</label>
+                            <input class="users-search" id="users-search" name="search" type="search" placeholder="Search name, email, or student code" maxlength="100">
+                            <label class="sr-only" for="users-role-filter">Filter by role</label>
+                            <select id="users-role-filter" name="role">
+                                <option value="">All roles</option>
+                                <option value="admin">Admin</option>
+                                <option value="teacher">Teacher</option>
+                                <option value="student">Student</option>
+                            </select>
+                            <label class="sr-only" for="users-active-filter">Filter by account status</label>
+                            <select id="users-active-filter" name="is_active">
+                                <option value="">All accounts</option>
+                                <option value="true">Active</option>
+                                <option value="false">Disabled</option>
+                            </select>
+                            <button class="button button-secondary" type="submit">Search</button>
+                        </form>
+                        <div class="users-toolbar-actions">
+                            <button class="button button-secondary" id="open-import" type="button">Import CSV</button>
+                            <button class="button" id="open-create-user" type="button">Create user</button>
+                        </div>
+                    </div>
+
+                    <p class="users-meta" id="users-feedback" role="status" aria-live="polite"></p>
+                    <section class="card" aria-label="User accounts">
+                        <div class="table-wrap">
+                            <table class="data-table users-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Name</th>
+                                        <th scope="col">Role</th>
+                                        <th scope="col">Student code</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col"><span class="sr-only">Actions</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body">
+                                    <tr><td colspan="5"><span class="skeleton skeleton-title"></span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="users-pagination">
+                            <span class="users-pagination-label" id="users-pagination-label">Loading users...</span>
+                            <div class="users-toolbar-actions">
+                                <button class="button button-secondary" id="users-previous" type="button" disabled>Previous</button>
+                                <button class="button button-secondary" id="users-next" type="button" disabled>Next</button>
+                            </div>
+                        </div>
+                    </section>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <dialog class="modal" id="user-dialog" aria-labelledby="user-dialog-title">
+        <form class="form-stack" id="user-form">
+            <header class="modal-header">
+                <div>
+                    <h2 class="card-title" id="user-dialog-title">Create user</h2>
+                    <p class="card-description" id="user-dialog-description">Create an account for a school user.</p>
+                </div>
+                <button class="button button-icon button-quiet" id="close-user-dialog" type="button" aria-label="Close user form">×</button>
+            </header>
+            <div class="dialog-form-grid">
+                <label class="field-label field-full" for="user-email">Email address
+                    <input id="user-email" name="email" type="email" autocomplete="email" required>
+                </label>
+                <label class="field-label field-full" id="user-password-field" for="user-password">Temporary password
+                    <input id="user-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
+                </label>
+                <label class="field-label" for="user-full-name">Full name
+                    <input id="user-full-name" name="full_name" type="text" maxlength="160" required>
+                </label>
+                <label class="field-label" for="user-role">Role
+                    <select id="user-role" name="role" required>
+                        <option value="student">Student</option>
+                        <option value="teacher">Teacher</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </label>
+                <label class="field-label" for="user-student-code">Student code
+                    <input id="user-student-code" name="student_code" type="text" maxlength="64" autocomplete="off">
+                </label>
+                <label class="field-label" for="user-gender">Gender
+                    <input id="user-gender" name="gender" type="text" maxlength="40">
+                </label>
+                <label class="field-label" for="user-phone">Phone
+                    <input id="user-phone" name="phone" type="tel" maxlength="40" autocomplete="tel">
+                </label>
+                <label class="field-label" for="user-language">Language
+                    <select id="user-language" name="language">
+                        <option value="en">English</option>
+                        <option value="km">Khmer</option>
+                    </select>
+                </label>
+            </div>
+            <p class="dialog-feedback" id="user-form-feedback" role="alert" aria-live="polite"></p>
+            <footer class="modal-footer">
+                <button class="button button-secondary" id="cancel-user-dialog" type="button">Cancel</button>
+                <button class="button" id="save-user" type="submit">
+                    <span class="button-spinner" aria-hidden="true"></span>
+                    <span>Save user</span>
+                </button>
+            </footer>
+        </form>
+    </dialog>
+
+    <dialog class="modal" id="import-dialog" aria-labelledby="import-dialog-title">
+        <form class="form-stack" id="import-form">
+            <header class="modal-header">
+                <div>
+                    <h2 class="card-title" id="import-dialog-title">Import users from CSV</h2>
+                    <p class="card-description">Required columns: email, password, role, full_name. Optional: student_code, gender, phone, language.</p>
+                </div>
+                <button class="button button-icon button-quiet" id="close-import-dialog" type="button" aria-label="Close CSV import">×</button>
+            </header>
+            <label class="field-label" for="users-csv-file">CSV file
+                <input id="users-csv-file" name="file" type="file" accept=".csv,text/csv" required>
+            </label>
+            <p class="dialog-feedback" id="import-feedback" role="status" aria-live="polite"></p>
+            <ul class="import-report" id="import-report" hidden></ul>
+            <footer class="modal-footer">
+                <button class="button button-secondary" id="cancel-import-dialog" type="button">Close</button>
+                <button class="button" id="submit-import" type="submit">
+                    <span class="button-spinner" aria-hidden="true"></span>
+                    <span>Import users</span>
+                </button>
+            </footer>
+        </form>
+    </dialog>
+
+    <dialog class="modal" id="disable-dialog" aria-labelledby="disable-dialog-title">
+        <div class="confirm-dialog">
+            <header>
+                <h2 class="card-title" id="disable-dialog-title">Change account status?</h2>
+                <p id="disable-dialog-copy">The user will no longer be able to sign in.</p>
+            </header>
+            <p class="dialog-feedback" id="disable-feedback" role="alert" aria-live="polite"></p>
+            <footer class="confirm-dialog-actions">
+                <button class="button button-secondary" id="cancel-disable" type="button">Cancel</button>
+                <button class="button button-danger" id="confirm-disable" type="button">Confirm</button>
+            </footer>
+        </div>
+    </dialog>
+
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script type="module" src="../js/pages/users.js"></script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/workflows.css">
+    <link rel="stylesheet" href="../css/reports.css">
+    <link rel="stylesheet" href="../css/print.css" media="print">
+    <title>Reports · Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content report-page">
+                <div class="page-heading">
+                    <p class="text-caption" data-i18n="reportsEyebrow">ATTENDANCE INSIGHTS</p>
+                    <h1 data-i18n="navReports">Reports</h1>
+                    <p data-i18n="reportsIntro">Review attendance summaries and export class sheets.</p>
+                </div>
+
+                <section class="page-card" aria-labelledby="summary-heading">
+                    <div class="workflow-heading">
+                        <div>
+                            <h2 class="card-title" id="summary-heading" data-i18n="studentSummaryReport">Student attendance summary</h2>
+                            <p class="card-description" data-i18n="reportsFormula">Rate = (Present + Late) / (Total - Excused).</p>
+                        </div>
+                        <div class="report-exports" data-i18n-aria-label="summaryExports" aria-label="Summary exports">
+                            <button class="button button-secondary button-small" type="button" data-export="summary-csv" data-i18n="exportCsv">CSV</button>
+                            <button class="button button-secondary button-small" type="button" data-export="summary-xlsx" data-i18n="exportExcel">Excel</button>
+                            <button class="button button-secondary button-small" type="button" data-export="summary-pdf" data-i18n="exportPdf">PDF</button>
+                        </div>
+                    </div>
+                    <form id="summary-filters" class="workflow-form report-filters">
+                        <label class="field-label" for="summary-class"><span data-i18n="className">Class</span>
+                            <select id="summary-class"><option value="" data-i18n="allClasses">All classes</option></select>
+                        </label>
+                        <label class="field-label" for="summary-from"><span data-i18n="fromDate">From</span>
+                            <input id="summary-from" type="date" required>
+                        </label>
+                        <label class="field-label" for="summary-to"><span data-i18n="toDate">To</span>
+                            <input id="summary-to" type="date" required>
+                        </label>
+                        <label class="field-label" for="summary-status"><span data-i18n="filterByStatus">Status</span>
+                            <select id="summary-status">
+                                <option value="" data-i18n="allStatuses">All statuses</option>
+                                <option value="P" data-i18n="present">Present</option>
+                                <option value="T" data-i18n="late">Late</option>
+                                <option value="U" data-i18n="absent">Absent</option>
+                                <option value="E" data-i18n="excused">Excused</option>
+                            </select>
+                        </label>
+                        <button class="button workflow-wide report-filter-button" type="submit" data-i18n="applyFilter">Apply</button>
+                    </form>
+                    <div class="report-stat-grid" id="summary-stats" aria-live="polite"></div>
+                    <section class="empty-state" id="summary-loading" aria-live="polite">
+                        <span class="skeleton skeleton-title"></span>
+                        <span class="skeleton skeleton-line"></span>
+                        <span class="skeleton skeleton-line-short"></span>
+                    </section>
+                    <section class="empty-state error-state" id="summary-error" hidden>
+                        <h2 class="empty-state-title" data-i18n="reportsUnavailable">Reports are unavailable</h2>
+                        <p id="summary-error-message" class="empty-state-description"></p>
+                        <button class="button button-secondary" id="summary-retry" type="button" data-i18n="tryAgain">Try again</button>
+                    </section>
+                    <section class="empty-state" id="summary-empty" hidden>
+                        <h2 class="empty-state-title" data-i18n="reportsEmpty">No attendance records</h2>
+                        <p class="empty-state-description" data-i18n="reportsEmptyHelp">Change the filters or record attendance to see a report.</p>
+                    </section>
+                    <div class="table-wrap report-table-wrap" id="summary-table-wrap" hidden>
+                        <table class="data-table">
+                            <thead><tr>
+                                <th scope="col"><button class="table-sort" type="button" data-sort="student_code" data-i18n="studentCode">Student ID</button></th>
+                                <th scope="col"><button class="table-sort" type="button" data-sort="full_name" data-i18n="student">Student</button></th>
+                                <th scope="col"><button class="table-sort" type="button" data-sort="gender" data-i18n="gender">Gender</button></th>
+                                <th scope="col"><button class="table-sort" type="button" data-sort="present" data-i18n="present">Present</button></th>
+                                <th scope="col"><button class="table-sort" type="button" data-sort="late" data-i18n="late">Late</button></th>
+                                <th scope="col"><button class="table-sort" type="button" data-sort="absent" data-i18n="absent">Absent</button></th>
+                                <th scope="col"><button class="table-sort" type="button" data-sort="excused" data-i18n="excused">Excused</button></th>
+                                <th scope="col"><button class="table-sort" type="button" data-sort="total" data-i18n="total">Total</button></th>
+                                <th scope="col"><button class="table-sort" type="button" data-sort="rate" data-i18n="attendanceRate">Attendance rate</button></th>
+                                <th scope="col" data-i18n="details">Details</th>
+                            </tr></thead>
+                            <tbody id="summary-table-body"></tbody>
+                        </table>
+                    </div>
+                    <nav class="workflow-pagination" id="summary-pagination" data-i18n-aria-label="summaryPages" aria-label="Summary pages" hidden>
+                        <button class="button button-secondary" id="summary-previous" type="button" data-i18n="previous">Previous</button>
+                        <span id="summary-page-label"></span>
+                        <button class="button button-secondary" id="summary-next" type="button" data-i18n="next">Next</button>
+                    </nav>
+                </section>
+
+                <section class="page-card" aria-labelledby="monthly-heading">
+                    <div class="workflow-heading">
+                        <div>
+                            <h2 class="card-title" id="monthly-heading" data-i18n="monthlyClassSheet">Monthly class attendance sheet</h2>
+                            <p class="card-description" data-i18n="monthlySheetHelp">Weekends and school holidays are marked in the calendar.</p>
+                        </div>
+                        <div class="report-exports" data-i18n-aria-label="monthlyExports" aria-label="Monthly exports">
+                            <button class="button button-secondary button-small" type="button" data-export="monthly-csv" data-i18n="exportCsv">CSV</button>
+                            <button class="button button-secondary button-small" type="button" data-export="monthly-xlsx" data-i18n="exportExcel">Excel</button>
+                            <button class="button button-secondary button-small" type="button" data-export="monthly-pdf" data-i18n="exportPdf">PDF</button>
+                        </div>
+                    </div>
+                    <form id="monthly-filters" class="workflow-form report-filters">
+                        <label class="field-label" for="monthly-class"><span data-i18n="className">Class</span>
+                            <select id="monthly-class" required><option value="" data-i18n="selectClass">Select a class</option></select>
+                        </label>
+                        <label class="field-label" for="monthly-month"><span data-i18n="month">Month</span>
+                            <input id="monthly-month" type="month" required>
+                        </label>
+                        <button class="button workflow-wide report-filter-button" type="submit" data-i18n="loadMonthlySheet">Load monthly sheet</button>
+                    </form>
+                    <section class="empty-state" id="monthly-loading" aria-live="polite" hidden>
+                        <span class="skeleton skeleton-title"></span>
+                        <span class="skeleton skeleton-line"></span>
+                    </section>
+                    <section class="empty-state error-state" id="monthly-error" hidden>
+                        <h2 class="empty-state-title" data-i18n="reportsUnavailable">Reports are unavailable</h2>
+                        <p id="monthly-error-message" class="empty-state-description"></p>
+                        <button class="button button-secondary" id="monthly-retry" type="button" data-i18n="tryAgain">Try again</button>
+                    </section>
+                    <section class="empty-state" id="monthly-empty" hidden>
+                        <h2 class="empty-state-title" data-i18n="reportsEmpty">No attendance records</h2>
+                        <p class="empty-state-description" data-i18n="monthlyEmptyHelp">There are no enrolled students or sessions for this month.</p>
+                    </section>
+                    <div class="table-wrap monthly-sheet-wrap" id="monthly-table-wrap" hidden>
+                        <table class="data-table monthly-sheet-table">
+                            <thead id="monthly-table-head"></thead>
+                            <tbody id="monthly-table-body"></tbody>
+                            <tfoot id="monthly-table-foot"></tfoot>
+                        </table>
+                    </div>
+                    <p class="report-legend">
+                        <span><b class="status-cell status-P">P</b> <span data-i18n="present">Present</span></span>
+                        <span><b class="status-cell status-T">T</b> <span data-i18n="late">Late</span></span>
+                        <span><b class="status-cell status-U">U</b> <span data-i18n="absent">Absent</span></span>
+                        <span><b class="status-cell status-E">E</b> <span data-i18n="excused">Excused</span></span>
+                        <span><i class="calendar-flag weekend-flag"></i> <span data-i18n="weekend">Weekend</span></span>
+                        <span><i class="calendar-flag holiday-flag"></i> <span data-i18n="holiday">Holiday</span></span>
+                    </p>
+                </section>
+            </main>
+        </div>
+    </div>
+    <dialog class="modal report-details-dialog" id="student-report-dialog" aria-labelledby="student-report-title">
+        <header class="modal-header">
+            <div><h2 class="card-title" id="student-report-title" data-i18n="studentHistory">Student attendance history</h2><p id="student-report-subtitle" class="card-description"></p></div>
+            <button class="button button-icon button-quiet" id="close-student-report" type="button" data-i18n-aria-label="close" aria-label="Close">×</button>
+        </header>
+        <div id="student-report-summary" class="report-detail-stats"></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr>
+            <th data-i18n="date">Date</th><th data-i18n="className">Class</th><th data-i18n="status">Status</th><th data-i18n="checkInMethod">Method</th>
+        </tr></thead><tbody id="student-report-history"></tbody></table></div>
+        <footer class="modal-footer"><button class="button button-secondary" id="done-student-report" type="button" data-i18n="close">Close</button></footer>
+    </dialog>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.4/dist/jspdf.plugin.autotable.min.js"></script>
+    <script type="module" src="../js/pages/reports.js"></script>
+</body>
+</html>

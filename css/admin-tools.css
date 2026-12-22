@@ -1,0 +1,146 @@
+.admin-tool-page {
+    display: grid;
+    gap: var(--space-4);
+}
+
+.admin-filters {
+    align-items: end;
+    margin-bottom: var(--space-4);
+}
+
+.admin-filter-button {
+    justify-self: start;
+}
+
+.audit-event-list {
+    display: grid;
+    gap: var(--space-3);
+}
+
+.audit-event {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+}
+
+.audit-event summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    cursor: pointer;
+    list-style-position: inside;
+}
+
+.audit-event-main {
+    display: grid;
+    gap: var(--space-1);
+    overflow-wrap: anywhere;
+}
+
+.audit-event-meta,
+.audit-event-time {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.audit-event-time {
+    text-align: end;
+}
+
+.audit-event-values {
+    display: grid;
+    gap: var(--space-3);
+    padding: 0 var(--space-4) var(--space-4);
+}
+
+.audit-event-values p {
+    margin: 0;
+}
+
+.audit-value-section {
+    min-width: 0;
+}
+
+.audit-value-section h4 {
+    margin: 0 0 var(--space-1);
+}
+
+.audit-value-section pre {
+    max-height: 18rem;
+    overflow: auto;
+    margin: 0;
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--color-canvas);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.settings-form {
+    margin-top: var(--space-4);
+}
+
+.school-logo-preview {
+    width: 9rem;
+    max-height: 6rem;
+    object-fit: contain;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+.admin-holiday-form {
+    align-items: end;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) auto auto;
+    margin-block: var(--space-4);
+}
+
+.holiday-import-row {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-4);
+}
+
+.holiday-import-row .field-label {
+    flex: 1 1 18rem;
+}
+
+.import-results {
+    display: grid;
+    gap: var(--space-2);
+    margin-block: var(--space-3);
+    padding: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow-wrap: anywhere;
+}
+
+.holiday-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+@media (max-width: 700px) {
+    .admin-filters,
+    .admin-holiday-form {
+        grid-template-columns: 1fr;
+    }
+
+    .workflow-wide {
+        grid-column: auto;
+    }
+
+    .audit-event summary {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .audit-event-time {
+        text-align: start;
+    }
+}

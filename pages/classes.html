@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <title>Classes | Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content">
+                <div class="page-heading">
+                    <p class="text-caption" data-i18n="classesEyebrow">ACADEMIC MANAGEMENT</p>
+                    <h1 data-i18n="classesTitle">Classes</h1>
+                    <p data-i18n="classesIntro">Manage class schedules, teachers, and student enrollment.</p>
+                </div>
+                <section class="directory-page" aria-label="Class management">
+                    <div class="directory-toolbar">
+                        <form class="directory-filters" id="classes-filter-form">
+                            <label class="sr-only" for="classes-search" data-i18n="searchClasses">Search classes</label>
+                            <input id="classes-search" name="search" type="search" maxlength="100" placeholder="Search name, subject, term, or room" data-i18n-placeholder="classesSearchPlaceholder">
+                            <button class="button button-secondary" type="submit" data-i18n="search">Search</button>
+                        </form>
+                        <div class="directory-actions">
+                            <div class="segmented-control" role="group" aria-label="Class view" data-i18n-aria-label="classView">
+                                <button class="segment-button is-active" id="classes-table-view" type="button" aria-pressed="true" data-i18n="tableView">Table</button>
+                                <button class="segment-button" id="classes-card-view" type="button" aria-pressed="false" data-i18n="cardView">Cards</button>
+                            </div>
+                            <button class="button" id="create-class-button" type="button" data-i18n="createClass">Create class</button>
+                        </div>
+                    </div>
+                    <p class="directory-meta" id="classes-feedback" role="status" aria-live="polite"></p>
+                    <section class="card" id="classes-table-panel" aria-label="Classes">
+                        <div class="table-wrap">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" data-i18n="className">Class</th>
+                                        <th scope="col" data-i18n="subject">Subject</th>
+                                        <th scope="col" data-i18n="teacher">Teacher</th>
+                                        <th scope="col" data-i18n="term">Term</th>
+                                        <th scope="col" data-i18n="students">Students</th>
+                                        <th scope="col"><span class="sr-only" data-i18n="actions">Actions</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="classes-table-body">
+                                    <tr><td colspan="6"><span class="skeleton skeleton-title"></span></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                    <section id="classes-card-panel" class="class-card-grid" aria-label="Class cards" hidden></section>
+                    <div class="directory-pagination">
+                        <span id="classes-pagination-label" data-i18n="loading">Loading...</span>
+                        <div class="directory-actions">
+                            <button class="button button-secondary" id="classes-previous" type="button" disabled data-i18n="previous">Previous</button>
+                            <button class="button button-secondary" id="classes-next" type="button" disabled data-i18n="next">Next</button>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <dialog class="modal" id="class-dialog" aria-labelledby="class-dialog-title">
+        <form class="form-stack" id="class-form">
+            <header class="modal-header">
+                <div>
+                    <h2 class="card-title" id="class-dialog-title" data-i18n="createClass">Create class</h2>
+                    <p class="card-description" data-i18n="classFormIntro">Set the class details and weekly schedule.</p>
+                </div>
+                <button class="button button-icon button-quiet" id="close-class-dialog" type="button" aria-label="Close class form">×</button>
+            </header>
+            <div class="dialog-form-grid">
+                <label class="field-label" for="class-name"><span data-i18n="className">Class name</span>
+                    <input id="class-name" name="name" maxlength="120" required>
+                </label>
+                <label class="field-label" for="class-subject"><span data-i18n="subject">Subject</span>
+                    <input id="class-subject" name="subject" maxlength="120" required>
+                </label>
+                <label class="field-label" for="class-room"><span data-i18n="room">Room</span>
+                    <input id="class-room" name="room" maxlength="80">
+                </label>
+                <label class="field-label" for="class-term"><span data-i18n="term">Term</span>
+                    <input id="class-term" name="term" maxlength="80" required>
+                </label>
+                <label class="field-label field-full" id="class-teacher-field" for="class-teacher"><span data-i18n="teacher">Teacher</span>
+                    <select id="class-teacher" name="teacher_id"></select>
+                </label>
+                <fieldset class="field-label field-full schedule-days">
+                    <legend data-i18n="scheduleDays">Schedule days</legend>
+                    <div class="weekday-options">
+                        <label><input type="checkbox" name="days" value="Mon"> <span data-i18n="monday">Mon</span></label>
+                        <label><input type="checkbox" name="days" value="Tue"> <span data-i18n="tuesday">Tue</span></label>
+                        <label><input type="checkbox" name="days" value="Wed"> <span data-i18n="wednesday">Wed</span></label>
+                        <label><input type="checkbox" name="days" value="Thu"> <span data-i18n="thursday">Thu</span></label>
+                        <label><input type="checkbox" name="days" value="Fri"> <span data-i18n="friday">Fri</span></label>
+                        <label><input type="checkbox" name="days" value="Sat"> <span data-i18n="saturday">Sat</span></label>
+                        <label><input type="checkbox" name="days" value="Sun"> <span data-i18n="sunday">Sun</span></label>
+                    </div>
+                </fieldset>
+                <label class="field-label" for="class-start-time"><span data-i18n="startTime">Start time</span>
+                    <input id="class-start-time" name="start_time" type="time">
+                </label>
+                <label class="field-label" for="class-end-time"><span data-i18n="endTime">End time</span>
+                    <input id="class-end-time" name="end_time" type="time">
+                </label>
+            </div>
+            <p class="dialog-feedback" id="class-form-feedback" role="alert" aria-live="polite"></p>
+            <footer class="modal-footer">
+                <button class="button button-secondary" id="cancel-class-dialog" type="button" data-i18n="cancel">Cancel</button>
+                <button class="button" id="save-class-button" type="submit">
+                    <span class="button-spinner" aria-hidden="true"></span><span data-i18n="saveClass">Save class</span>
+                </button>
+            </footer>
+        </form>
+    </dialog>
+
+    <dialog class="modal drawer-modal" id="class-drawer" aria-labelledby="class-drawer-title">
+        <section class="form-stack">
+            <header class="modal-header">
+                <div>
+                    <h2 class="card-title" id="class-drawer-title" data-i18n="classDetails">Class details</h2>
+                    <p class="card-description" id="class-drawer-summary"></p>
+                </div>
+                <button class="button button-icon button-quiet" id="close-class-drawer" type="button" aria-label="Close class details">×</button>
+            </header>
+            <div class="class-detail-grid" id="class-detail-grid"></div>
+            <section class="drawer-section">
+                <div class="drawer-section-heading">
+                    <div><h3 data-i18n="enrolledStudents">Enrolled students</h3><p class="text-small text-muted" id="enrolled-count"></p></div>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th data-i18n="student">Student</th><th data-i18n="studentCode">Student ID</th><th><span class="sr-only" data-i18n="actions">Actions</span></th></tr></thead>
+                        <tbody id="class-enrolled-body"></tbody>
+                    </table>
+                </div>
+                <p class="text-small text-muted" id="enrolled-list-hint" hidden></p>
+            </section>
+            <section class="drawer-section">
+                <div class="drawer-section-heading">
+                    <div><h3 data-i18n="addStudents">Add students</h3><p class="text-small text-muted" data-i18n="addStudentsHelp">Choose students, or import a CSV with a student_id, student_code, or email column.</p></div>
+                </div>
+                <form class="directory-filters" id="available-students-form">
+                    <label class="sr-only" for="available-students-search" data-i18n="searchStudents">Search students</label>
+                    <input id="available-students-search" name="search" type="search" maxlength="100" placeholder="Search students" data-i18n-placeholder="searchStudents">
+                    <button class="button button-secondary" type="submit" data-i18n="search">Search</button>
+                </form>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th><span class="sr-only" data-i18n="selectStudent">Select student</span></th><th data-i18n="student">Student</th><th data-i18n="studentCode">Student ID</th></tr></thead>
+                        <tbody id="class-available-body"></tbody>
+                    </table>
+                </div>
+                <div class="drawer-actions">
+                    <button class="button button-secondary" id="add-selected-students" type="button" disabled data-i18n="addSelected">Add selected</button>
+                    <label class="button button-secondary file-button" for="enrollment-csv-file" data-i18n="importCsv">Import CSV</label>
+                    <input id="enrollment-csv-file" type="file" accept=".csv,text/csv" hidden>
+                </div>
+                <p class="text-small" id="enrollment-feedback" role="status" aria-live="polite"></p>
+                <ul class="import-report" id="enrollment-report" hidden></ul>
+            </section>
+            <footer class="modal-footer drawer-footer">
+                <button class="button button-danger" id="archive-class-button" type="button" data-i18n="archiveClass">Archive class</button>
+                <button class="button button-secondary" id="done-class-drawer" type="button" data-i18n="close">Close</button>
+            </footer>
+        </section>
+    </dialog>
+
+    <dialog class="modal" id="archive-dialog" aria-labelledby="archive-dialog-title">
+        <div class="confirm-dialog">
+            <header><h2 class="card-title" id="archive-dialog-title" data-i18n="archiveClassQuestion">Archive this class?</h2><p id="archive-class-copy"></p></header>
+            <p class="dialog-feedback" id="archive-feedback" role="alert" aria-live="polite"></p>
+            <footer class="confirm-dialog-actions">
+                <button class="button button-secondary" id="cancel-archive" type="button" data-i18n="cancel">Cancel</button>
+                <button class="button button-danger" id="confirm-archive" type="button" data-i18n="archiveClass">Archive class</button>
+            </footer>
+        </div>
+    </dialog>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script type="module" src="../js/pages/classes.js"></script>
+</body>
+</html>

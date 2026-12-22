@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/workflows.css">
+    <link rel="stylesheet" href="../css/camera.css">
+    <title>Camera test · Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content camera-test-layout">
+                <div class="page-heading">
+                    <p class="text-caption" data-i18n="deviceDiagnostics">DEVICE DIAGNOSTICS</p>
+                    <h1 data-i18n="cameraTestTitle">Camera test</h1>
+                    <p data-i18n="cameraTestIntro">Inspect connected cameras and preview one to verify which device the app will use.</p>
+                </div>
+                <section class="page-card">
+                    <div class="workflow-heading">
+                        <div>
+                            <h2 class="card-title" data-i18n="cameraTestTitle">Camera test</h2>
+                            <p id="camera-test-status" class="card-description" role="status" aria-live="polite" data-i18n="cameraTestLoading">Looking for cameras...</p>
+                        </div>
+                        <div class="workflow-actions">
+                            <button class="button button-secondary" id="camera-test-refresh" type="button" data-i18n="refresh">Refresh</button>
+                            <button class="button button-secondary" id="camera-copy-report" type="button" data-i18n="copyReport">Copy report</button>
+                        </div>
+                    </div>
+                    <section class="empty-state error-state" id="camera-test-error" hidden>
+                        <h2 class="empty-state-title" data-i18n="cameraTestUnavailable">Camera list is unavailable</h2>
+                        <p id="camera-test-error-message" class="empty-state-description"></p>
+                        <button class="button button-secondary" id="camera-test-retry" type="button" data-i18n="tryAgain">Try again</button>
+                    </section>
+                    <section class="empty-state" id="camera-test-empty" hidden>
+                        <p class="empty-state-description" data-i18n="cameraTestEmpty">No cameras were found.</p>
+                    </section>
+                    <div class="table-wrap" id="camera-test-table-wrap" hidden>
+                        <table class="data-table camera-diagnostic-table">
+                            <thead><tr>
+                                <th scope="col" data-i18n="cameraLabel">Label</th>
+                                <th scope="col" data-i18n="cameraDeviceId">Device ID</th>
+                                <th scope="col" data-i18n="cameraIsVirtual">Virtual</th>
+                                <th scope="col" data-i18n="cameraAutoChoice">Automatic choice</th>
+                                <th scope="col" data-i18n="actions">Actions</th>
+                            </tr></thead>
+                            <tbody id="camera-test-list"></tbody>
+                        </table>
+                    </div>
+                </section>
+                <section class="page-card">
+                    <h2 class="card-title" data-i18n="cameraPreview">Camera preview</h2>
+                    <video id="camera-test-video" class="camera-preview" autoplay muted playsinline aria-label="Camera test preview"></video>
+                    <p id="camera-test-active" class="camera-active-name" role="status" aria-live="polite" data-i18n="cameraNotStarted">Camera not started.</p>
+                </section>
+            </main>
+        </div>
+    </div>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script type="module" src="../js/pages/camera-test.js"></script>
+</body>
+</html>

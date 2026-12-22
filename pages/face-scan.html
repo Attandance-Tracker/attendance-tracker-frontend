@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/workflows.css">
+    <link rel="stylesheet" href="../css/camera.css">
+    <title>Face data · Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content">
+                <section class="face-data-dashboard">
+                    <header class="face-data-header">
+                        <div class="face-data-header-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24"><path d="M7 3H5a2 2 0 0 0-2 2v2M17 3h2a2 2 0 0 1 2 2v2M7 21H5a2 2 0 0 1-2-2v-2M17 21h2a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="10" r="3"/><path d="M6.5 20c.7-3 2.5-4.5 5.5-4.5s4.8 1.5 5.5 4.5"/></svg>
+                        </div>
+                        <div>
+                            <p class="text-caption" data-i18n="faceEyebrow">BIOMETRIC PRIVACY</p>
+                            <h1>Student Face Data</h1>
+                            <p>Register or update a student's face data for attendance.</p>
+                        </div>
+                    </header>
+
+                    <form id="face-registration-form" class="face-registration-layout">
+                        <section class="face-data-card face-student-card">
+                            <div class="face-section-heading">
+                                <span class="face-section-icon" aria-hidden="true">🎓</span>
+                                <h2 data-i18n="faceSelectStudent">Student</h2>
+                            </div>
+                            <label class="field-label" id="face-student-field" for="face-student-select" hidden>
+                                <span data-i18n="faceSelectStudent">Student</span>
+                                <select id="face-student-select"></select>
+                            </label>
+                            <select id="face-student-select-fallback" class="face-student-select" aria-label="Student" hidden></select>
+                        </section>
+
+                        <section class="face-data-card face-upload-card">
+                            <div class="face-section-heading face-upload-heading">
+                                <div class="face-heading-main">
+                                    <span class="face-section-icon face-section-icon-primary" aria-hidden="true">↑</span>
+                                    <div><h2>Upload Student Photo</h2><p>Drag and drop a photo or choose one from your device.</p></div>
+                                </div>
+                                <span class="face-file-types">JPG, JPEG, PNG</span>
+                            </div>
+                            <input id="face-photo-input" type="file" accept="image/jpeg,image/png" hidden>
+                            <div id="face-photo-dropzone" class="face-photo-dropzone" role="group" aria-label="Student photo upload">
+                                <div class="face-photo-placeholder" aria-hidden="true">▧</div>
+                                <div>
+                                    <strong>Drag and drop your photo here</strong>
+                                    <span>or</span>
+                                    <button id="face-choose-photo" class="button" type="button">Choose Photo</button>
+                                </div>
+                            </div>
+                            <div id="face-photo-preview" class="face-photo-preview" hidden>
+                                <div class="face-photo-preview-image"><img id="face-photo-image" alt="Selected student photo"><span class="face-photo-success">✓</span></div>
+                                <div class="face-photo-preview-details">
+                                    <strong>Photo uploaded successfully!</strong>
+                                    <p id="face-photo-meta"></p>
+                                    <div class="face-photo-actions">
+                                        <button id="face-replace-photo" class="button button-secondary" type="button">Replace</button>
+                                        <button id="face-remove-photo" class="button button-danger" type="button">Remove</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <p id="face-photo-status" class="field-hint" role="status" aria-live="polite"></p>
+                        </section>
+
+                        <section class="face-data-card face-camera-card">
+                            <div class="face-section-heading face-camera-heading">
+                                <div class="face-heading-main">
+                                    <span class="face-section-icon face-section-icon-primary" aria-hidden="true">◉</span>
+                                    <div><h2>Camera Capture</h2><p>Use your webcam to capture face samples.</p></div>
+                                </div>
+                                <span id="face-camera-ready" class="face-camera-ready">● Camera ready</span>
+                            </div>
+                            <div id="face-camera-picker" class="face-camera-picker"></div>
+                            <div class="face-video-wrap">
+                                <video id="face-registration-video" class="face-video" autoplay muted playsinline aria-label="Camera preview"></video>
+                                <div class="face-video-placeholder" id="face-video-placeholder">◉<span>Camera preview</span></div>
+                            </div>
+                            <p id="face-capture-guidance" class="field-hint" aria-live="polite" data-i18n="faceCameraHelp">Use a bright, private location. Keep one face centered in the camera.</p>
+                            <div class="face-camera-actions">
+                                <button class="button" id="face-start-camera" type="button" data-i18n="faceStartCamera">Start Camera</button>
+                                <button class="button button-secondary" id="face-capture-sample" type="button" disabled data-i18n="faceCaptureSample">Capture Sample</button>
+                            </div>
+                        </section>
+
+                        <section class="face-progress" aria-label="Face sample progress">
+                            <div class="face-progress-copy"><strong>Face samples</strong><span id="face-sample-count">0 / 5</span></div>
+                            <div class="face-progress-track"><span id="face-progress-bar"></span></div>
+                        </section>
+
+                        <div class="face-model-status" role="status" aria-live="polite">
+                            <span class="spinner" id="face-model-spinner" aria-hidden="true"></span>
+                            <span id="face-model-progress" data-i18n="faceModelsNotLoaded">Recognition models are not loaded yet.</span>
+                        </div>
+                        <section id="face-registration-debug" class="face-debug-panel" hidden aria-label="Face registration diagnostics">
+                            <h3>Face registration diagnostics</h3>
+                            <ol data-face-debug-list></ol>
+                        </section>
+
+                        <label class="choice face-consent">
+                            <input id="face-consent" type="checkbox" required>
+                            <span data-i18n="faceConsentCheckbox">I have read the notice and freely consent to storing my face descriptors for attendance.</span>
+                        </label>
+                        <button class="button face-save-button" id="face-save-samples" type="submit" disabled data-i18n="faceSaveSamples">Save Face Data</button>
+                        <button class="button button-danger" id="face-delete-data" type="button" hidden data-i18n="faceDeleteData">Delete face data</button>
+                        <p id="face-registration-status" class="field-hint" role="status" aria-live="polite"></p>
+                        <section class="empty-state error-state" id="face-error-state" hidden>
+                            <h2 class="empty-state-title" data-i18n="faceUnavailable">Face registration is unavailable</h2>
+                            <p id="face-error-message" class="empty-state-description"></p>
+                            <button class="button button-secondary" id="face-retry" type="button" data-i18n="tryAgain">Try again</button>
+                        </section>
+                    </form>
+                </section>
+            </main>
+        </div>
+    </div>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <script type="module" src="../js/pages/face-scan.js"></script>
+</body>
+</html>

@@ -144,13 +144,15 @@
 }
 
 .notification-count {
+    position: absolute;
+    top: -0.35rem;
+    right: -0.35rem;
     display: inline-flex;
-    min-width: 1.4rem;
-    min-height: 1.4rem;
+    min-width: 1.25rem;
+    min-height: 1.25rem;
     align-items: center;
     justify-content: center;
-    margin-inline-start: var(--space-1);
-    padding-inline: var(--space-1);
+    padding-inline: 0.2rem;
     border-radius: var(--radius-pill);
     color: var(--color-text-inverse);
     background: var(--brand-600);
@@ -599,7 +601,4 @@
         inset-inline: 16%;
     }
 
-    .topbar-notifications {
-        flex: 1 1 100%;
-    }
 }

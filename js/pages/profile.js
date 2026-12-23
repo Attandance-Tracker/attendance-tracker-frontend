@@ -94,7 +94,7 @@ async function changePassword(event) {
 }
 
 async function init() {
-    if (!initPage(["admin", "teacher", "student"])) return;
+    if (!initPage(["admin", "owner", "teacher", "student"])) return;
     profileButton.dataset.idleLabel = "Save profile";
     passwordButton.dataset.idleLabel = "Update password";
     profileForm?.addEventListener("submit", updateProfile);

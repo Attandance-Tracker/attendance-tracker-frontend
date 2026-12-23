@@ -702,3 +702,31 @@
         flex-direction: column;
     }
 }
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin-top: var(--space-5);
+}
+
+.dashboard-grid .card {
+    color: inherit;
+    text-decoration: none;
+}
+
+.dashboard-grid .card p {
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-muted);
+}
+
+@media (max-width: 960px) {
+    .dashboard-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}

@@ -419,7 +419,7 @@ async function loadClasses() {
 }
 
 async function init() {
-    if (!initPage(["admin", "teacher"])) return;
+    if (!initPage(["admin", "owner", "teacher"])) return;
     const today = new Date();
     const localDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
     byId("summary-from").value = localDate(new Date(today.getFullYear(), today.getMonth(), 1));

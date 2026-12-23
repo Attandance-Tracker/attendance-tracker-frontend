@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <title>Teacher Dashboard · Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content">
+                <div class="page-heading"><div><p class="text-caption">TEACHER OVERVIEW</p><h1>Teacher Dashboard</h1><p>Your classes, sessions, and student attendance.</p></div><div class="dashboard-actions"><a class="button" href="./take-attendance.html">Start session</a></div></div>
+                <section class="dashboard-stats" aria-label="Teacher summary">
+                    <article class="dashboard-stat"><span>My classes</span><strong>6</strong><small>This term</small></article>
+                    <article class="dashboard-stat"><span>Students</span><strong>184</strong><small>In assigned classes</small></article>
+                    <article class="dashboard-stat"><span>Today's attendance</span><strong>92.8%</strong><small>Across my classes</small></article>
+                    <article class="dashboard-stat"><span>Sessions this week</span><strong>18</strong><small>4 remaining</small></article>
+                </section>
+            </main>
+        </div>
+    </div>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script type="module" src="../js/pages/teacher-dashboard.js"></script>
+</body>
+</html>

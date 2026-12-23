@@ -159,7 +159,9 @@
 }
 
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 input,
@@ -342,21 +344,21 @@ input[type="radio"] {
     transition: transform var(--duration-fast) var(--ease-standard);
 }
 
-.toggle-input:checked + .toggle-track {
+.toggle-input:checked+.toggle-track {
     border-color: var(--brand-600);
     background: var(--brand-600);
 }
 
-.toggle-input:checked + .toggle-track::after {
+.toggle-input:checked+.toggle-track::after {
     transform: translateX(20px);
 }
 
-.toggle-input:focus-visible + .toggle-track {
+.toggle-input:focus-visible+.toggle-track {
     outline: 3px solid var(--color-focus-ring);
     outline-offset: 2px;
 }
 
-.toggle-input:disabled + .toggle-track {
+.toggle-input:disabled+.toggle-track {
     opacity: 0.55;
 }
 
@@ -370,8 +372,8 @@ input[type="radio"] {
     background: var(--color-surface-subtle);
 }
 
-.segmented-control > button,
-.segmented-control > a {
+.segmented-control>button,
+.segmented-control>a {
     display: inline-flex;
     min-height: 36px;
     align-items: center;
@@ -387,8 +389,8 @@ input[type="radio"] {
     text-decoration: none;
 }
 
-.segmented-control > [aria-pressed="true"],
-.segmented-control > [aria-selected="true"] {
+.segmented-control>[aria-pressed="true"],
+.segmented-control>[aria-selected="true"] {
     color: var(--color-text);
     background: var(--color-surface);
     box-shadow: var(--shadow-sm);
@@ -522,7 +524,7 @@ input[type="radio"] {
     align-items: center;
 }
 
-.avatar-group .avatar + .avatar {
+.avatar-group .avatar+.avatar {
     margin-left: -10px;
     border: 2px solid var(--color-surface);
 }
@@ -696,7 +698,7 @@ input[type="radio"] {
     font-size: var(--font-size-sm);
 }
 
-.import-report li + li {
+.import-report li+li {
     margin-top: var(--space-2);
 }
 
@@ -707,6 +709,7 @@ input[type="radio"] {
 }
 
 @media (max-width: 600px) {
+
     .users-toolbar,
     .users-filters,
     .users-toolbar-actions,
@@ -715,8 +718,8 @@ input[type="radio"] {
         flex-direction: column;
     }
 
-    .users-filters > *,
-    .users-toolbar-actions > * {
+    .users-filters>*,
+    .users-toolbar-actions>* {
         width: 100%;
     }
 
@@ -787,14 +790,33 @@ input[type="radio"] {
     transition: width var(--duration-slow) var(--ease-standard);
 }
 
-.progress-bar.status-present { background: var(--attendance-present); }
-.progress-bar.status-late { background: var(--attendance-late); }
-.progress-bar.status-absent { background: var(--attendance-absent); }
-.progress-bar.status-excused { background: var(--attendance-excused); }
+.progress-bar.status-present {
+    background: var(--attendance-present);
+}
 
-.sg-progress-72 { --progress: 72%; }
-.sg-progress-18 { --progress: 18%; }
-.sg-progress-ring-72 { --progress: 72; }
+.progress-bar.status-late {
+    background: var(--attendance-late);
+}
+
+.progress-bar.status-absent {
+    background: var(--attendance-absent);
+}
+
+.progress-bar.status-excused {
+    background: var(--attendance-excused);
+}
+
+.sg-progress-72 {
+    --progress: 72%;
+}
+
+.sg-progress-18 {
+    --progress: 18%;
+}
+
+.sg-progress-ring-72 {
+    --progress: 72;
+}
 
 .progress-ring {
     display: inline-grid;
@@ -969,7 +991,7 @@ input[type="radio"] {
     display: inline-block;
 }
 
-.dropdown > summary {
+.dropdown>summary {
     display: inline-flex;
     min-height: 44px;
     align-items: center;
@@ -981,7 +1003,7 @@ input[type="radio"] {
     list-style: none;
 }
 
-.dropdown > summary::-webkit-details-marker {
+.dropdown>summary::-webkit-details-marker {
     display: none;
 }
 
@@ -1070,9 +1092,17 @@ input[type="radio"] {
     box-shadow: var(--shadow-lg);
 }
 
-.toast-success { border-left-color: var(--attendance-present); }
-.toast-warning { border-left-color: var(--attendance-late); }
-.toast-error { border-left-color: var(--attendance-absent); }
+.toast-success {
+    border-left-color: var(--attendance-present);
+}
+
+.toast-warning {
+    border-left-color: var(--attendance-late);
+}
+
+.toast-error {
+    border-left-color: var(--attendance-absent);
+}
 
 .skeleton {
     display: block;
@@ -1084,13 +1114,29 @@ input[type="radio"] {
     animation: skeleton-shimmer 1.4s ease-in-out infinite;
 }
 
-.skeleton-line { width: 100%; }
-.skeleton-line-short { width: 42%; }
-.skeleton-title { width: 55%; min-height: 24px; }
-.skeleton-avatar { width: 44px; min-height: 44px; border-radius: 50%; }
+.skeleton-line {
+    width: 100%;
+}
+
+.skeleton-line-short {
+    width: 42%;
+}
+
+.skeleton-title {
+    width: 55%;
+    min-height: 24px;
+}
+
+.skeleton-avatar {
+    width: 44px;
+    min-height: 44px;
+    border-radius: 50%;
+}
 
 @keyframes skeleton-shimmer {
-    to { background-position: -200% 0; }
+    to {
+        background-position: -200% 0;
+    }
 }
 
 .empty-state {
@@ -1186,7 +1232,7 @@ input[type="radio"] {
     list-style: none;
 }
 
-.breadcrumbs li + li::before {
+.breadcrumbs li+li::before {
     margin-right: var(--space-2);
     color: var(--color-text-subtle);
     content: "/";
@@ -1199,106 +1245,138 @@ input[type="radio"] {
 
 /* Premium split sign-in experience. */
 .login-wrap {
+    position: relative;
     display: grid;
     min-height: 100vh;
     place-items: center;
+    overflow: hidden;
     padding: var(--space-6);
     background: #f4f7fc;
 }
 
 .login-wrap:has(.login-showcase) {
-    grid-template-columns: minmax(320px, 520px) minmax(420px, 760px);
-    gap: clamp(var(--space-6), 6vw, var(--space-16));
+    grid-template-columns: 1fr;
     justify-content: center;
+    padding: clamp(var(--space-5), 4vw, var(--space-12));
 }
 
 .login-showcase {
-    position: relative;
-    display: flex;
-    min-height: min(760px, calc(100vh - 48px));
+    position: absolute;
+    inset: 0;
+    min-height: 100%;
     overflow: hidden;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: clamp(var(--space-8), 5vw, var(--space-16));
-    border-radius: var(--radius-xl);
+    border-radius: 0;
     color: #ffffff;
-    background: #0f2747;
-    box-shadow: 0 32px 80px rgb(9 26 61 / 24%);
+    background:
+        linear-gradient(120deg, rgb(5 24 53 / 10%) 0%, rgb(5 24 53 / 28%) 100%),
+        url("../assets/images/school.jpg") center center / cover no-repeat,
+        #0f2747;
+    box-shadow: none;
 }
 
-.login-showcase::after {
+.login-showcase::before {
     position: absolute;
-    right: -18%;
-    bottom: -24%;
-    width: 70%;
+    top: 50%;
+    left: 50%;
+    width: min(720px, 78vw);
     aspect-ratio: 1;
-    border: 1px solid rgb(255 255 255 / 14%);
+    transform: translate(-50%, -50%);
+    border: 1px solid rgb(255 255 255 / 18%);
     border-radius: 50%;
-    box-shadow: 0 0 0 70px rgb(255 255 255 / 4%), 0 0 0 140px rgb(255 255 255 / 3%);
+    background: radial-gradient(circle, rgb(255 255 255 / 14%) 0%, rgb(255 255 255 / 5%) 38%, transparent 68%);
+    box-shadow: 0 0 0 90px rgb(255 255 255 / 4%), 0 0 140px rgb(255 255 255 / 10%);
     content: "";
 }
 
-.login-showcase-brand,
-.login-showcase-copy {
+.login-card {
     position: relative;
     z-index: 1;
-}
-
-.login-showcase-brand {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    font-weight: var(--font-weight-bold);
-}
-
-.login-showcase-copy {
-    max-width: 560px;
-}
-
-.login-showcase-copy h2 {
-    margin-bottom: var(--space-5);
-    color: #ffffff;
-    font-size: clamp(2.2rem, 5vw, 4.2rem);
-    line-height: 0.98;
-    letter-spacing: -0.055em;
-}
-
-.login-showcase-copy p {
-    max-width: 480px;
-    color: rgb(255 255 255 / 72%);
-    font-size: var(--font-size-lg);
-}
-
-.login-card {
     width: min(100%, 460px);
     justify-self: center;
-    padding: clamp(var(--space-7), 5vw, var(--space-10));
-    border: 1px solid rgb(9 26 61 / 10%);
-    border-radius: var(--radius-xl);
-    background: var(--color-surface);
-    box-shadow: 0 24px 64px rgb(9 26 61 / 12%);
+    padding: clamp(var(--space-7), 4vw, var(--space-10));
+    border: 1px solid rgb(255 255 255 / 78%);
+    border-radius: 28px;
+    background: rgb(255 255 255 / 94%);
+    box-shadow: 0 32px 90px rgb(3 18 43 / 28%);
+    backdrop-filter: blur(18px);
 }
 
 .login-wrap:has(.login-showcase) .login-card {
     width: min(100%, 460px);
+    justify-self: center;
+}
+
+.login-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-7);
+    color: #17324d;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: 0.02em;
+}
+
+.login-logo {
+    display: block;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgb(37 99 235 / 20%);
 }
 
 .login-card h1 {
     margin-bottom: var(--space-2);
+    color: #10243b;
+    font-size: clamp(2rem, 4vw, 2.55rem);
+    text-align: center;
 }
 
-.login-card > p {
+.login-card>p {
     margin-bottom: var(--space-6);
     color: var(--color-text-muted);
+}
+
+.login-card>.login-subtitle {
+    text-align: center;
+}
+
+.login-card .login-demo-accounts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    margin: calc(-1 * var(--space-3)) 0 var(--space-6);
+    font-size: var(--font-size-sm);
+}
+
+.login-demo-accounts button {
+    border: 0;
+    padding: 0;
+    color: var(--color-primary);
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    font-weight: var(--font-weight-semibold);
 }
 
 @media (max-width: 960px) {
     .login-wrap:has(.login-showcase) {
         grid-template-columns: 1fr;
+        align-items: center;
+        padding: var(--space-4);
     }
 
     .login-showcase {
-        display: none;
+        background-position: center;
+    }
+
+    .login-showcase::before {
+        width: 110vw;
+    }
+
+    .login-wrap:has(.login-showcase) .login-card {
+        width: min(100%, 460px);
+        justify-self: center;
     }
 }
 
@@ -1306,6 +1384,317 @@ input[type="radio"] {
     margin: var(--space-5) 0 0;
     font-size: var(--font-size-sm);
     text-align: center;
+}
+
+/* Owner enrollments */
+.enrollment-page {
+    max-width: none;
+    background:
+        radial-gradient(circle at 82% 8%, rgb(37 99 235 / 12%), transparent 28rem),
+        var(--color-background);
+}
+
+.enrollment-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-5);
+    margin-bottom: var(--space-8);
+}
+
+.enrollment-heading h1 {
+    margin: 0;
+    color: var(--color-text);
+    font-size: clamp(2.8rem, 6vw, 4.5rem);
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+}
+
+.enrollment-heading p {
+    margin: var(--space-3) 0 0;
+    color: #67bfff;
+    font-size: clamp(1.05rem, 2vw, 1.35rem);
+}
+
+.enrollment-date {
+    flex: 0 0 auto;
+    margin-top: var(--space-2);
+    padding: 14px 20px;
+    border: 1px solid rgb(96 165 250 / 16%);
+    border-radius: 16px;
+    color: #75c8ff;
+    background: rgb(20 53 96 / 72%);
+    box-shadow: 0 12px 30px rgb(2 8 23 / 18%);
+    font-weight: var(--font-weight-semibold);
+}
+
+.enrollment-card {
+    padding: clamp(var(--space-5), 3vw, var(--space-8));
+    border: 1px solid rgb(148 163 184 / 12%);
+    border-radius: 24px;
+    background: rgb(20 40 71 / 92%);
+    box-shadow: 0 24px 70px rgb(2 8 23 / 24%);
+}
+
+.enrollment-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-5);
+}
+
+.enrollment-card-heading h2 {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 1.35rem;
+}
+
+.enrollment-card-heading p {
+    margin: 4px 0 0;
+    color: #93b2d8;
+}
+
+.enrollment-add-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 14px;
+    padding: 15px 20px;
+    color: #fff;
+    background: #2f92dd;
+    box-shadow: 0 12px 28px rgb(47 146 221 / 24%);
+    cursor: pointer;
+    font: inherit;
+    font-weight: var(--font-weight-bold);
+}
+
+.enrollment-tools {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) auto;
+    gap: var(--space-4);
+    margin: var(--space-7) 0 var(--space-5);
+}
+
+.enrollment-search input,
+.enrollment-tools select {
+    width: 100%;
+    min-height: 52px;
+    border: 1px solid rgb(148 163 184 / 16%);
+    border-radius: 13px;
+    color: #dbeafe;
+    background: #16243a;
+    font: inherit;
+}
+
+.enrollment-search input {
+    padding: 0 18px;
+}
+
+.enrollment-tools select {
+    width: 180px;
+    padding: 0 16px;
+    color: #eef6ff;
+    background: #f8fafc;
+    color: #0f172a;
+}
+
+.enrollment-table-wrap {
+    overflow-x: auto;
+}
+
+.enrollment-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.enrollment-table th {
+    padding: 16px 14px;
+    color: #56bafc;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+}
+
+.enrollment-table td {
+    padding: 18px 14px;
+    border-top: 1px solid rgb(148 163 184 / 13%);
+    color: #69bfff;
+    vertical-align: middle;
+}
+
+.enrollment-avatar {
+    display: inline-grid;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    border-radius: 50%;
+    color: #1472a8;
+    background: #fff;
+    font-weight: var(--font-weight-bold);
+}
+
+.enrollment-status {
+    display: inline-flex;
+    min-width: 92px;
+    justify-content: center;
+    border-radius: 999px;
+    padding: 7px 12px;
+    color: #064e3b;
+    background: #d1fae5;
+    font-size: 0.82rem;
+    font-weight: var(--font-weight-bold);
+}
+
+.enrollment-status.pending {
+    color: #92400e;
+    background: #fef3c7;
+}
+
+.enrollment-status.rejected {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+.enrollment-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.enrollment-actions button {
+    border: 0;
+    border-radius: 10px;
+    padding: 8px 13px;
+    color: #145ea8;
+    background: #fff;
+    cursor: pointer;
+    font: inherit;
+}
+
+.enrollment-actions .enrollment-delete {
+    color: #be123c;
+}
+
+.enrollment-empty {
+    height: 130px;
+    color: #93b2d8 !important;
+    text-align: center;
+}
+
+.enrollment-dialog {
+    width: min(520px, calc(100vw - 32px));
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    padding: 0;
+    color: var(--color-text);
+    background: var(--color-surface);
+    box-shadow: 0 30px 100px rgb(2 6 23 / 55%);
+}
+
+.enrollment-dialog form {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-7);
+}
+
+.enrollment-dialog-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.enrollment-dialog-heading h2 {
+    margin: 0;
+}
+
+.enrollment-dialog-close {
+    border: 0;
+    color: var(--color-text);
+    background: transparent;
+    cursor: pointer;
+    font-size: 1.7rem;
+}
+
+.enrollment-dialog label {
+    display: grid;
+    gap: 7px;
+    font-weight: var(--font-weight-semibold);
+}
+
+.enrollment-dialog input,
+.enrollment-dialog select {
+    min-height: 44px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 0 12px;
+    color: var(--color-text);
+    background: var(--color-surface-raised);
+    font: inherit;
+}
+
+.enrollment-dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    margin-top: var(--space-2);
+}
+
+@media (max-width: 760px) {
+    .enrollment-heading {
+        display: grid;
+    }
+
+    .enrollment-heading h1 {
+        font-size: 3rem;
+    }
+
+    .enrollment-card-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .enrollment-tools {
+        grid-template-columns: 1fr;
+    }
+
+    .enrollment-tools select {
+        width: 100%;
+    }
+
+    .enrollment-table thead {
+        display: none;
+    }
+
+    .enrollment-table,
+    .enrollment-table tbody,
+    .enrollment-table tr,
+    .enrollment-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .enrollment-table tr {
+        margin-bottom: var(--space-4);
+        border: 1px solid rgb(148 163 184 / 13%);
+        border-radius: 14px;
+        padding: var(--space-3);
+    }
+
+    .enrollment-table td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 0;
+        padding: 8px;
+    }
+
+    .enrollment-table td::before {
+        content: attr(data-label);
+        color: #93b2d8;
+        font-size: 0.78rem;
+        text-transform: uppercase;
+    }
 }
 
 /* Styleguide page layout. */
@@ -1398,12 +1787,32 @@ input[type="radio"] {
     opacity: 0.76;
 }
 
-.sg-brand-50 { background: var(--brand-50); }
-.sg-brand-100 { background: var(--brand-100); }
-.sg-brand-500 { background: var(--brand-500); }
-.sg-brand-600 { color: #ffffff; background: var(--brand-600); }
-.sg-brand-700 { color: #ffffff; background: var(--brand-700); }
-.sg-brand-900 { color: #ffffff; background: var(--brand-900); }
+.sg-brand-50 {
+    background: var(--brand-50);
+}
+
+.sg-brand-100 {
+    background: var(--brand-100);
+}
+
+.sg-brand-500 {
+    background: var(--brand-500);
+}
+
+.sg-brand-600 {
+    color: #ffffff;
+    background: var(--brand-600);
+}
+
+.sg-brand-700 {
+    color: #ffffff;
+    background: var(--brand-700);
+}
+
+.sg-brand-900 {
+    color: #ffffff;
+    background: var(--brand-900);
+}
 
 .sg-inline-field {
     max-width: 320px;
@@ -1567,7 +1976,7 @@ input[type="radio"] {
     margin: 0;
 }
 
-.class-card-details > div,
+.class-card-details>div,
 .detail-item {
     display: grid;
     gap: var(--space-1);
@@ -1575,7 +1984,7 @@ input[type="radio"] {
 }
 
 .class-card-details dt,
-.detail-item > span {
+.detail-item>span {
     color: var(--color-text-subtle);
     font-size: var(--font-size-xs);
 }
@@ -1596,7 +2005,7 @@ input[type="radio"] {
     gap: var(--space-3);
 }
 
-.student-name-cell > span:not(.avatar),
+.student-name-cell>span:not(.avatar),
 .student-name-text {
     display: grid;
     min-width: 0;
@@ -1605,13 +2014,13 @@ input[type="radio"] {
 
 .student-name-cell strong,
 .student-name-cell span:not(.avatar),
-.student-name-cell .student-name-text > span {
+.student-name-cell .student-name-text>span {
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.student-name-cell > span:not(.avatar) > span,
-.student-name-text > span {
+.student-name-cell>span:not(.avatar)>span,
+.student-name-text>span {
     color: var(--color-text-muted);
     font-size: var(--font-size-xs);
 }
@@ -1666,7 +2075,7 @@ input[type="radio"] {
     overflow-y: auto;
 }
 
-.drawer-modal > section {
+.drawer-modal>section {
     min-height: 100%;
 }
 
@@ -1685,7 +2094,7 @@ input[type="radio"] {
     justify-content: space-between;
 }
 
-.drawer-section-heading > div {
+.drawer-section-heading>div {
     display: grid;
     gap: var(--space-1);
 }

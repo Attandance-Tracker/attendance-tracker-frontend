@@ -365,7 +365,7 @@ importForm.addEventListener("submit", async (event) => {
 });
 
 function init() {
-    if (!initPage(["admin"])) return;
+    if (!initPage(["admin", "owner"])) return;
     document.getElementById("open-create-user").addEventListener("click", openCreateDialog);
     document.getElementById("open-import").addEventListener("click", () => {
         importForm.reset();

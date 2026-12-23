@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,23 +16,78 @@
         <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
         <div class="app-main">
             <header class="topbar" id="topbar"></header>
-            <main class="page-content">
-                <div class="page-heading"><div><p class="text-caption">OWNER MANAGEMENT</p><h1>Enrollments</h1><p>Review student enrollment assignments across classes.</p></div></div>
-                <section class="card">
-                    <div class="table-wrap">
-                        <table>
-                            <thead><tr><th>Student</th><th>Class</th><th>Teacher</th><th>Status</th></tr></thead>
-                            <tbody>
-                                <tr><td>Sok Dara</td><td>Grade 10-A</td><td>Chan Vanna</td><td>Active</td></tr>
-                                <tr><td>Lina Chan</td><td>Grade 10-B</td><td>Sophia Kim</td><td>Active</td></tr>
-                                <tr><td>Rithy Sem</td><td>Grade 11-A</td><td>Chan Vanna</td><td>Pending</td></tr>
-                            </tbody>
+            <main class="page-content enrollment-page">
+                <div class="enrollment-heading">
+                    <div>
+                        <h1>Enrollments</h1>
+                        <p>Manage student class enrollments.</p>
+                    </div>
+                    <time class="enrollment-date" id="enrollment-date"></time>
+                </div>
+
+                <section class="enrollment-card" aria-labelledby="enrollment-list-title">
+                    <div class="enrollment-card-heading">
+                        <div>
+                            <h2 id="enrollment-list-title">Enrollment requests</h2>
+                            <p><span id="enrollment-count">0 records</span> · Demo workspace</p>
+                        </div>
+                        <button class="enrollment-add-button" id="add-enrollment" type="button"><span aria-hidden="true">＋</span> Add enrollment</button>
+                    </div>
+
+                    <div class="enrollment-tools">
+                        <label class="enrollment-search">
+                            <span class="sr-only">Search enrollments</span>
+                            <input id="enrollment-search" type="search" placeholder="Search enrollments...">
+                        </label>
+                        <select id="enrollment-status-filter" aria-label="Filter by status">
+                            <option value="all">All statuses</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Rejected">Rejected</option>
+                        </select>
+                    </div>
+
+                    <div class="enrollment-table-wrap">
+                        <table class="enrollment-table">
+                            <thead>
+                                <tr><th>Student</th><th>Class</th><th>Date</th><th>Status</th><th>Actions</th></tr>
+                            </thead>
+                            <tbody id="enrollment-table-body"></tbody>
                         </table>
                     </div>
                 </section>
             </main>
         </div>
     </div>
+    <dialog class="enrollment-dialog" id="enrollment-dialog">
+        <form id="enrollment-form" method="dialog">
+            <div class="enrollment-dialog-heading">
+                <h2 id="enrollment-dialog-title">Add enrollment</h2>
+                <button class="enrollment-dialog-close" type="button" aria-label="Close">×</button>
+            </div>
+            <input id="enrollment-id" type="hidden">
+            <label>Student
+                <input id="enrollment-student" name="student" required>
+            </label>
+            <label>Class
+                <input id="enrollment-class" name="class" required>
+            </label>
+            <label>Date
+                <input id="enrollment-date-input" name="date" type="date" required>
+            </label>
+            <label>Status
+                <select id="enrollment-status" name="status">
+                    <option>Pending</option>
+                    <option>Approved</option>
+                    <option>Rejected</option>
+                </select>
+            </label>
+            <div class="enrollment-dialog-actions">
+                <button class="button button-secondary enrollment-cancel" type="button">Cancel</button>
+                <button class="button" type="submit">Save enrollment</button>
+            </div>
+        </form>
+    </dialog>
     <div id="toast-region" class="toast-region" aria-live="polite"></div>
     <script type="module" src="../js/pages/owner-enrollments.js"></script>
 </body>

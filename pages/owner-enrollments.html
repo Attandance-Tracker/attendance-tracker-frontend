@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <title>Enrollments · Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content">
+                <div class="page-heading"><div><p class="text-caption">OWNER MANAGEMENT</p><h1>Enrollments</h1><p>Review student enrollment assignments across classes.</p></div></div>
+                <section class="card">
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Student</th><th>Class</th><th>Teacher</th><th>Status</th></tr></thead>
+                            <tbody>
+                                <tr><td>Sok Dara</td><td>Grade 10-A</td><td>Chan Vanna</td><td>Active</td></tr>
+                                <tr><td>Lina Chan</td><td>Grade 10-B</td><td>Sophia Kim</td><td>Active</td></tr>
+                                <tr><td>Rithy Sem</td><td>Grade 11-A</td><td>Chan Vanna</td><td>Pending</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script type="module" src="../js/pages/owner-enrollments.js"></script>
+</body>
+</html>

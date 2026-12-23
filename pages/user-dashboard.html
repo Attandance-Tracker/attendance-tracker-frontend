@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <title>User Dashboard · Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content">
+                <div class="page-heading"><div><p class="text-caption">USER OVERVIEW</p><h1>User Dashboard</h1><p>Your attendance record and upcoming sessions.</p></div></div>
+                <section class="dashboard-stats" aria-label="User summary">
+                    <article class="dashboard-stat"><span>Attendance rate</span><strong>96.4%</strong><small>This term</small></article>
+                    <article class="dashboard-stat"><span>Present</span><strong>48</strong><small>Recorded sessions</small></article>
+                    <article class="dashboard-stat"><span>Late</span><strong>2</strong><small>This term</small></article>
+                    <article class="dashboard-stat"><span>Absent</span><strong>1</strong><small>This term</small></article>
+                </section>
+            </main>
+        </div>
+    </div>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script type="module" src="../js/pages/user-dashboard.js"></script>
+</body>
+</html>

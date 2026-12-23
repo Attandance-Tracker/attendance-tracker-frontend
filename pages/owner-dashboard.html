@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <title>Owner Dashboard · Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content">
+                <div class="page-heading"><div><p class="text-caption">OWNER OVERVIEW</p><h1>Dashboard</h1><p>School-wide operations and attendance performance.</p></div></div>
+                <section class="dashboard-stats" aria-label="Owner summary">
+                    <article class="dashboard-stat"><span>Students</span><strong>1,248</strong><small>Across 36 classes</small></article>
+                    <article class="dashboard-stat"><span>Teachers</span><strong>64</strong><small>Active staff</small></article>
+                    <article class="dashboard-stat"><span>Today's attendance</span><strong>94.2%</strong><small>+1.8% this week</small></article>
+                    <article class="dashboard-stat"><span>Open requests</span><strong>12</strong><small>Needs review</small></article>
+                </section>
+                <section class="dashboard-grid" aria-label="Owner shortcuts">
+                    <a class="card" href="./students.html"><strong>Students</strong><p>Manage student profiles and records.</p></a>
+                    <a class="card" href="./users.html"><strong>Teachers</strong><p>Review staff and teacher accounts.</p></a>
+                    <a class="card" href="./classes.html"><strong>Classes</strong><p>View class schedules and assignments.</p></a>
+                    <a class="card" href="./owner-enrollments.html"><strong>Enrollments</strong><p>Manage student class enrollments.</p></a>
+                </section>
+            </main>
+        </div>
+    </div>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script type="module" src="../js/pages/owner-dashboard.js"></script>
+</body>
+</html>

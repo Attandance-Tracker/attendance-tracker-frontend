@@ -608,7 +608,7 @@ function setView(view) {
 }
 
 async function init() {
-    if (!initPage(["admin", "teacher"])) return;
+    if (!initPage(["admin", "owner", "teacher"])) return;
     initEvents();
     try {
         await setLocale(localStorage.getItem("attendance_locale") || getProfile()?.language || "en");

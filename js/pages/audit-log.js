@@ -94,7 +94,7 @@ async function loadAudit() {
 }
 
 async function init() {
-    if (!initPage(["admin"])) return;
+    if (!initPage(["admin", "owner"])) return;
     byId("audit-filters").addEventListener("submit", (event) => {
         event.preventDefault();
         page = 1;

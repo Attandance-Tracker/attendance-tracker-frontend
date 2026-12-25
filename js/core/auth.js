@@ -6,7 +6,13 @@ const roleKey = "attendance_user_role";
 const profileKey = "attendance_user_profile";
 
 function homeForRole(role) {
-    const page = role === "student" ? "student-dashboard.html" : "dashboard.html";
+    const page = role === "owner"
+        ? "owner-dashboard.html"
+        : role === "teacher"
+            ? "teacher-dashboard.html"
+            : role === "student" || role === "user"
+                ? "user-dashboard.html"
+                : "dashboard.html";
     return new URL(`../../pages/${page}`, import.meta.url).href;
 }
 
@@ -17,16 +23,18 @@ function activeStorage(rememberMe) {
 export async function login(email, password, { rememberMe = true } = {}) {
     if (FRONTEND_ONLY) {
         const normalizedEmail = email.trim().toLowerCase();
-        const role = normalizedEmail.includes("student")
-            ? "student"
+        const role = normalizedEmail.includes("owner")
+            ? "owner"
             : normalizedEmail.includes("teacher")
                 ? "teacher"
-                : "admin";
+                : normalizedEmail.includes("user") || normalizedEmail.includes("student")
+                    ? "user"
+                    : "admin";
         const profile = {
             id: "offline-user",
             role,
             email: normalizedEmail,
-            full_name: role === "admin" ? "Offline Admin" : role === "teacher" ? "Offline Teacher" : "Offline Student"
+            full_name: role === "admin" ? "Offline Admin" : role === "teacher" ? "Offline Teacher" : role === "owner" ? "Offline Owner" : "Offline User"
         };
 
         clearStoredSession();
@@ -93,7 +101,7 @@ export function hasSession() {
 
 export function requireRole(allowedRoles = []) {
     const role = getRole();
-    if (!hasSession() || !["admin", "teacher", "student"].includes(role)) {
+    if (!hasSession() || !["admin", "owner", "teacher", "student", "user"].includes(role)) {
         clearStoredSession();
         window.location.replace(new URL("../../login.html", import.meta.url).href);
         return false;
@@ -106,7 +114,7 @@ export function requireRole(allowedRoles = []) {
 }
 
 export function redirectForCurrentSession() {
-    if (hasSession() && ["admin", "teacher", "student"].includes(getRole())) {
+    if (hasSession() && ["admin", "owner", "teacher", "student", "user"].includes(getRole())) {
         window.location.replace(homeForRole(getRole()));
         return;
     }

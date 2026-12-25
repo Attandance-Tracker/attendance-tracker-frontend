@@ -198,15 +198,46 @@
 }
 
 .topbar-user {
-    margin-right: 0.5rem;
+    width: 52px;
+    height: 52px;
+    justify-content: center;
+    display: inline-flex;
+    align-items: center;
+    margin-right: 0;
+    border: 1px solid #BAE6FD;
+    border-radius: 10px;
+    background: #E0F2FE;
     color: #334155;
-    font-size: var(--font-size-sm);
-    font-weight: var(--font-weight-medium);
     text-decoration: none;
 }
 
+.topbar-icon {
+    width: 1.65rem;
+    height: 1.65rem;
+    flex: 0 0 auto;
+}
+
+.topbar-icon-button {
+    width: 52px;
+    min-width: 52px;
+    height: 52px;
+    padding: 0;
+}
+
+.topbar-language {
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+
+.topbar-language-label {
+    line-height: 1;
+}
+
 .topbar-user:hover {
-    color: #0F172A;
+    border-color: #075985;
+    background: #BAE6FD;
 }
 
 :root[data-theme="dark"] .topbar,
@@ -254,6 +285,18 @@
 
 .page-heading h1 {
     letter-spacing: -0.035em;
+}
+
+.page-heading-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.page-heading-icon {
+    width: 1.35em;
+    height: 1.35em;
+    flex: 0 0 auto;
 }
 
 .page-card {

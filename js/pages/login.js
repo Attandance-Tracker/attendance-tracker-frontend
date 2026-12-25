@@ -8,6 +8,14 @@ function init() {
     const passwordToggle = document.getElementById("toggle-password");
     const errorMessage = document.getElementById("login-error");
 
+    document.querySelectorAll("[data-demo-email]").forEach((button) => {
+        button.addEventListener("click", () => {
+            form.elements.email.value = button.dataset.demoEmail;
+            form.elements.password.value = "password123";
+            form.elements.email.focus();
+        });
+    });
+
     passwordToggle?.addEventListener("click", () => {
         const showPassword = passwordInput.type === "password";
         passwordInput.type = showPassword ? "text" : "password";
@@ -29,9 +37,13 @@ function init() {
                 form.elements.password.value,
                 { rememberMe: form.elements.remember_me.checked }
             );
-            const destination = profile.role === "student"
-                ? "../../pages/student-dashboard.html"
-                : "../../pages/dashboard.html";
+            const destination = profile.role === "owner"
+                ? "../../pages/owner-dashboard.html"
+                : profile.role === "teacher"
+                    ? "../../pages/teacher-dashboard.html"
+                    : profile.role === "student" || profile.role === "user"
+                        ? "../../pages/user-dashboard.html"
+                        : "../../pages/dashboard.html";
             window.location.assign(new URL(destination, import.meta.url).href);
         } catch (error) {
             errorMessage.textContent = error.message || "Sign-in failed. Check your details and try again.";

@@ -3,6 +3,7 @@ import { apiRequest } from "../core/api.js";
 import { getProfile } from "../core/auth.js";
 import { initPage } from "../core/page.js";
 import { showToast } from "../core/toast.js";
+import { translate } from "../core/i18n.js";
 
 const pageSize = 25;
 const tableBody = document.getElementById("users-table-body");
@@ -58,7 +59,7 @@ function setTableMessage(message, { isError = false, retry = false } = {}) {
     icon.textContent = isError ? "!" : "*";
     const title = document.createElement("h2");
     title.className = "empty-state-title";
-    title.textContent = isError ? "Could not load users" : "No users found";
+    title.textContent = translate(isError ? "usersLoadErrorTitle" : "usersEmptyTitle");
     const description = document.createElement("p");
     description.className = "empty-state-description";
     description.textContent = message;
@@ -67,7 +68,7 @@ function setTableMessage(message, { isError = false, retry = false } = {}) {
         const button = document.createElement("button");
         button.className = "button button-secondary";
         button.type = "button";
-        button.textContent = "Try again";
+        button.textContent = translate("usersTryAgain");
         button.addEventListener("click", () => loadUsers());
         state.append(button);
     }
@@ -91,7 +92,7 @@ function setLoading() {
     cell.append(skeletons);
     row.append(cell);
     tableBody.append(row);
-    feedback.textContent = "Loading accounts...";
+    feedback.textContent = translate("usersLoadingAccounts");
 }
 
 function makeAction(label, className, onClick, ariaLabel) {
@@ -107,7 +108,7 @@ function makeAction(label, className, onClick, ariaLabel) {
 function renderUsers(users) {
     tableBody.replaceChildren();
     if (users.length === 0) {
-        setTableMessage("Try a different search or filter, or create a new account.");
+        setTableMessage(translate("usersEmptyDescription"));
         return;
     }
 
@@ -117,7 +118,7 @@ function renderUsers(users) {
         const nameWrap = document.createElement("div");
         nameWrap.className = "user-name-cell";
         const name = document.createElement("strong");
-        name.textContent = user.full_name || "Unnamed user";
+        name.textContent = user.full_name || translate("usersUnnamedUser");
         const email = document.createElement("span");
         email.textContent = user.email || "";
         nameWrap.append(name, email);
@@ -125,20 +126,25 @@ function renderUsers(users) {
 
         const roleCell = document.createElement("td");
         roleCell.className = "user-role";
-        roleCell.textContent = user.role || "Not set";
+        const roleLabels = {
+            admin: translate("usersRoleAdmin"),
+            teacher: translate("usersRoleTeacher"),
+            student: translate("usersRoleStudent")
+        };
+        roleCell.textContent = roleLabels[user.role] || translate("usersNotSet");
         const codeCell = document.createElement("td");
-        codeCell.textContent = user.student_code || "Not set";
+        codeCell.textContent = user.student_code || translate("usersNotSet");
         const statusCell = document.createElement("td");
         const status = document.createElement("span");
         status.className = user.is_active ? "badge status-approved" : "badge status-rejected";
-        status.textContent = user.is_active ? "Active" : "Disabled";
+        status.textContent = translate(user.is_active ? "usersActive" : "usersDisabled");
         statusCell.append(status);
         const actionsCell = document.createElement("td");
         const actions = document.createElement("div");
         actions.className = "table-actions";
-        actions.append(makeAction("Edit", "button button-secondary", () => openEditDialog(user), `Edit ${user.full_name}`));
+        actions.append(makeAction(translate("usersEdit"), "button button-secondary", () => openEditDialog(user), `${translate("usersEdit")} ${user.full_name}`));
         if (user.id !== getProfile()?.id) {
-            const actionLabel = user.is_active ? "Disable" : "Enable";
+            const actionLabel = translate(user.is_active ? "usersDisable" : "usersEnable");
             const actionClass = user.is_active ? "button button-danger" : "button button-secondary";
             actions.append(makeAction(actionLabel, actionClass, () => openStatusDialog(user, !user.is_active), `${actionLabel} ${user.full_name}`));
         }
@@ -174,15 +180,18 @@ async function loadUsers() {
         totalPages = Math.max(1, Number(result.total_pages) || 1);
         page = Number(result.page) || page;
         renderUsers(currentUsers);
-        feedback.textContent = `${Number(result.total) || 0} account${Number(result.total) === 1 ? "" : "s"}`;
-        paginationLabel.textContent = `Page ${page} of ${totalPages}`;
+        const locale = localStorage.getItem("attendance_locale") || "en";
+        feedback.textContent = locale === "km"
+            ? `${Number(result.total) || 0} គណនី`
+            : `${Number(result.total) || 0} account${Number(result.total) === 1 ? "" : "s"}`;
+        paginationLabel.textContent = locale === "km" ? `ទំព័រ ${page} នៃ ${totalPages}` : `Page ${page} of ${totalPages}`;
         previousButton.disabled = page <= 1;
         nextButton.disabled = page >= totalPages;
     } catch (error) {
         if (requestId !== latestRequest) return;
         currentUsers = [];
         feedback.textContent = error.message;
-        paginationLabel.textContent = "Users could not be loaded.";
+        paginationLabel.textContent = translate("usersLoadError");
         previousButton.disabled = true;
         nextButton.disabled = true;
         setTableMessage(error.message, { isError: true, retry: true });
@@ -208,9 +217,9 @@ function showDialog(dialog) {
 function openCreateDialog() {
     editingUserId = null;
     clearUserForm();
-    document.getElementById("user-dialog-title").textContent = "Create user";
-    document.getElementById("user-dialog-description").textContent = "Create an account for a school user.";
-    saveUserButton.querySelector("span:last-child").textContent = "Create user";
+    document.getElementById("user-dialog-title").textContent = translate("usersCreateUser");
+    document.getElementById("user-dialog-description").textContent = translate("usersCreateUserDescription");
+    saveUserButton.querySelector("span:last-child").textContent = translate("usersCreateUser");
     showDialog(userDialog);
     userForm.elements.email.focus();
 }
@@ -218,9 +227,9 @@ function openCreateDialog() {
 function openEditDialog(user) {
     editingUserId = user.id;
     clearUserForm();
-    document.getElementById("user-dialog-title").textContent = "Edit user";
-    document.getElementById("user-dialog-description").textContent = `Update ${user.full_name || user.email}.`;
-    saveUserButton.querySelector("span:last-child").textContent = "Save changes";
+    document.getElementById("user-dialog-title").textContent = translate("usersEdit");
+    document.getElementById("user-dialog-description").textContent = `${translate("usersUpdate")} ${user.full_name || user.email}.`;
+    saveUserButton.querySelector("span:last-child").textContent = translate("usersSaveChanges");
     userForm.elements.email.value = user.email || "";
     userForm.elements.email.readOnly = true;
     userForm.elements.role.disabled = user.id === getProfile()?.id;
@@ -293,11 +302,11 @@ function openStatusDialog(user, shouldEnable) {
     changingUserId = user.id;
     targetActiveStatus = shouldEnable;
     disableFeedback.textContent = "";
-    document.getElementById("disable-dialog-title").textContent = shouldEnable ? "Enable this account?" : "Disable this account?";
+    document.getElementById("disable-dialog-title").textContent = shouldEnable ? translate("usersEnableAccountQuestion") : translate("usersDisableAccountQuestion");
     document.getElementById("disable-dialog-copy").textContent = shouldEnable
-        ? `${user.full_name || user.email} will be able to sign in again.`
-        : `${user.full_name || user.email} will no longer be able to sign in.`;
-    confirmDisableButton.textContent = shouldEnable ? "Enable account" : "Disable account";
+        ? `${user.full_name || user.email} ${translate("usersEnableCopy")}`
+        : `${user.full_name || user.email} ${translate("usersDisableCopy")}`;
+    confirmDisableButton.textContent = shouldEnable ? translate("usersEnableAccount") : translate("usersDisableAccount");
     confirmDisableButton.className = shouldEnable ? "button" : "button button-danger";
     showDialog(disableDialog);
 }
@@ -365,7 +374,11 @@ importForm.addEventListener("submit", async (event) => {
 });
 
 function init() {
-    if (!initPage(["admin"])) return;
+    if (!initPage(["admin", "owner"])) return;
+    document.addEventListener("localechange", () => {
+        renderUsers(currentUsers);
+        if (currentUsers.length === 0 && tableBody.textContent.trim()) loadUsers();
+    });
     document.getElementById("open-create-user").addEventListener("click", openCreateDialog);
     document.getElementById("open-import").addEventListener("click", () => {
         importForm.reset();

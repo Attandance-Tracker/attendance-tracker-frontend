@@ -1,5 +1,6 @@
 ﻿<!doctype html>
 <html lang="en" data-theme="light">
+
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -12,26 +13,23 @@
     <link rel="stylesheet" href="./css/variables.css">
     <link rel="stylesheet" href="./css/base.css">
     <link rel="stylesheet" href="./css/components.css">
-    <title>Sign in | Attendance Tracker</title>
+    <title>Sign in</title>
 </head>
+
 <body>
     <main class="login-wrap">
-        <aside class="login-showcase" aria-label="Attendance Tracker overview">
-            <div class="login-showcase-brand">
-                <span class="sidebar-brand-mark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5h14v14H5z"/><path d="m8 12 2.5 2.5L16 9"/></svg>
-                </span>
+        <aside class="login-showcase" aria-hidden="true"></aside>
+        <section class="login-card" aria-labelledby="login-title">
+            <div class="login-brand">
+                <img class="login-logo" src="./assets/icons/favicon.svg" alt="" width="48" height="48">
                 <span>Attendance Tracker</span>
             </div>
-            <div class="login-showcase-copy">
-                <h2>Attendance, without the friction.</h2>
-                <p>A clear, connected workspace for classes, people, and every attendance record.</p>
-            </div>
-        </aside>
-        <section class="login-card" aria-labelledby="login-title">
-            <p class="text-caption">ATTENDANCE TRACKER</p>
             <h1 id="login-title">Welcome back</h1>
-            <p>Sign in with your school account to continue.</p>
+            <p class="login-subtitle">Sign in with your school account to continue.</p>
+            <p class="login-demo-accounts">
+                Demo: <button type="button" data-demo-email="owner@school.edu">Owner</button>
+                <button type="button" data-demo-email="teacher@school.edu">Teacher</button>
+            </p>
             <p class="field-error" id="login-error" role="alert" aria-live="polite" hidden></p>
             <form class="form-stack" id="login-form">
                 <label for="email">Email address
@@ -40,8 +38,10 @@
                 <div class="field">
                     <label for="password">Password</label>
                     <div class="password-control">
-                        <input id="password" name="password" type="password" autocomplete="current-password" minlength="8" required>
-                        <button class="button button-secondary" id="toggle-password" type="button" aria-controls="password" aria-pressed="false">Show</button>
+                        <input id="password" name="password" type="password" autocomplete="current-password"
+                            minlength="8" required>
+                        <button class="button button-secondary" id="toggle-password" type="button"
+                            aria-controls="password" aria-pressed="false">Show</button>
                     </div>
                 </div>
                 <div class="form-options">
@@ -61,5 +61,5 @@
     <div id="toast-region" class="toast-region" aria-live="polite"></div>
     <script type="module" src="./js/pages/login.js"></script>
 </body>
-</html>
 
+</html>

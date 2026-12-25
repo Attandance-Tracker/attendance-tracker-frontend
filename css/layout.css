@@ -224,6 +224,17 @@
     padding: 0;
 }
 
+.topbar-language {
+    font-size: 0.875rem;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.02em;
+    text-transform: none;
+}
+
+.topbar-language-label {
+    line-height: 1;
+}
+
 .topbar-user:hover {
     border-color: #075985;
     background: #BAE6FD;

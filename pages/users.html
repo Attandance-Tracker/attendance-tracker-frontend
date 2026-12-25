@@ -21,33 +21,33 @@
             <header class="topbar" id="topbar"></header>
             <main class="page-content">
                 <div class="page-heading">
-                    <p class="text-caption">ADMINISTRATION</p>
-                    <h1>Users</h1>
-                    <p>Manage school accounts, roles, and student codes.</p>
+                    <p class="text-caption" data-i18n="usersAdministration">ADMINISTRATION</p>
+                    <h1 data-i18n="usersTitle">Users</h1>
+                    <p data-i18n="usersIntro">Manage school accounts, roles, and student codes.</p>
                 </div>
                 <section class="users-page" aria-label="User management">
                     <div class="users-toolbar">
                         <form class="users-filters" id="users-filter-form">
                             <label class="sr-only" for="users-search">Search users</label>
-                            <input class="users-search" id="users-search" name="search" type="search" placeholder="Search name, email, or student code" maxlength="100">
+                            <input class="users-search" id="users-search" name="search" type="search" placeholder="Search name, email, or student code" data-i18n-placeholder="usersSearchPlaceholder" maxlength="100">
                             <label class="sr-only" for="users-role-filter">Filter by role</label>
                             <select id="users-role-filter" name="role">
-                                <option value="">All roles</option>
-                                <option value="admin">Admin</option>
-                                <option value="teacher">Teacher</option>
-                                <option value="student">Student</option>
+                                <option value="" data-i18n="usersAllRoles">All roles</option>
+                                <option value="admin" data-i18n="usersRoleAdmin">Admin</option>
+                                <option value="teacher" data-i18n="usersRoleTeacher">Teacher</option>
+                                <option value="student" data-i18n="usersRoleStudent">Student</option>
                             </select>
                             <label class="sr-only" for="users-active-filter">Filter by account status</label>
                             <select id="users-active-filter" name="is_active">
-                                <option value="">All accounts</option>
-                                <option value="true">Active</option>
-                                <option value="false">Disabled</option>
+                                <option value="" data-i18n="usersAllAccounts">All accounts</option>
+                                <option value="true" data-i18n="usersActive">Active</option>
+                                <option value="false" data-i18n="usersDisabled">Disabled</option>
                             </select>
-                            <button class="button button-secondary" type="submit">Search</button>
+                            <button class="button button-secondary" type="submit" data-i18n="usersSearch">Search</button>
                         </form>
                         <div class="users-toolbar-actions">
-                            <button class="button button-secondary" id="open-import" type="button">Import CSV</button>
-                            <button class="button" id="open-create-user" type="button">Create user</button>
+                            <button class="button button-secondary" id="open-import" type="button" data-i18n="usersImportCsv">Import CSV</button>
+                            <button class="button" id="open-create-user" type="button" data-i18n="usersCreateUser">Create user</button>
                         </div>
                     </div>
 
@@ -57,10 +57,10 @@
                             <table class="data-table users-table">
                                 <thead>
                                     <tr>
-                                        <th scope="col">Name</th>
-                                        <th scope="col">Role</th>
-                                        <th scope="col">Student code</th>
-                                        <th scope="col">Status</th>
+                                        <th scope="col" data-i18n="usersName">Name</th>
+                                        <th scope="col" data-i18n="usersRole">Role</th>
+                                        <th scope="col" data-i18n="usersStudentCode">Student code</th>
+                                        <th scope="col" data-i18n="usersStatus">Status</th>
                                         <th scope="col"><span class="sr-only">Actions</span></th>
                                     </tr>
                                 </thead>
@@ -86,50 +86,50 @@
         <form class="form-stack" id="user-form">
             <header class="modal-header">
                 <div>
-                    <h2 class="card-title" id="user-dialog-title">Create user</h2>
-                    <p class="card-description" id="user-dialog-description">Create an account for a school user.</p>
+                    <h2 class="card-title" id="user-dialog-title" data-i18n="usersCreateUser">Create user</h2>
+                    <p class="card-description" id="user-dialog-description" data-i18n="usersCreateUserDescription">Create an account for a school user.</p>
                 </div>
                 <button class="button button-icon button-quiet" id="close-user-dialog" type="button" aria-label="Close user form">×</button>
             </header>
             <div class="dialog-form-grid">
-                <label class="field-label field-full" for="user-email">Email address
+                <label class="field-label field-full" for="user-email"><span data-i18n="usersEmail">Email address</span>
                     <input id="user-email" name="email" type="email" autocomplete="email" required>
                 </label>
-                <label class="field-label field-full" id="user-password-field" for="user-password">Temporary password
+                <label class="field-label field-full" id="user-password-field" for="user-password"><span data-i18n="usersTemporaryPassword">Temporary password</span>
                     <input id="user-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
                 </label>
-                <label class="field-label" for="user-full-name">Full name
+                <label class="field-label" for="user-full-name"><span data-i18n="usersFullName">Full name</span>
                     <input id="user-full-name" name="full_name" type="text" maxlength="160" required>
                 </label>
-                <label class="field-label" for="user-role">Role
+                <label class="field-label" for="user-role"><span data-i18n="usersRole">Role</span>
                     <select id="user-role" name="role" required>
                         <option value="student">Student</option>
                         <option value="teacher">Teacher</option>
                         <option value="admin">Admin</option>
                     </select>
                 </label>
-                <label class="field-label" for="user-student-code">Student code
+                <label class="field-label" for="user-student-code"><span data-i18n="usersStudentCode">Student code</span>
                     <input id="user-student-code" name="student_code" type="text" maxlength="64" autocomplete="off">
                 </label>
-                <label class="field-label" for="user-gender">Gender
+                <label class="field-label" for="user-gender"><span data-i18n="usersGender">Gender</span>
                     <input id="user-gender" name="gender" type="text" maxlength="40">
                 </label>
-                <label class="field-label" for="user-phone">Phone
+                <label class="field-label" for="user-phone"><span data-i18n="usersPhone">Phone</span>
                     <input id="user-phone" name="phone" type="tel" maxlength="40" autocomplete="tel">
                 </label>
-                <label class="field-label" for="user-language">Language
+                <label class="field-label" for="user-language"><span data-i18n="usersLanguage">Language</span>
                     <select id="user-language" name="language">
-                        <option value="en">English</option>
-                        <option value="km">Khmer</option>
+                        <option value="en" data-i18n="usersEnglish">English</option>
+                        <option value="km" data-i18n="usersKhmer">Khmer</option>
                     </select>
                 </label>
             </div>
             <p class="dialog-feedback" id="user-form-feedback" role="alert" aria-live="polite"></p>
             <footer class="modal-footer">
-                <button class="button button-secondary" id="cancel-user-dialog" type="button">Cancel</button>
+                <button class="button button-secondary" id="cancel-user-dialog" type="button" data-i18n="usersCancel">Cancel</button>
                 <button class="button" id="save-user" type="submit">
                     <span class="button-spinner" aria-hidden="true"></span>
-                    <span>Save user</span>
+                    <span data-i18n="usersSaveUser">Save user</span>
                 </button>
             </footer>
         </form>
@@ -139,21 +139,21 @@
         <form class="form-stack" id="import-form">
             <header class="modal-header">
                 <div>
-                    <h2 class="card-title" id="import-dialog-title">Import users from CSV</h2>
-                    <p class="card-description">Required columns: email, password, role, full_name. Optional: student_code, gender, phone, language.</p>
+                    <h2 class="card-title" id="import-dialog-title" data-i18n="usersImportTitle">Import users from CSV</h2>
+                    <p class="card-description" data-i18n="usersImportDescription">Required columns: email, password, role, full_name. Optional: student_code, gender, phone, language.</p>
                 </div>
                 <button class="button button-icon button-quiet" id="close-import-dialog" type="button" aria-label="Close CSV import">×</button>
             </header>
-            <label class="field-label" for="users-csv-file">CSV file
+            <label class="field-label" for="users-csv-file"><span data-i18n="usersCsvFile">CSV file</span>
                 <input id="users-csv-file" name="file" type="file" accept=".csv,text/csv" required>
             </label>
             <p class="dialog-feedback" id="import-feedback" role="status" aria-live="polite"></p>
             <ul class="import-report" id="import-report" hidden></ul>
             <footer class="modal-footer">
-                <button class="button button-secondary" id="cancel-import-dialog" type="button">Close</button>
+                <button class="button button-secondary" id="cancel-import-dialog" type="button" data-i18n="usersClose">Close</button>
                 <button class="button" id="submit-import" type="submit">
                     <span class="button-spinner" aria-hidden="true"></span>
-                    <span>Import users</span>
+                    <span data-i18n="usersImportUsers">Import users</span>
                 </button>
             </footer>
         </form>
@@ -162,13 +162,13 @@
     <dialog class="modal" id="disable-dialog" aria-labelledby="disable-dialog-title">
         <div class="confirm-dialog">
             <header>
-                <h2 class="card-title" id="disable-dialog-title">Change account status?</h2>
-                <p id="disable-dialog-copy">The user will no longer be able to sign in.</p>
+                <h2 class="card-title" id="disable-dialog-title" data-i18n="usersChangeStatus">Change account status?</h2>
+                <p id="disable-dialog-copy" data-i18n="usersDisableDescription">The user will no longer be able to sign in.</p>
             </header>
             <p class="dialog-feedback" id="disable-feedback" role="alert" aria-live="polite"></p>
             <footer class="confirm-dialog-actions">
-                <button class="button button-secondary" id="cancel-disable" type="button">Cancel</button>
-                <button class="button button-danger" id="confirm-disable" type="button">Confirm</button>
+                <button class="button button-secondary" id="cancel-disable" type="button" data-i18n="usersCancel">Cancel</button>
+                <button class="button button-danger" id="confirm-disable" type="button" data-i18n="usersConfirm">Confirm</button>
             </footer>
         </div>
     </dialog>

@@ -121,4 +121,3 @@ header, so authenticated responses are not stored offline.
 7. As kiosk operator, test a face-enabled session, unknown face, duplicate
    check-in, location enforcement, and exit PIN.
 8. Confirm API requests are not served from the service-worker cache; use
-   `localhost` or HTTPS for camera access.

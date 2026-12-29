@@ -1,11 +1,13 @@
 // Let students check in with a session code or rotating QR and display a signed ID card.
 import { apiRequest } from "../core/api.js";
+import { normalizeCheckInCode } from "../core/check-in-code.mjs";
 import { initPage } from "../core/page.js";
 import { setLocale, translate } from "../core/i18n.js";
 import { showToast } from "../core/toast.js";
-import { loadFaceModels, startFaceCamera, stopFaceCamera } from "../core/face-camera.js";
-import { scanFaceForAttendance } from "../core/face-checkin.js";
+import { startFaceCamera, stopFaceCamera, waitForVideoReady } from "../core/face-camera.js";
+import { loadHumanFaceModels, scanFaceForAttendance } from "../core/face-checkin.js";
 import { createFaceDebug } from "../core/face-debug.js";
+import { getStudentInitials, hydrateStudentPhoto } from "../core/studentPhotos.js";
 import { listCameras } from "../core/camera.js";
 import { createCameraPanel } from "../components/cameraPanel.js";
 
@@ -16,6 +18,7 @@ let faceCameraStream = null;
 let qrCameraPanel = null;
 let faceCameraPanel = null;
 let faceDebug = null;
+let studentQrTimer = null;
 
 function t(key) {
     return translate(key);
@@ -130,16 +133,18 @@ async function submitFaceCheckIn() {
     try {
         await stopScanner();
         prompt.textContent = t("faceLoadingModels");
-        await loadFaceModels((_index, _total, label) => {
-            prompt.textContent = `${t("faceLoadingModels")} ${label}`;
+        await loadHumanFaceModels((progress) => {
+            prompt.textContent = progress.message;
         });
         modelsLoaded = true;
-        faceDebug.set("models", true, "tinyFaceDetector, landmarks, recognition loaded");
+        faceDebug.set("models", true, "Human face detector, embedding, antispoof and liveness loaded");
         await faceCameraPanel.refresh();
         const selected = faceCameraPanel.selectedCamera();
         if (!selected) throw new Error(t("cameraTestEmpty"));
         faceCameraStream = await startFaceCamera(video, { deviceId: selected.deviceId, facingMode: "user" });
         faceCameraPanel.setActive(faceCameraStream);
+        await waitForVideoReady(video);
+        faceDebug.set("video", true, `${video.videoWidth}x${video.videoHeight}`);
         const result = await scanFaceForAttendance({
             session,
             video,
@@ -169,6 +174,7 @@ async function submitFaceCheckIn() {
             result.className = "check-in-result is-error";
             document.getElementById("student-check-in-photo").hidden = true;
             document.getElementById("student-check-in-photo").removeAttribute("src");
+            document.getElementById("student-check-in-initials").hidden = true;
             document.getElementById("student-check-in-status").textContent = t("faceUnknown");
             document.getElementById("student-check-in-name").textContent = "";
             document.getElementById("student-check-in-student-code").textContent = "";
@@ -206,13 +212,12 @@ function showCheckInSuccess(record, student = null, alreadyCheckedIn = false) {
     result.hidden = false;
     result.className = `check-in-result ${alreadyCheckedIn ? "is-already" : "is-success"}`;
     const photo = document.getElementById("student-check-in-photo");
-    photo.hidden = !student?.photo_url;
-    photo.src = student?.photo_url || "";
+    hydrateStudentPhoto(photo, student, document.getElementById("student-check-in-initials"), getStudentInitials(student?.full_name));
     document.getElementById("student-check-in-name").textContent = student?.full_name || "";
     document.getElementById("student-check-in-student-code").textContent = student?.student_code || "";
     const statusText = alreadyCheckedIn
         ? t("kioskAlreadyRecorded")
-        : record.status === "T" ? t("checkedInLate") : t("checkedInPresent");
+        : ["T", "Late"].includes(record.status) ? t("checkedInLate") : t("checkedInPresent");
     document.getElementById("student-check-in-status").textContent = statusText;
     const time = document.getElementById("student-check-in-time");
     time.dateTime = record.checked_in_at || "";
@@ -223,7 +228,7 @@ function showCheckInSuccess(record, student = null, alreadyCheckedIn = false) {
             const audio = new AudioContext();
             const oscillator = audio.createOscillator();
             const gain = audio.createGain();
-            oscillator.frequency.value = record.status === "T" ? 420 : 660;
+            oscillator.frequency.value = ["T", "Late"].includes(record.status) ? 420 : 660;
             gain.gain.value = 0.06;
             oscillator.connect(gain);
             gain.connect(audio.destination);
@@ -240,8 +245,9 @@ function showCheckInSuccess(record, student = null, alreadyCheckedIn = false) {
 async function submitCode(event) {
     event.preventDefault();
     const session = selectedSession();
-    if (!session) {
-        showToast(t("selectSessionFirst"), "error");
+    const code = normalizeCheckInCode(document.getElementById("student-check-in-code").value);
+    if (!code) {
+        showToast(t("invalidCodeFormat"), "error");
         return;
     }
     const submit = event.currentTarget.querySelector("button[type=submit]");
@@ -249,15 +255,15 @@ async function submitCode(event) {
     try {
         const location = await getLocationIfRequired(session);
         const payload = {
-            session_id: session.id,
-            code: document.getElementById("student-check-in-code").value.trim(),
+            ...(session ? { session_id: session.id } : {}),
+            code,
             ...(location || {})
         };
         const response = await apiRequest("/attendance/check-in/code", {
             method: "POST",
             body: JSON.stringify(payload)
         });
-        showCheckInSuccess(response.data.record);
+        showCheckInSuccess(response.data.record, response.data.student, response.data.alreadyCheckedIn);
     } catch (error) {
         showToast(error.message, "error");
     } finally {
@@ -284,8 +290,9 @@ async function checkInFromScannedToken(token) {
     try {
         let tokenSessionId = "";
         try {
-            const tokenBody = token.split(".")[0];
-            tokenSessionId = JSON.parse(atob(tokenBody.replace(/-/g, "+").replace(/_/g, "/"))).session_id || "";
+            const tokenBody = token.split(".")[1];
+            const normalized = tokenBody.replace(/-/g, "+").replace(/_/g, "/");
+            tokenSessionId = JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "="))).session_id || "";
         } catch {
             tokenSessionId = "";
         }
@@ -298,7 +305,7 @@ async function checkInFromScannedToken(token) {
             body: JSON.stringify({ token, ...(location || {}) })
         });
         await stopScanner();
-        showCheckInSuccess(response.data.record);
+        showCheckInSuccess(response.data.record, response.data.student, response.data.alreadyCheckedIn);
         await loadCheckInPage();
     } catch (error) {
         scanInProgress = false;
@@ -398,14 +405,29 @@ function init() {
     document.addEventListener("localechange", () => {
         renderSessions();
     });
-    window.addEventListener("pagehide", () => {
+    const cleanupCheckIn = () => {
+        window.clearInterval(studentQrTimer);
         stopScanner();
         stopFaceCamera(document.getElementById("student-face-video"), faceCameraStream);
         qrCameraPanel.destroy();
         faceCameraPanel.destroy();
-    });
+    };
+    window.addEventListener("pagehide", cleanupCheckIn, { once: true });
+    window.addEventListener("attendance:pagewillchange", cleanupCheckIn, { once: true });
     setLocale(localStorage.getItem("attendance_locale") || "en").catch((error) => console.error("Language setup failed:", error));
     loadCheckInPage();
+    studentQrTimer = window.setInterval(async () => {
+        if (document.body.dataset.spaPage !== "check-in") {
+            window.clearInterval(studentQrTimer);
+            return;
+        }
+        try {
+            const response = await apiRequest("/attendance/student-qr");
+            renderStudentQrCard(response.data);
+        } catch (error) {
+            document.getElementById("student-qr-expiry").textContent = error.message;
+        }
+    }, 20_000);
 }
 
 init();

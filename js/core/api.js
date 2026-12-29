@@ -1,8 +1,10 @@
-// Centralize backend fetches, bearer-token storage, and standard API errors.
-import { API_BASE_URL, FRONTEND_ONLY } from "../config.js";
+// Shared API access: bearer authentication, response parsing, and errors.
+import { API_BASE_URL } from "../config.js";
 
-const accessTokenKey = "attendance_access_token";
+export const accessTokenKey = "attendance_access_token";
+export const refreshTokenKey = "attendance_refresh_token";
 const loginUrl = new URL("../../login.html", import.meta.url).href;
+let refreshPromise = null;
 
 export class ApiError extends Error {
     constructor(message, status = 0, code = "REQUEST_FAILED", body = null) {
@@ -21,8 +23,43 @@ export function getStoredAccessToken() {
 export function clearStoredSession() {
     for (const storage of [localStorage, sessionStorage]) {
         storage.removeItem(accessTokenKey);
+        storage.removeItem(refreshTokenKey);
         storage.removeItem("attendance_user_role");
         storage.removeItem("attendance_user_profile");
+    }
+}
+
+function getRefreshToken() {
+    return localStorage.getItem(refreshTokenKey) || sessionStorage.getItem(refreshTokenKey);
+}
+
+function saveRefreshedTokens(session) {
+    const storage = localStorage.getItem(refreshTokenKey) ? localStorage : sessionStorage;
+    storage.setItem(accessTokenKey, session.token);
+    storage.setItem(refreshTokenKey, session.refresh_token);
+}
+
+async function refreshSession() {
+    if (refreshPromise) return refreshPromise;
+    const refreshToken = getRefreshToken();
+    if (!refreshToken) return false;
+    refreshPromise = (async () => {
+        const response = await fetch(`${API_BASE_URL}/auth/refresh`, {
+            method: "POST",
+            cache: "no-store",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({ refresh_token: refreshToken })
+        });
+        const payload = await readResponse(response, null);
+        const session = payload?.data;
+        if (!response.ok || !payload?.success || !session?.token || !session?.refresh_token) return false;
+        saveRefreshedTokens(session);
+        return true;
+    })();
+    try {
+        return await refreshPromise;
+    } finally {
+        refreshPromise = null;
     }
 }
 
@@ -32,43 +69,32 @@ function isMultipartBody(body) {
         || (typeof URLSearchParams !== "undefined" && body instanceof URLSearchParams);
 }
 
-function offlineResponse(path) {
-    const route = path.split("?")[0];
+async function readResponse(response, responseType) {
+    if (response.status === 204) return null;
+    const contentType = response.headers.get("content-type") || "";
+    if (contentType.includes("application/json")) {
+        try {
+            return await response.json();
+        } catch {
+            return null;
+        }
+    }
+    if (responseType === "text") return response.text();
+    if (responseType === "blob") return response.blob();
+    if (contentType.startsWith("text/")) return response.text();
+    return null;
+}
 
-    if (route === "/reports/dashboard") {
-        const today = { rate: 0, present: 0, late: 0, absent: 0 };
-        return {
-            stats: {
-                today,
-                yesterday: { present: 0, late: 0, absent: 0 },
-                rate_change: null,
-                today_sessions: 0
-            },
-            trend: [],
-            by_class: [],
-            status_split: { present: 0, late: 0, absent: 0, excused: 0 },
-            today_sessions: [],
-            risk_students: [],
-            top_absentees: [],
-            recent_activity: []
-        };
+function errorMessage(payload, status) {
+    if (typeof payload === "string" && payload) return payload;
+    if (typeof payload?.error === "string" && payload.error) return payload.error;
+    if (payload?.error?.message) return payload.error.message;
+    const details = payload?.error?.details || payload?.details;
+    if (Array.isArray(details) && details[0]?.message) {
+        return details[0].message;
     }
-    if (route === "/reports/student-dashboard") {
-        return { classes: [], stats: {}, upcoming_sessions: [], recent_attendance: [] };
-    }
-    if (route === "/face/status" || route.endsWith("/face/status")) {
-        return { registered: false, sample_count: 0 };
-    }
-    if (route === "/notifications") {
-        return { items: [], total: 0, total_pages: 1, unread_count: 0 };
-    }
-    if (route === "/settings") {
-        return {};
-    }
-    if (route === "/sessions" || route.includes("/roster")) {
-        return { items: [], total: 0, total_pages: 1 };
-    }
-    return { items: [], total: 0, total_pages: 1 };
+    if (typeof payload?.message === "string" && payload.message) return payload.message;
+    return status ? `The request failed (${status}).` : "The request could not be completed.";
 }
 
 export async function apiRequest(path, options = {}) {
@@ -76,6 +102,8 @@ export async function apiRequest(path, options = {}) {
         authenticated = true,
         headers: suppliedHeaders = {},
         onResponse,
+        responseType,
+        refreshAttempted = false,
         ...fetchOptions
     } = options;
     const headers = new Headers(suppliedHeaders);
@@ -83,14 +111,9 @@ export async function apiRequest(path, options = {}) {
     if (fetchOptions.body && !headers.has("Content-Type") && !isMultipartBody(fetchOptions.body)) {
         headers.set("Content-Type", "application/json");
     }
-
     if (authenticated) {
         const token = getStoredAccessToken();
         if (token) headers.set("Authorization", `Bearer ${token}`);
-    }
-
-    if (FRONTEND_ONLY) {
-        return { success: true, data: offlineResponse(path) };
     }
 
     let response;
@@ -104,31 +127,28 @@ export async function apiRequest(path, options = {}) {
         throw new ApiError("Could not connect to the server. Check that the backend is running.", 0, "NETWORK_ERROR");
     }
 
-    let payload;
-    try {
-        payload = await response.json();
-    } catch {
-        payload = null;
-    }
+    const payload = await readResponse(response, responseType);
     if (typeof onResponse === "function") {
         onResponse({ status: response.status, url: response.url, payload });
     }
 
+    if (response.status === 401 && payload?.error?.code === "UNAUTHENTICATED" && authenticated && !refreshAttempted
+        && !path.startsWith("/auth/refresh")) {
+        try {
+            if (await refreshSession()) return apiRequest(path, { ...options, refreshAttempted: true });
+        } catch {
+            // The normal 401 path below clears the expired session and redirects.
+        }
+    }
     if (response.status === 401 && !path.startsWith("/auth/login")) {
         clearStoredSession();
-        window.location.assign(loginUrl);
+        window.location.replace(loginUrl);
+    }
+    if (!response.ok) {
+        throw new ApiError(errorMessage(payload, response.status), response.status,
+            payload?.error?.code || "REQUEST_FAILED", payload);
     }
 
-    if (!response.ok || payload?.success !== true) {
-        const failure = payload?.error || {};
-        throw new ApiError(
-            failure.message || "The request could not be completed.",
-            response.status,
-            failure.code || "REQUEST_FAILED",
-            payload
-        );
-    }
-    return payload;
+    if (payload?.success === true && Object.hasOwn(payload, "data")) return payload;
+    return { success: true, data: payload };
 }
-
-export { accessTokenKey };

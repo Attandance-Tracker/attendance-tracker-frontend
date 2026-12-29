@@ -49,7 +49,10 @@
                             <input id="minimum-rate" name="min_attendance_rate" type="number" min="0" max="100" step="0.01" required>
                         </label>
                         <label class="field-label" for="face-threshold"><span data-i18n="faceMatchThreshold">Face match threshold</span>
-                            <input id="face-threshold" name="face_match_threshold" type="number" min="0" max="2" step="0.001" required>
+                            <input id="face-threshold" name="face_match_threshold" type="number" min="0" max="1" step="0.001" required>
+                        </label>
+                        <label class="field-label" for="face-margin"><span data-i18n="faceMatchMargin">Face match margin</span>
+                            <input id="face-margin" name="face_match_margin" type="number" min="0" max="1" step="0.001" required>
                         </label>
                         <label class="field-label" for="absence-alert"><span data-i18n="consecutiveAbsenceRule">Consecutive absence alert</span>
                             <input id="absence-alert" name="consecutive_absence_alert" type="number" min="1" max="365" required>

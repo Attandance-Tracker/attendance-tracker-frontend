@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/workflows.css">
+    <link rel="stylesheet" href="../css/camera.css">
+    <title>Face check-in diagnostics | Attendance Tracker</title>
+    <style>
+        .face-debug-page { display: grid; gap: var(--space-4); }
+        .face-debug-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .8fr); gap: var(--space-4); }
+        .face-debug-controls { display: grid; gap: var(--space-3); }
+        .face-debug-video { width: 100%; max-width: none; aspect-ratio: 4 / 3; }
+        .face-debug-report { display: grid; gap: var(--space-2); margin: 0; padding-inline-start: var(--space-5); }
+        .face-debug-report li { overflow-wrap: anywhere; }
+        .face-debug-report [data-state="pass"] { color: var(--color-success); }
+        .face-debug-report [data-state="fail"] { color: var(--color-danger); }
+        .face-debug-report [data-state="pending"] { color: var(--color-text-muted); }
+        .face-debug-report [data-state="not-run"] { color: var(--color-text-muted); }
+        .face-debug-warning { margin: 0; padding: var(--space-3); border-inline-start: 3px solid var(--color-warning); border-radius: var(--radius-sm); background: var(--attendance-late-soft); }
+        .face-debug-pre { max-height: 22rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+        @media (max-width: 900px) { .face-debug-layout { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content face-debug-page">
+                <header class="page-heading">
+                    <div>
+                        <p class="text-caption">STAFF DIAGNOSTIC</p>
+                        <h1>Face check-in diagnostics</h1>
+                        <p>Run the current browser face check-in chain and inspect each result.</p>
+                    </div>
+                    <button class="button button-secondary" id="face-debug-copy" type="button">Copy report</button>
+                </header>
+
+                <p class="face-debug-warning"><strong>Test attendance:</strong> a successful face match creates a real attendance record for the selected open session. Use a test session when possible.</p>
+
+                <section class="face-debug-layout" aria-label="Face check-in controls and camera">
+                    <article class="page-card face-debug-controls">
+                        <label class="field-label" for="face-debug-session">Open face-enabled session
+                            <select id="face-debug-session"><option value="">Loading sessions…</option></select>
+                        </label>
+                        <div id="face-debug-camera-picker"></div>
+                        <div class="workflow-actions">
+                            <button class="button button-secondary" id="face-debug-camera" type="button">Start camera</button>
+                            <button class="button" id="face-debug-run" type="button">Run full check-in</button>
+                        </div>
+                        <p id="face-debug-status" class="field-hint" role="status" aria-live="polite">Checking models and open sessions…</p>
+                        <video id="face-debug-video" class="camera-preview face-debug-video" autoplay muted playsinline aria-label="Face diagnostic camera preview"></video>
+                    </article>
+
+                    <article class="page-card">
+                        <h2 class="card-title">Check results</h2>
+                        <ol id="face-debug-results" class="face-debug-report"></ol>
+                        <details>
+                            <summary>Full request / response details</summary>
+                            <pre id="face-debug-response" class="face-debug-pre">No check-in request has run.</pre>
+                        </details>
+                    </article>
+                </section>
+            </main>
+        </div>
+    </div>
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+    <script type="module" src="../js/pages/face-debug.js"></script>
+</body>
+</html>

@@ -23,74 +23,66 @@
                 <div class="page-heading">
                     <p class="text-caption">ACCOUNT</p>
                     <h1>Profile</h1>
-                    <p>Manage your contact details and password.</p>
+                    <p>View the signed-in school account.</p>
                 </div>
                 <div class="profile-sections">
                     <section class="card" aria-labelledby="profile-details-title">
-                        <header class="card-header">
+                    <header class="card-header">
                             <div>
                                 <h2 class="card-title" id="profile-details-title">Personal information</h2>
-                                <p class="card-description">Your school account details.</p>
+                                <p class="card-description">Update the details on your school account.</p>
                             </div>
                         </header>
                         <form class="form-stack" id="profile-form">
                             <div class="profile-form-grid">
-                                <label class="field-label" for="profile-name">Full name
-                                    <input id="profile-name" name="full_name" type="text" maxlength="160" autocomplete="name" required>
+                                <label class="field-label" for="profile-username">Username
+                                    <input id="profile-username" name="username" type="text" readonly>
                                 </label>
                                 <label class="field-label" for="profile-email">Email address
                                     <input id="profile-email" name="email" type="email" readonly>
                                 </label>
-                                <label class="field-label" for="profile-phone">Phone
-                                    <input id="profile-phone" name="phone" type="tel" maxlength="40" autocomplete="tel">
-                                </label>
-                                <label class="field-label" for="profile-language">Language
-                                    <select id="profile-language" name="language">
-                                        <option value="en">English</option>
-                                        <option value="km">Khmer</option>
-                                    </select>
-                                </label>
                                 <label class="field-label" for="profile-role">Role
                                     <input id="profile-role" name="role" type="text" readonly>
                                 </label>
-                                <label class="field-label" for="profile-student-code">Student code
-                                    <input id="profile-student-code" name="student_code" type="text" readonly>
+                                <label class="field-label" for="profile-full-name">Full name
+                                    <input id="profile-full-name" name="full_name" type="text" minlength="1" maxlength="150" required>
                                 </label>
+                                <label class="field-label" for="profile-phone">Phone
+                                    <input id="profile-phone" name="phone" type="tel" maxlength="30">
+                                </label>
+                                <label class="field-label" for="profile-language">Language
+                                    <select id="profile-language" name="language"><option value="en">English</option><option value="km">Khmer</option></select>
+                                </label>
+                            </div>
+                            <div class="profile-avatar-editor">
+                                <img id="profile-avatar-preview" alt="Profile avatar" hidden>
+                                <label class="field-label" for="profile-avatar-file">Profile photo
+                                    <input id="profile-avatar-file" type="file" accept="image/png,image/jpeg,image/webp">
+                                </label>
+                                <div class="button-row">
+                                    <button class="button button-secondary" id="upload-profile-avatar" type="button">Upload photo</button>
+                                    <button class="button button-quiet" id="remove-profile-avatar" type="button" hidden>Remove photo</button>
+                                </div>
                             </div>
                             <div class="card-footer">
                                 <span class="text-small text-muted" id="profile-status" role="status" aria-live="polite"></span>
-                                <button class="button" id="profile-submit" type="submit">
-                                    <span class="button-spinner" aria-hidden="true"></span>
-                                    <span>Save profile</span>
-                                </button>
+                                <button class="button" id="save-profile" type="submit">Save profile</button>
                             </div>
                         </form>
                     </section>
 
-                    <section class="card" aria-labelledby="password-title">
+                    <section class="card" aria-labelledby="password-title" id="password-section">
                         <header class="card-header">
                             <div>
                                 <h2 class="card-title" id="password-title">Change password</h2>
-                                <p class="card-description">Confirm your current password before choosing a new one.</p>
+                                <p class="card-description">Choose a new password for your account.</p>
                             </div>
                         </header>
-                        <form class="form-stack" id="change-password-form">
-                            <label class="field-label" for="current-password">Current password
-                                <input id="current-password" name="current_password" type="password" autocomplete="current-password" required>
-                            </label>
-                            <label class="field-label" for="new-password">New password
-                                <input id="new-password" name="new_password" type="password" autocomplete="new-password" minlength="8" required>
-                            </label>
-                            <label class="field-label" for="confirm-password">Confirm new password
-                                <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required>
-                            </label>
-                            <div class="card-footer">
-                                <span class="text-small text-muted" id="password-status" role="status" aria-live="polite"></span>
-                                <button class="button" id="change-password-submit" type="submit">
-                                    <span class="button-spinner" aria-hidden="true"></span>
-                                    <span>Update password</span>
-                                </button>
-                            </div>
+                        <form class="form-stack" id="password-form">
+                            <label class="field-label" for="current-password">Current password<input id="current-password" name="current_password" type="password" minlength="1" maxlength="200" autocomplete="current-password" required></label>
+                            <label class="field-label" for="new-password">New password<input id="new-password" name="new_password" type="password" minlength="8" maxlength="200" autocomplete="new-password" required></label>
+                            <label class="field-label" for="confirm-password">Confirm new password<input id="confirm-password" name="confirm_password" type="password" minlength="8" maxlength="200" autocomplete="new-password" required></label>
+                            <div class="card-footer"><span class="text-small text-muted" id="password-status" role="status" aria-live="polite"></span><button class="button" id="save-password" type="submit">Change password</button></div>
                         </form>
                     </section>
                 </div>

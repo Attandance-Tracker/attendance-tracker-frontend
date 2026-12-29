@@ -1,5 +1,5 @@
 // Show camera diagnostics and preview a selected device without recording frames.
-import { chooseBestCamera, getCameraForStream, listCameras, onCameraDevicesChanged, startCamera, stopCamera, isVirtualCamera } from "../core/camera.js";
+import { chooseBestCamera, getCameraForStream, getLocalCameraPageUrl, listCameras, onCameraDevicesChanged, startCamera, stopCamera, isVirtualCamera } from "../core/camera.js";
 import { initPage } from "../core/page.js";
 import { setLocale, translate } from "../core/i18n.js";
 import { showToast } from "../core/toast.js";
@@ -21,7 +21,19 @@ function node(tag, text = "") {
 
 function setError(error) {
     byId("camera-test-error").hidden = false;
-    byId("camera-test-error-message").textContent = error.message;
+    const message = byId("camera-test-error-message");
+    const localPageUrl = getLocalCameraPageUrl();
+    if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        message.replaceChildren(document.createTextNode(t("cameraSecureContext")));
+        if (localPageUrl) {
+            const link = node("a", t("openLocalCameraPage"));
+            link.href = localPageUrl;
+            link.className = "camera-localhost-link";
+            message.append(document.createTextNode(" "), link);
+        }
+    } else {
+        message.textContent = error.message;
+    }
     byId("camera-test-status").textContent = "";
     byId("camera-test-table-wrap").hidden = true;
     byId("camera-test-empty").hidden = true;
@@ -146,10 +158,12 @@ async function init() {
     byId("camera-copy-report").addEventListener("click", copyReport);
     unsubscribe = onCameraDevicesChanged((nextCameras) => loadCameras(nextCameras));
     document.addEventListener("localechange", renderCameras);
-    window.addEventListener("pagehide", () => {
+    const cleanupCameraTest = () => {
         stopPreview();
         unsubscribe();
-    });
+    };
+    window.addEventListener("pagehide", cleanupCameraTest, { once: true });
+    window.addEventListener("attendance:pagewillchange", cleanupCameraTest, { once: true });
     try {
         await setLocale(localStorage.getItem("attendance_locale") || "en");
         await loadCameras();

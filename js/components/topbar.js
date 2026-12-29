@@ -1,11 +1,7 @@
 // Render the shared page header and connect theme and language toggles.
 import { toggleTheme } from "../core/theme.js";
 import { toggleLocale, translate } from "../core/i18n.js";
-import { apiRequest } from "../core/api.js";
 
-let notificationTimer = null;
-let notificationLocaleHandler = null;
-let notificationChangeHandler = null;
 let languageLocaleHandler = null;
 
 function createIcon(pathData, label) {
@@ -52,23 +48,7 @@ export function renderTopbar() {
     notificationLink.href = "./notifications.html";
     notificationLink.setAttribute("aria-label", translate("navNotifications"));
     notificationLink.title = translate("navNotifications");
-    const notificationCount = document.createElement("span");
-    notificationCount.className = "notification-count";
-    notificationCount.id = "topbar-notification-count";
-    notificationCount.hidden = true;
-    notificationLink.append(
-        createFilledIcon('<path d="M12 2.2a3.8 3.8 0 0 0-3.8 3.8c0 3.1-1.1 5.4-3.2 7.2-.6.5-1 1.1-1 1.8 0 1.2 1 2.2 2.2 2.2h11.6c1.2 0 2.2-1 2.2-2.2 0-.7-.4-1.3-1-1.8-2.1-1.8-3.2-4.1-3.2-7.2A3.8 3.8 0 0 0 12 2.2Z"/><path d="M9.2 18.2h5.6a3 3 0 0 1-5.6 0Z"/>'),
-        notificationCount
-    );
-    let unreadCount = 0;
-    const updateNotificationLabel = () => {
-        const label = translate("navNotifications");
-        const accessibleLabel = unreadCount
-            ? `${label}: ${unreadCount} ${translate("notificationsUnread").toLowerCase()}`
-            : label;
-        notificationLink.setAttribute("aria-label", accessibleLabel);
-        notificationLink.title = accessibleLabel;
-    };
+    notificationLink.append(createFilledIcon('<path d="M12 2.2a3.8 3.8 0 0 0-3.8 3.8c0 3.1-1.1 5.4-3.2 7.2-.6.5-1 1.1-1 1.8 0 1.2 1 2.2 2.2 2.2h11.6c1.2 0 2.2-1 2.2-2.2 0-.7-.4-1.3-1-1.8-2.1-1.8-3.2-4.1-3.2-7.2A3.8 3.8 0 0 0 12 2.2Z"/><path d="M9.2 18.2h5.6a3 3 0 0 1-5.6 0Z"/>'));
     const themeButton = document.createElement("button");
     themeButton.className = "button button-quiet topbar-icon-button";
     themeButton.id = "theme-toggle";
@@ -95,30 +75,7 @@ export function renderTopbar() {
     document.getElementById("language-toggle")?.addEventListener("click", () => {
         toggleLocale().catch((error) => console.error("Language change failed:", error));
     });
-    if (notificationLocaleHandler) document.removeEventListener("localechange", notificationLocaleHandler);
     if (languageLocaleHandler) document.removeEventListener("localechange", languageLocaleHandler);
-    if (notificationChangeHandler) window.removeEventListener("notificationschanged", notificationChangeHandler);
-    notificationLocaleHandler = updateNotificationLabel;
     languageLocaleHandler = (event) => updateLanguageLabel(event.detail?.locale);
-    document.addEventListener("localechange", notificationLocaleHandler);
     document.addEventListener("localechange", languageLocaleHandler);
-    window.clearInterval(notificationTimer);
-    const updateNotificationCount = async () => {
-        try {
-            const response = await apiRequest("/notifications?limit=1");
-            unreadCount = response.data.unread_count || 0;
-            const badge = document.getElementById("topbar-notification-count");
-            if (!badge) return;
-            badge.textContent = unreadCount > 99 ? "99+" : String(unreadCount);
-            badge.hidden = unreadCount === 0;
-            updateNotificationLabel();
-        } catch (error) {
-            console.error("Unread notification count could not be refreshed:", error);
-        }
-    };
-    notificationChangeHandler = updateNotificationCount;
-    window.addEventListener("notificationschanged", notificationChangeHandler);
-    updateNotificationCount();
-    notificationTimer = window.setInterval(updateNotificationCount, 30_000);
-    window.addEventListener("pagehide", () => window.clearInterval(notificationTimer), { once: true });
 }

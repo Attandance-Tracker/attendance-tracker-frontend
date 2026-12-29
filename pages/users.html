@@ -99,23 +99,27 @@
                     <input id="user-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required>
                 </label>
                 <label class="field-label" for="user-full-name"><span data-i18n="usersFullName">Full name</span>
-                    <input id="user-full-name" name="full_name" type="text" maxlength="160" required>
+                    <input id="user-full-name" name="full_name" type="text" maxlength="150" required>
                 </label>
                 <label class="field-label" for="user-role"><span data-i18n="usersRole">Role</span>
                     <select id="user-role" name="role" required>
                         <option value="student">Student</option>
                         <option value="teacher">Teacher</option>
-                        <option value="admin">Admin</option>
                     </select>
                 </label>
                 <label class="field-label" for="user-student-code"><span data-i18n="usersStudentCode">Student code</span>
-                    <input id="user-student-code" name="student_code" type="text" maxlength="64" autocomplete="off">
+                    <input id="user-student-code" name="student_code" type="text" maxlength="50" autocomplete="off">
                 </label>
                 <label class="field-label" for="user-gender"><span data-i18n="usersGender">Gender</span>
-                    <input id="user-gender" name="gender" type="text" maxlength="40">
+                    <select id="user-gender" name="gender">
+                        <option value="">Not set</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
                 </label>
                 <label class="field-label" for="user-phone"><span data-i18n="usersPhone">Phone</span>
-                    <input id="user-phone" name="phone" type="tel" maxlength="40" autocomplete="tel">
+                    <input id="user-phone" name="phone" type="tel" maxlength="30" autocomplete="tel">
                 </label>
                 <label class="field-label" for="user-language"><span data-i18n="usersLanguage">Language</span>
                     <select id="user-language" name="language">

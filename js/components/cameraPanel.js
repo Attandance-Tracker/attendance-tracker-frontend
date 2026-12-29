@@ -2,6 +2,7 @@
 import {
     getCameraForStream,
     getSavedCamera,
+    getLocalCameraPageUrl,
     isVirtualCamera,
     listCameras,
     onCameraDevicesChanged,
@@ -82,18 +83,34 @@ export function createCameraPanel({
         return cameras.find((camera) => camera.deviceId === selectedId) || null;
     }
 
+    function showCameraNote(messageKey) {
+        note.replaceChildren();
+        note.append(document.createTextNode(translate(messageKey)));
+        const localPageUrl = messageKey === "cameraSecureContext" ? getLocalCameraPageUrl() : "";
+        if (localPageUrl) {
+            const link = createElement("a", "camera-localhost-link", translate("openLocalCameraPage"));
+            link.href = localPageUrl;
+            note.append(document.createTextNode(" "), link);
+        }
+        note.hidden = false;
+    }
+
     function updateText() {
         selectLabel.firstChild.textContent = translate("cameraPickerLabel");
         select.setAttribute("aria-label", translate("cameraPickerLabel"));
         hideText.textContent = translate("hideVirtualCameras");
         rememberText.textContent = translate("rememberCameraChoice");
         badge.textContent = translate("virtualCamera");
-        note.textContent = !cameras.length
-            ? translate("cameraTestEmpty")
-            : cameras.every((camera) => isVirtualCamera(camera.label))
-                ? translate("onlyVirtualCamera")
-                : "";
-        note.hidden = !note.textContent;
+        if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+            showCameraNote("cameraSecureContext");
+        } else if (!cameras.length) {
+            showCameraNote("cameraTestEmpty");
+        } else if (cameras.every((camera) => isVirtualCamera(camera.label))) {
+            showCameraNote("onlyVirtualCamera");
+        } else {
+            note.replaceChildren();
+            note.hidden = true;
+        }
         if (active) {
             activeName.textContent = `${translate("activeCamera")}: ${activeLabel}`;
         } else if (activeName.dataset.unset === "true") {
@@ -199,8 +216,12 @@ export function createCameraPanel({
     const localeHandler = () => renderOptions();
     document.addEventListener("localechange", localeHandler);
     refresh().catch((error) => {
-        note.textContent = error.message;
-        note.hidden = false;
+        if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+            showCameraNote("cameraSecureContext");
+        } else {
+            note.textContent = error.message;
+            note.hidden = false;
+        }
     });
 
     return {

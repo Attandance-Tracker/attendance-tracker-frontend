@@ -8,7 +8,6 @@ let summaryPage = 1;
 let summaryPages = 1;
 let summaryRows = [];
 let monthlyData = null;
-let classes = [];
 let summaryTotals = null;
 let sortKey = "student_code";
 let sortDirection = 1;
@@ -27,14 +26,10 @@ function node(tag, value = "", className = "") {
 
 function currentSummaryQuery(includePage = true) {
     const params = new URLSearchParams();
-    const classId = byId("summary-class").value;
     const from = byId("summary-from").value;
     const to = byId("summary-to").value;
-    const status = byId("summary-status").value;
-    if (classId) params.set("class_id", classId);
     if (from) params.set("from", from);
     if (to) params.set("to", to);
-    if (status) params.set("status", status);
     if (includePage) {
         params.set("page", String(summaryPage));
         params.set("limit", "100");
@@ -42,12 +37,30 @@ function currentSummaryQuery(includePage = true) {
     return params;
 }
 
-function currentMonthlyQuery() {
-    const params = new URLSearchParams({
-        class_id: byId("monthly-class").value,
-        month: byId("monthly-month").value
-    });
-    return params;
+function normalizeStudentSummary(student) {
+    return {
+        ...student,
+        student_code: student.student_id,
+        gender: student.gender || null,
+        excused: Number(student.excused) || 0,
+        rate: Number(student.total) ? Number(student.attendance_rate) : null
+    };
+}
+
+function normalizeTotals(totals) {
+    const total = Number(totals.total_records) || 0;
+    const present = Number(totals.present) || 0;
+    const late = Number(totals.late) || 0;
+    const absent = Number(totals.absent) || 0;
+    const excused = Number(totals.excused) || 0;
+    return {
+        present,
+        late,
+        absent,
+        excused,
+        total,
+        rate: total > excused ? ((present + late) / (total - excused)) * 100 : null
+    };
 }
 
 function setSummaryState(state) {
@@ -120,14 +133,16 @@ function renderSummaryStats() {
 async function loadSummary() {
     if (summaryLoading) return;
     summaryLoading = true;
+    const submitButton = byId("summary-filters").querySelector('button[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
     setSummaryState("loading");
     byId("summary-error-message").textContent = "";
     try {
-        const response = await apiRequest(`/reports/student-summary?${currentSummaryQuery()}`);
-        summaryRows = response.data.items || [];
-        summaryTotals = response.data.totals || null;
-        summaryPage = response.data.page || 1;
-        summaryPages = Math.max(1, response.data.total_pages || 1);
+        const response = await apiRequest(`/reports?${currentSummaryQuery()}`);
+        summaryRows = (response.data.students || []).map(normalizeStudentSummary);
+        summaryTotals = normalizeTotals(response.data.totals || {});
+        summaryPage = 1;
+        summaryPages = 1;
         renderSummary(summaryRows);
         renderSummaryStats();
         byId("summary-page-label").textContent = `${t("page")} ${summaryPage} ${t("of")} ${summaryPages}`;
@@ -139,32 +154,49 @@ async function loadSummary() {
         setSummaryState("error");
     } finally {
         summaryLoading = false;
+        if (submitButton) submitButton.disabled = false;
     }
 }
 
 async function loadStudentDetails(studentId, name) {
+    const trigger = document.activeElement;
+    if (trigger instanceof HTMLButtonElement) trigger.disabled = true;
     try {
-        const response = await apiRequest(`/reports/student/${encodeURIComponent(studentId)}`);
+        const params = currentSummaryQuery(false);
+        const response = await apiRequest(`/reports/student/${encodeURIComponent(studentId)}?${params}`);
         const data = response.data;
-        byId("student-report-subtitle").textContent = `${name} · ${data.student.student_code || data.student.id}`;
+        const studentSummary = {
+            ...data.summary,
+            excused: Number(data.summary.excused) || 0,
+            total: Number(data.summary.total) || 0,
+            rate: Number(data.summary.total) ? Number(data.summary.attendance_rate) : null
+        };
+        byId("student-report-subtitle").textContent = `${data.student.full_name || name} · ${data.student.student_id || data.student.id}`;
         const summary = byId("student-report-summary");
         summary.replaceChildren();
         for (const key of ["present", "late", "absent", "excused", "total", "rate"]) {
             const stat = node("div", "", "report-detail-stat");
             stat.append(node("span", key === "rate" ? t("attendanceRate") : t(key), "field-hint"));
             stat.append(node("strong", key === "rate"
-                ? (data.summary.rate === null ? "—" : `${Number(data.summary.rate).toFixed(1)}%`)
-                : String(data.summary[key])));
+                ? (studentSummary.rate === null ? "—" : `${Number(studentSummary.rate).toFixed(1)}%`)
+                : String(studentSummary[key] ?? 0)));
             summary.append(stat);
         }
         const history = byId("student-report-history");
         history.replaceChildren();
-        for (const item of data.attendance_dates || []) {
-            history.append(makeHistoryRow(item));
+        for (const item of data.history || []) {
+            history.append(makeHistoryRow({
+                date: item.attendance_date,
+                status: ({ Present: "P", Late: "T", Absent: "U", Excused: "E" })[item.status] || item.status,
+                class_name: "",
+                method: ""
+            }));
         }
         byId("student-report-dialog").showModal();
     } catch (error) {
         showToast(error.message, "error");
+    } finally {
+        if (trigger instanceof HTMLButtonElement) trigger.disabled = false;
     }
 }
 
@@ -177,18 +209,6 @@ function makeHistoryRow(item) {
         node("td", item.method || t("notAvailable"))
     );
     return row;
-}
-
-function populateClassSelects() {
-    for (const id of ["summary-class", "monthly-class"]) {
-        const select = byId(id);
-        const selected = select.value;
-        while (select.options.length > 1) select.remove(1);
-        for (const classRecord of classes) {
-            select.add(new Option(`${classRecord.name} · ${classRecord.subject}`, classRecord.id));
-        }
-        if (classes.some((item) => item.id === selected)) select.value = selected;
-    }
 }
 
 function setMonthlyState(state) {
@@ -252,15 +272,20 @@ function renderMonthly(data) {
 
 async function loadMonthly() {
     if (monthlyLoading) return;
-    if (!byId("monthly-class").value || !byId("monthly-month").value) {
-        showToast(t("selectClassAndMonth"), "error");
+    const month = byId("monthly-month").value;
+    const classId = byId("monthly-class").value;
+    if (!month || !classId) {
+        showToast(t(!month ? "selectMonth" : "selectClass"), "error");
         return;
     }
     monthlyLoading = true;
+    const submitButton = byId("monthly-filters").querySelector('button[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
     setMonthlyState("loading");
     byId("monthly-error-message").textContent = "";
     try {
-        const response = await apiRequest(`/reports/monthly-sheet?${currentMonthlyQuery()}`);
+        const query = new URLSearchParams({ class_id: classId, month });
+        const response = await apiRequest(`/reports/monthly-sheet?${query}`);
         monthlyData = response.data;
         renderMonthly(monthlyData);
         setMonthlyState(monthlyData.students.length ? "data" : "empty");
@@ -269,6 +294,7 @@ async function loadMonthly() {
         setMonthlyState("error");
     } finally {
         monthlyLoading = false;
+        if (submitButton) submitButton.disabled = false;
     }
 }
 
@@ -331,20 +357,6 @@ function monthlyExportRows(data) {
     return rows;
 }
 
-function downloadCsv(rows, filename) {
-    if (!rows.length) throw new Error(t("reportsEmpty"));
-    const headers = Object.keys(rows[0]);
-    const quote = (value) => {
-        let text = String(value ?? "");
-        if (typeof value === "string" && /^[\s]*[=+\-@]/.test(text)) text = `'${text}`;
-        return `"${text.replace(/"/g, '""')}"`;
-    };
-    const csv = [headers, ...rows.map((row) => headers.map((header) => row[header]))]
-        .map((row) => row.map(quote).join(",")).join("\r\n");
-    const blob = new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" });
-    downloadBlob(blob, filename);
-}
-
 function downloadBlob(blob, filename) {
     const url = URL.createObjectURL(blob);
     const link = node("a");
@@ -381,45 +393,55 @@ function exportPdf(rows, filename, title) {
 
 async function exportData(kind) {
     const [scope, format] = kind.split("-");
+    const button = document.querySelector(`[data-export="${kind}"]`);
+    if (button) button.disabled = true;
     try {
         let rows;
         let filename;
         let title;
+        if (format === "csv") {
+            let params;
+            if (scope === "summary") {
+                params = currentSummaryQuery(false);
+                filename = "attendance-report.csv";
+            } else {
+                const month = byId("monthly-month").value;
+                if (!month) throw new Error(t("selectMonth"));
+                const [year, monthNumber] = month.split("-").map(Number);
+                const lastDay = new Date(year, monthNumber, 0).getDate();
+                params = new URLSearchParams({ from: `${month}-01`, to: `${month}-${String(lastDay).padStart(2, "0")}` });
+                filename = `attendance-${month}.csv`;
+            }
+            const response = await apiRequest(`/reports/export?${params}`, { responseType: "blob" });
+            if (!response.data?.size) throw new Error(t("reportsEmpty"));
+            downloadBlob(response.data, filename);
+            return;
+        }
         if (scope === "summary") {
-            const params = currentSummaryQuery(false);
-            params.set("type", "summary");
-            const response = await apiRequest(`/reports/export?${params}`);
-            const items = response.data.items || [];
-            if (!items.length) throw new Error(t("reportsEmpty"));
-            rows = summaryExportRows(items, response.data.totals);
+            if (!summaryRows.length || !summaryTotals) throw new Error(t("reportsEmpty"));
+            rows = summaryExportRows(summaryRows, summaryTotals);
             filename = "student-attendance-summary";
             title = t("studentSummaryReport");
         } else {
-            const params = currentMonthlyQuery();
-            params.set("type", "monthly");
-            const response = await apiRequest(`/reports/export?${params}`);
-            if (!response.data.students.length) throw new Error(t("reportsEmpty"));
-            rows = monthlyExportRows(response.data);
-            filename = `attendance-${response.data.month}`;
-            title = `${response.data.class.name} · ${response.data.month}`;
+            if (!monthlyData?.students?.length) throw new Error(t("reportsEmpty"));
+            rows = monthlyExportRows(monthlyData);
+            filename = `attendance-${monthlyData.month}`;
+            title = monthlyData.month;
         }
         if (!rows.length) throw new Error(t("reportsEmpty"));
-        if (format === "csv") downloadCsv(rows, `${filename}.csv`);
-        else if (format === "xlsx") exportExcel(rows, `${filename}.xlsx`);
+        if (format === "xlsx") exportExcel(rows, `${filename}.xlsx`);
         else exportPdf(rows, `${filename}.pdf`, title);
     } catch (error) {
         showToast(error.message, "error");
+    } finally {
+        if (button) button.disabled = false;
     }
 }
 
-async function loadClasses() {
-    const response = await apiRequest("/classes?limit=100");
-    classes = response.data.items || [];
-    populateClassSelects();
-}
-
 async function init() {
-    if (!initPage(["admin", "owner", "teacher"])) return;
+    if (!initPage(["admin", "teacher"])) return;
+    byId("summary-class").closest("label").hidden = true;
+    byId("summary-status").closest("label").hidden = true;
     const today = new Date();
     const localDate = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
     byId("summary-from").value = localDate(new Date(today.getFullYear(), today.getMonth(), 1));
@@ -459,7 +481,15 @@ async function init() {
     });
     try {
         await setLocale(localStorage.getItem("attendance_locale") || "en");
-        await loadClasses();
+        const classResponse = await apiRequest("/classes");
+        const classes = classResponse.data.items || classResponse.data.classes || [];
+        const classSelect = byId("monthly-class");
+        for (const item of classes) {
+            const option = document.createElement("option");
+            option.value = String(item.id);
+            option.textContent = `${item.name}${item.subject ? ` · ${item.subject}` : ""}`;
+            classSelect.append(option);
+        }
         await loadSummary();
     } catch (error) {
         byId("summary-error-message").textContent = error.message;

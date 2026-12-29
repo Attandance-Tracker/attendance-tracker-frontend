@@ -4,6 +4,7 @@ import { getProfile } from "../core/auth.js";
 import { initPage } from "../core/page.js";
 import { showToast } from "../core/toast.js";
 import { translate } from "../core/i18n.js";
+import { readCsvRows } from "../core/csv.js";
 
 const pageSize = 25;
 const tableBody = document.getElementById("users-table-body");
@@ -206,6 +207,7 @@ function clearUserForm() {
     userForm.elements.role.disabled = false;
     userForm.elements.password.required = true;
     userForm.elements.password.value = "";
+    userForm.elements.student_code.required = userForm.elements.role.value === "student";
     userPasswordField.hidden = false;
     userFeedback.textContent = "";
 }
@@ -224,6 +226,34 @@ function openCreateDialog() {
     userForm.elements.email.focus();
 }
 
+async function openStudentLoginDialog(studentId) {
+    openCreateDialog();
+    setButtonBusy(saveUserButton, true, "Loading...");
+    userFeedback.textContent = translate("usersLoadingAccounts");
+    try {
+        const response = await apiRequest(`/students/${encodeURIComponent(studentId)}`);
+        const student = response.data?.student;
+        if (!student) throw new Error("Student record could not be loaded.");
+        if (student.is_active !== null && student.is_active !== undefined) {
+            throw new Error("This student already has a login account.");
+        }
+        if (!student.student_id) throw new Error("Add a student code before creating a login account.");
+
+        userForm.elements.role.value = "student";
+        userForm.elements.student_code.value = student.student_id;
+        userForm.elements.full_name.value = student.full_name || "";
+        userForm.elements.email.value = student.email || "";
+        userForm.elements.gender.value = student.gender || "";
+        userForm.elements.phone.value = student.phone || "";
+        userFeedback.textContent = "Enter or confirm the student's email, then set a password for sign-in.";
+        (student.email ? userForm.elements.password : userForm.elements.email).focus();
+    } catch (error) {
+        userFeedback.textContent = error.message;
+    } finally {
+        setButtonBusy(saveUserButton, false, "Save user");
+    }
+}
+
 function openEditDialog(user) {
     editingUserId = user.id;
     clearUserForm();
@@ -232,11 +262,12 @@ function openEditDialog(user) {
     saveUserButton.querySelector("span:last-child").textContent = translate("usersSaveChanges");
     userForm.elements.email.value = user.email || "";
     userForm.elements.email.readOnly = true;
-    userForm.elements.role.disabled = user.id === getProfile()?.id;
     userForm.elements.password.required = false;
     userPasswordField.hidden = true;
     userForm.elements.full_name.value = user.full_name || "";
     userForm.elements.role.value = user.role || "student";
+    userForm.elements.role.disabled = user.id === getProfile()?.id || user.role === "admin";
+    userForm.elements.student_code.required = userForm.elements.role.value === "student";
     userForm.elements.student_code.value = user.student_code || "";
     userForm.elements.gender.value = user.gender || "";
     userForm.elements.phone.value = user.phone || "";
@@ -265,8 +296,8 @@ userForm.addEventListener("submit", async (event) => {
         phone: cleanOptional(formData.get("phone")),
         language: String(formData.get("language") || "en")
     };
-    // Disabled controls are omitted from FormData; omit the protected self-role too.
-    if (!editingUserId || editingUserId !== getProfile()?.id) {
+    // Leave immutable admin roles out; the backend only permits creating teacher/student roles.
+    if (!editingUserId || !userForm.elements.role.disabled) {
         payload.role = String(formData.get("role") || "");
     }
     if (!editingUserId) {
@@ -344,11 +375,17 @@ importForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    const body = new FormData();
-    body.append("file", file);
+    let rows;
+    try {
+        if (file.size > 1_000_000) throw new Error("Choose a CSV file smaller than 1 MB.");
+        rows = await readCsvRows(file);
+    } catch (error) {
+        importFeedback.textContent = error.message;
+        return;
+    }
     setButtonBusy(importButton, true, "Importing...");
     try {
-        const response = await apiRequest("/users/import", { method: "POST", body });
+        const response = await apiRequest("/users/import", { method: "POST", body: JSON.stringify({ rows }) });
         const result = response.data;
         importFeedback.textContent = `Created ${result.created_count}; failed ${result.failed_count}.`;
         const failedRows = (result.rows || []).filter((row) => row.status === "failed");
@@ -393,7 +430,9 @@ function init() {
     document.getElementById("cancel-import-dialog").addEventListener("click", () => closeDialog(importDialog));
     document.getElementById("cancel-disable").addEventListener("click", () => closeDialog(disableDialog));
     userForm.elements.role.addEventListener("change", () => {
-        if (userForm.elements.role.value !== "student") userForm.elements.student_code.value = "";
+        const isStudent = userForm.elements.role.value === "student";
+        userForm.elements.student_code.required = isStudent;
+        if (!isStudent) userForm.elements.student_code.value = "";
     });
     filterForm.addEventListener("submit", (event) => {
         event.preventDefault();
@@ -418,6 +457,14 @@ function init() {
             loadUsers();
         }
     });
+    const studentLoginId = new URLSearchParams(window.location.search).get("student_login");
+    if (studentLoginId) {
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.delete("student_login");
+        window.history.replaceState({}, "", `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
+        if (/^\d+$/.test(studentLoginId)) openStudentLoginDialog(studentLoginId);
+        else showToast("The student ID is invalid.", "error");
+    }
     loadUsers();
 }
 

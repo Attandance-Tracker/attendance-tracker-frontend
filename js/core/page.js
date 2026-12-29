@@ -5,6 +5,7 @@ import { renderTopbar } from "../components/topbar.js";
 
 const SPA_NAVIGATION_KEY = Symbol.for("attendance-tracker.spa-navigation");
 const SPA_LOADING_KEY = Symbol.for("attendance-tracker.spa-loading");
+const SPA_PAGE_CLEANUP_EVENT = "attendance:pagewillchange";
 
 function resolveUrl(value, baseUrl) {
     return new URL(value, baseUrl).href;
@@ -85,6 +86,7 @@ async function navigateWithoutReload(url, { push = true, force = false } = {}) {
 
         await ensurePageAssets(targetDocument, targetUrl.href);
 
+        window.dispatchEvent(new Event(SPA_PAGE_CLEANUP_EVENT));
         currentContent.classList.add("spa-page-leaving");
         await new Promise((resolve) => window.setTimeout(resolve, 120));
         currentContent.innerHTML = targetContent.innerHTML;

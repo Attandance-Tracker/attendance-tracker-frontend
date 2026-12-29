@@ -3,6 +3,7 @@ import { apiRequest } from "../core/api.js";
 import { initPage } from "../core/page.js";
 import { setLocale, translate } from "../core/i18n.js";
 import { showToast } from "../core/toast.js";
+import { readCsvRows } from "../core/csv.js";
 
 let holidays = [];
 let editingHolidayId = "";
@@ -32,12 +33,14 @@ function fillSettings(data) {
     byId("late-default").value = data.late_after_minutes_default;
     byId("minimum-rate").value = data.min_attendance_rate;
     byId("face-threshold").value = data.face_match_threshold;
+    byId("face-margin").value = data.face_match_margin ?? 0.05;
     byId("absence-alert").value = data.consecutive_absence_alert;
     byId("geofence-enabled").checked = Boolean(data.geofence_enabled);
     byId("geofence-lat").value = data.geofence_lat ?? "";
     byId("geofence-lng").value = data.geofence_lng ?? "";
     byId("geofence-radius").value = data.geofence_radius_m ?? "";
-    byId("email-enabled").checked = Boolean(data.email_notifications_enabled);
+    byId("email-enabled").checked = false;
+    byId("email-enabled").disabled = true;
     const preview = byId("school-logo-preview");
     preview.hidden = !data.logo_url;
     preview.src = data.logo_url || "";
@@ -79,7 +82,7 @@ function renderHolidays() {
         edit.addEventListener("click", () => beginEdit(holiday));
         const remove = node("button", t("delete"), "button button-danger button-small");
         remove.type = "button";
-        remove.addEventListener("click", () => removeHoliday(holiday));
+        remove.addEventListener("click", () => removeHoliday(holiday, remove));
         wrapper.append(edit, remove);
         actions.append(wrapper);
         row.append(node("td", holiday.date), node("td", holiday.name), actions);
@@ -129,6 +132,8 @@ async function saveHoliday(event) {
         date: byId("holiday-date").value,
         name: byId("holiday-name").value.trim()
     };
+    const button = byId("holiday-save");
+    button.disabled = true;
     try {
         await apiRequest(editingHolidayId
             ? `/settings/holidays/${encodeURIComponent(editingHolidayId)}`
@@ -141,17 +146,22 @@ async function saveHoliday(event) {
         await loadHolidays();
     } catch (error) {
         showToast(error.message, "error");
+    } finally {
+        button.disabled = false;
     }
 }
 
-async function removeHoliday(holiday) {
+async function removeHoliday(holiday, button) {
     if (!window.confirm(`${t("deleteHolidayConfirm")} ${holiday.date} · ${holiday.name}`)) return;
+    button.disabled = true;
     try {
         await apiRequest(`/settings/holidays/${encodeURIComponent(holiday.id)}`, { method: "DELETE" });
         showToast(t("holidayDeleted"), "success");
         await loadHolidays();
     } catch (error) {
         showToast(error.message, "error");
+    } finally {
+        button.disabled = false;
     }
 }
 
@@ -161,12 +171,12 @@ async function importHolidayCsv() {
         showToast(t("chooseCsvFile"), "error");
         return;
     }
-    const body = new FormData();
-    body.append("file", file);
     const button = byId("holiday-import");
     button.disabled = true;
     try {
-        const response = await apiRequest("/settings/holidays/import", { method: "POST", body });
+        if (file.size > 1_000_000) throw new Error("Choose a CSV file smaller than 1 MB.");
+        const rows = await readCsvRows(file);
+        const response = await apiRequest("/settings/holidays/import", { method: "POST", body: JSON.stringify({ rows }) });
         const result = response.data;
         const target = byId("holiday-import-results");
         target.replaceChildren(
@@ -188,25 +198,35 @@ async function importHolidayCsv() {
 
 async function saveSettings(event) {
     event.preventDefault();
-    const body = new FormData();
-    for (const [key, id] of [
-        ["school_name", "school-name"],
-        ["late_after_minutes_default", "late-default"],
-        ["min_attendance_rate", "minimum-rate"],
-        ["face_match_threshold", "face-threshold"],
-        ["geofence_lat", "geofence-lat"],
-        ["geofence_lng", "geofence-lng"],
-        ["geofence_radius_m", "geofence-radius"],
-        ["consecutive_absence_alert", "absence-alert"]
-    ]) body.append(key, byId(id).value);
-    body.append("geofence_enabled", String(byId("geofence-enabled").checked));
-    body.append("email_notifications_enabled", String(byId("email-enabled").checked));
+    const body = {
+        school_name: byId("school-name").value.trim(),
+        late_after_minutes_default: Number(byId("late-default").value),
+        min_attendance_rate: Number(byId("minimum-rate").value),
+        face_match_threshold: Number(byId("face-threshold").value),
+        face_match_margin: Number(byId("face-margin").value),
+        geofence_lat: byId("geofence-lat").value || null,
+        geofence_lng: byId("geofence-lng").value || null,
+        geofence_radius_m: byId("geofence-radius").value || null,
+        consecutive_absence_alert: Number(byId("absence-alert").value),
+        geofence_enabled: byId("geofence-enabled").checked,
+        email_notifications_enabled: byId("email-enabled").checked
+    };
     const logo = byId("school-logo").files[0];
-    if (logo) body.append("logo", logo);
     const button = byId("settings-save");
     button.disabled = true;
     try {
-        const response = await apiRequest("/settings", { method: "PUT", body });
+        if (logo) {
+            if (logo.size > 500 * 1024 || !["image/png", "image/jpeg", "image/webp"].includes(logo.type)) {
+                throw new Error("Choose a PNG, JPG, or WebP school logo smaller than 500 KB.");
+            }
+            body.logo_data = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result));
+                reader.onerror = () => reject(new Error("Could not read the selected logo."));
+                reader.readAsDataURL(logo);
+            });
+        }
+        const response = await apiRequest("/settings", { method: "PUT", body: JSON.stringify(body) });
         fillSettings(response.data);
         byId("school-logo").value = "";
         showToast(t("settingsSaved"), "success");
@@ -240,6 +260,7 @@ function useCurrentLocation() {
 
 async function init() {
     if (!initPage(["admin"])) return;
+    byId("email-enabled").disabled = true;
     byId("settings-form").addEventListener("submit", saveSettings);
     byId("settings-retry").addEventListener("click", loadSettings);
     byId("holiday-form").addEventListener("submit", saveHoliday);

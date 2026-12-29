@@ -8,6 +8,7 @@ let page = 1;
 let totalPages = 1;
 let refreshTimer = null;
 let loading = false;
+let unreadCount = 0;
 
 function t(key) {
     return translate(key);
@@ -52,12 +53,12 @@ function renderNotifications(items) {
             if (!item.is_read) {
                 const readButton = makeElement("button", t("notificationsMarkRead"), "button button-quiet button-small");
                 readButton.type = "button";
-                readButton.addEventListener("click", () => updateNotification(item.id, "read"));
+                readButton.addEventListener("click", () => updateNotification(item.id, "read", readButton));
                 actions.append(readButton);
             }
             const deleteButton = makeElement("button", t("delete"), "button button-quiet button-small");
             deleteButton.type = "button";
-            deleteButton.addEventListener("click", () => updateNotification(item.id, "delete"));
+            deleteButton.addEventListener("click", () => updateNotification(item.id, "delete", deleteButton));
             actions.append(deleteButton);
             details.append(time, actions);
             card.append(details);
@@ -77,6 +78,7 @@ async function loadNotifications({ silent = false } = {}) {
     try {
         const response = await apiRequest(`/notifications?page=${page}&limit=30`);
         const data = response.data;
+        unreadCount = Number(data.unread_count) || 0;
         totalPages = Math.max(1, data.total_pages || 1);
         renderNotifications(data.items || []);
         document.getElementById("notifications-unread-count").textContent =
@@ -101,7 +103,8 @@ async function loadNotifications({ silent = false } = {}) {
     }
 }
 
-async function updateNotification(id, action) {
+async function updateNotification(id, action, button) {
+    button.disabled = true;
     try {
         await apiRequest(`/notifications/${encodeURIComponent(id)}${action === "read" ? "/read" : ""}`, {
             method: action === "read" ? "PATCH" : "DELETE",
@@ -111,10 +114,14 @@ async function updateNotification(id, action) {
         await loadNotifications();
     } catch (error) {
         showToast(error.message, "error");
+    } finally {
+        button.disabled = false;
     }
 }
 
 async function markAllRead() {
+    const button = document.getElementById("notifications-mark-all");
+    button.disabled = true;
     try {
         await apiRequest("/notifications/read-all", { method: "PATCH", body: JSON.stringify({}) });
         window.dispatchEvent(new Event("notificationschanged"));
@@ -122,6 +129,8 @@ async function markAllRead() {
         await loadNotifications();
     } catch (error) {
         showToast(error.message, "error");
+    } finally {
+        button.disabled = unreadCount === 0;
     }
 }
 
@@ -132,7 +141,9 @@ function init() {
     document.getElementById("notifications-previous").addEventListener("click", () => { page = Math.max(1, page - 1); loadNotifications(); });
     document.getElementById("notifications-next").addEventListener("click", () => { page = Math.min(totalPages, page + 1); loadNotifications(); });
     document.addEventListener("localechange", () => loadNotifications());
-    window.addEventListener("pagehide", () => window.clearInterval(refreshTimer));
+    const cleanupNotifications = () => window.clearInterval(refreshTimer);
+    window.addEventListener("pagehide", cleanupNotifications, { once: true });
+    window.addEventListener("attendance:pagewillchange", cleanupNotifications, { once: true });
     setLocale(localStorage.getItem("attendance_locale") || "en").catch((error) => console.error("Language setup failed:", error));
     loadNotifications();
     refreshTimer = window.setInterval(() => loadNotifications({ silent: true }), 30_000);

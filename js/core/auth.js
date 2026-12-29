@@ -1,18 +1,16 @@
-// Store Supabase sessions and guard static pages using the profile role.
-import { apiRequest, accessTokenKey, clearStoredSession } from "./api.js";
-import { FRONTEND_ONLY } from "../config.js";
+// Store backend bearer sessions and guard static pages using the user's role.
+import { apiRequest, accessTokenKey, refreshTokenKey, clearStoredSession } from "./api.js";
 
 const roleKey = "attendance_user_role";
 const profileKey = "attendance_user_profile";
+const supportedRoles = ["admin", "teacher", "student"];
 
 function homeForRole(role) {
-    const page = role === "owner"
-        ? "owner-dashboard.html"
-        : role === "teacher"
-            ? "teacher-dashboard.html"
-            : role === "student" || role === "user"
-                ? "user-dashboard.html"
-                : "dashboard.html";
+    const page = role === "teacher"
+        ? "teacher-dashboard.html"
+        : role === "student"
+            ? "user-dashboard.html"
+            : "dashboard.html";
     return new URL(`../../pages/${page}`, import.meta.url).href;
 }
 
@@ -20,56 +18,35 @@ function activeStorage(rememberMe) {
     return rememberMe ? localStorage : sessionStorage;
 }
 
-export async function login(email, password, { rememberMe = true } = {}) {
-    if (FRONTEND_ONLY) {
-        const normalizedEmail = email.trim().toLowerCase();
-        const role = normalizedEmail.includes("owner")
-            ? "owner"
-            : normalizedEmail.includes("teacher")
-                ? "teacher"
-                : normalizedEmail.includes("user") || normalizedEmail.includes("student")
-                    ? "user"
-                    : "admin";
-        const profile = {
-            id: "offline-user",
-            role,
-            email: normalizedEmail,
-            full_name: role === "admin" ? "Offline Admin" : role === "teacher" ? "Offline Teacher" : role === "owner" ? "Offline Owner" : "Offline User"
-        };
-
-        clearStoredSession();
-        const storage = activeStorage(rememberMe);
-        storage.setItem(accessTokenKey, "offline-demo-token");
-        storage.setItem(roleKey, role);
-        storage.setItem(profileKey, JSON.stringify(profile));
-        return profile;
-    }
-
+export async function login(username, password, { rememberMe = true } = {}) {
     const response = await apiRequest("/auth/login", {
         method: "POST",
         authenticated: false,
-        body: JSON.stringify({ email, password, remember_me: rememberMe })
+        body: JSON.stringify({ username: username.trim(), password })
     });
     const session = response.data;
-    const token = session?.access_token;
-    const profile = session?.profile || session?.user?.profile;
-    if (!token || !profile?.role) {
+    const user = session?.user;
+    if (!session?.token || !session?.refresh_token || !user?.id || !user?.role) {
         throw new Error("The server returned an incomplete sign-in response.");
     }
 
     clearStoredSession();
     const storage = activeStorage(rememberMe);
-    storage.setItem(accessTokenKey, token);
-    storage.setItem(roleKey, profile.role);
-    storage.setItem(profileKey, JSON.stringify(profile));
-    return profile;
+    storage.setItem(accessTokenKey, session.token);
+    storage.setItem(refreshTokenKey, session.refresh_token);
+    storage.setItem(roleKey, user.role);
+    storage.setItem(profileKey, JSON.stringify(user));
+    return user;
 }
 
 export async function logout() {
     try {
-        await apiRequest("/auth/logout", { method: "POST" });
+        await apiRequest("/auth/logout", {
+            method: "POST",
+            body: JSON.stringify({ refresh_token: localStorage.getItem(refreshTokenKey) || sessionStorage.getItem(refreshTokenKey) || "" })
+        });
     } catch {
-        // Clear local credentials even when the API is unreachable.
+        // Always discard local credentials, including when the API is offline.
     } finally {
         clearStoredSession();
         window.location.assign(new URL("../../login.html", import.meta.url).href);
@@ -101,7 +78,7 @@ export function hasSession() {
 
 export function requireRole(allowedRoles = []) {
     const role = getRole();
-    if (!hasSession() || !["admin", "owner", "teacher", "student", "user"].includes(role)) {
+    if (!hasSession() || !supportedRoles.includes(role)) {
         clearStoredSession();
         window.location.replace(new URL("../../login.html", import.meta.url).href);
         return false;
@@ -114,7 +91,7 @@ export function requireRole(allowedRoles = []) {
 }
 
 export function redirectForCurrentSession() {
-    if (hasSession() && ["admin", "owner", "teacher", "student", "user"].includes(getRole())) {
+    if (hasSession() && supportedRoles.includes(getRole())) {
         window.location.replace(homeForRole(getRole()));
         return;
     }

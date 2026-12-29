@@ -717,10 +717,15 @@ function init() {
         renderSessionOptions();
         renderCurrentSession();
     });
-    window.addEventListener("pagehide", () => {
+    const cleanupTakeAttendance = () => {
+        window.clearInterval(refreshTimer);
+        window.clearInterval(codeTimer);
+        window.clearInterval(qrTimer);
         stopScanner();
         studentQrCameraPanel.destroy();
-    });
+    };
+    window.addEventListener("pagehide", cleanupTakeAttendance, { once: true });
+    window.addEventListener("attendance:pagewillchange", cleanupTakeAttendance, { once: true });
     setLocale(localStorage.getItem("attendance_locale") || "en").catch((error) => console.error("Language setup failed:", error));
     loadSetup();
 }

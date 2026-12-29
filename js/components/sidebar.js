@@ -22,13 +22,16 @@ const navigation = {
         ["navTakeAttendance", "take-attendance.html"],
         ["navKiosk", "kiosk.html"],
         ["navFaceData", "face-scan.html"],
+        ["navFaceCalibration", "face-calibration.html"],
         ["navReports", "reports.html"],
         ["navLeaveRequests", "leave-requests.html"],
         ["navNotifications", "notifications.html"],
         ["navAuditLog", "audit-log.html"],
         ["navCameraTest", "camera-test.html"],
         ["navSettings", "settings.html"],
-        ["navProfile", "profile.html"]
+        ["navAbout", "about.html"],
+        ["navProfile", "profile.html"],
+        ["navLogout", "#logout"]
     ],
     teacher: [
         ["navOverview", "teacher-dashboard.html"],
@@ -40,7 +43,9 @@ const navigation = {
         ["navLeaveRequests", "leave-requests.html"],
         ["navNotifications", "notifications.html"],
         ["navCameraTest", "camera-test.html"],
-        ["navProfile", "profile.html"]
+        ["navAbout", "about.html"],
+        ["navProfile", "profile.html"],
+        ["navLogout", "#logout"]
     ],
     user: [
         ["navStudentDashboard", "user-dashboard.html"],
@@ -48,7 +53,8 @@ const navigation = {
         ["navFaceData", "face-scan.html"],
         ["navLeaveRequests", "leave-requests.html"],
         ["navNotifications", "notifications.html"],
-        ["navProfile", "profile.html"]
+        ["navProfile", "profile.html"],
+        ["navAbout", "about.html"]
     ],
     student: [
         ["navStudentDashboard", "user-dashboard.html"],
@@ -56,7 +62,9 @@ const navigation = {
         ["navFaceData", "face-scan.html"],
         ["navLeaveRequests", "leave-requests.html"],
         ["navNotifications", "notifications.html"],
-        ["navProfile", "profile.html"]
+        ["navProfile", "profile.html"],
+        ["navAbout", "about.html"],
+        ["navLogout", "#logout"]
     ]
 };
 
@@ -74,6 +82,7 @@ const iconPaths = {
     navAuditLog: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
     navCameraTest: '<path d="M14.5 4H9.5L8 6H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="12.5" r="3.5"/>',
     navSettings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-2.83 2.83-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21h-4v-.17a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06-2.83-2.83.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3v-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06 2.83-2.83.06.06A1.65 1.65 0 0 0 8.92 4.7h.08a1.65 1.65 0 0 0 1-1.51V3h4v.19a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 2.83 2.83-.06.06A1.65 1.65 0 0 0 19.4 9v.01a1.65 1.65 0 0 0 1.51 1H21v4h-.09A1.65 1.65 0 0 0 19.4 15Z"/>',
+    navAbout: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.5 1.5c-1.2 1.1-2 1.4-2 3M12 17.5v.1"/>',
     navProfile: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
     navOwnerDashboard: '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
     navTeachers: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
@@ -120,6 +129,8 @@ export function renderSidebar() {
         if (page === "#logout") {
             link.addEventListener("click", (event) => {
                 event.preventDefault();
+                link.setAttribute("aria-disabled", "true");
+                link.classList.add("is-loading");
                 logout();
             });
         }

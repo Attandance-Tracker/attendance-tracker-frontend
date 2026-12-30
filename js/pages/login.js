@@ -1,7 +1,34 @@
 // Submit login through the backend and provide accessible inline feedback.
 import { login } from "../core/auth.js";
 
+function populateFloatingTags() {
+    const container = document.querySelector(".floating-tags");
+    if (!container) return;
+
+    const labels = ["WEP A", "WEP B", "WEP C", "SNAC"];
+    for (let index = 0; index < 24; index += 1) {
+        const tag = document.createElement("span");
+        tag.className = "floating-tag floating-tag--generated";
+        tag.textContent = labels[index % labels.length];
+        if (labels[index % labels.length] === "SNAC") {
+            tag.classList.add("floating-tag--snac");
+        }
+
+        const left = 3 + ((index * 37) % 94);
+        const top = 5 + ((index * 29) % 88);
+        const size = 58 + (index % 4) * 8;
+        tag.style.left = `${left}%`;
+        tag.style.top = `${top}%`;
+        tag.style.width = `${size}px`;
+        tag.style.height = `${size}px`;
+        tag.style.animationDelay = `${-(index % 10) * 0.65}s, ${-(index % 7) * 0.45}s`;
+        tag.style.animationDuration = `${7 + (index % 5)}s, ${2.8 + (index % 4) * 0.35}s`;
+        container.appendChild(tag);
+    }
+}
+
 function init() {
+    populateFloatingTags();
     const form = document.getElementById("login-form");
     const submitButton = document.getElementById("login-submit");
     const passwordInput = document.getElementById("password");

@@ -132,6 +132,7 @@ a certified anti-spoofing system.
 
 ### Face attendance manual test table
 
+<<<<<<< HEAD
 | Check | Expected result |
 | --- | --- |
 | Enroll two students with consent and varied samples. Optionally grant the separate photo consent. | Both show Enrolled. Only consented display thumbnails (maximum 256 by 256 pixels and 50 KB) are stored. |
@@ -142,3 +143,53 @@ a certified anti-spoofing system.
 | Scan after the session's late cutoff. | Attendance is marked Late. |
 | Close the session with students still waiting. | They become Absent or Excused when an approved leave applies. |
 | Compare reports and dashboard after closing. | Their session totals and student statuses agree. |
+=======
+The Leave Requests page supports private PDF/JPEG/PNG attachments up to 5 MB.
+The Notifications page refreshes unread counts every 30 seconds.
+
+## Camera selection and diagnostics
+
+Camera pages request permission before listing labels, prefer the remembered
+device and built-in cameras, and mark virtual cameras. Use the picker to hide
+virtual devices, change cameras, and remember a choice on this device. Face
+check-in/registration and the kiosk use the shared camera stream helper; QR
+scanners pass the selected device ID to html5-qrcode. Camera access requires
+HTTPS or `localhost`. The administrator and teacher sidebar includes Camera
+test for camera IDs, automatic-choice diagnostics, and a live preview.
+
+## Reports and school administration (Phases F–H)
+
+Administrators and teachers can filter student attendance summaries and
+monthly class sheets, view personal attendance history, and export CSV, Excel,
+or PDF files. Excel and PDF export libraries load from their documented CDNs.
+Administrators can search the audit log, update attendance settings, upload a
+private school logo, and manage holidays individually or by CSV.
+
+Apply the backend's new `sql/08_settings_holidays.sql` migration after
+migrations 05–07. The existing settings and holidays tables and their RLS
+policies are already defined by migrations 01–02. Configure an email delivery
+provider separately before enabling actual outbound email; the current toggle
+stores the school preference while in-app notifications continue to work.
+
+The service worker uses network-first caching only for same-origin static
+files. It never caches `/api/` requests or requests with an Authorization
+header, so authenticated responses are not stored offline.
+
+## Final manual verification
+
+1. As admin, view the report summary and monthly grid, compare counts against
+   attendance records, then download CSV, Excel, and PDF exports.
+2. Filter the audit log by actor, action, entity, and date; expand an event to
+   inspect its old/new values.
+3. Update the school name, upload a logo, change the late default, minimum
+   rate, face threshold, geofence, and alert limits; start a new session and
+   confirm the applicable settings take effect.
+4. Add, edit, delete, and CSV-import holidays; confirm monthly report flags
+   and that closing a session on a holiday does not create absences.
+5. As teacher, verify reports and audit/settings access restrictions.
+6. As student, verify that student dashboard/check-in/history remain limited
+   to the signed-in student's records.
+7. As kiosk operator, test a face-enabled session, unknown face, duplicate
+   check-in, location enforcement, and exit PIN.
+8. Confirm API requests are not served from the service-worker cache; use
+>>>>>>> ac30df856360ea2a3c0ec691d42bc856251a825e

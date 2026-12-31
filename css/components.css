@@ -2441,8 +2441,32 @@ input[type="radio"] {
 }
 
 @media (max-width: 600px) {
+    .login-wrap:has(.login-showcase) {
+        padding: var(--space-3);
+    }
+
+    .login-showcase::after {
+        position: absolute;
+        z-index: 0;
+        inset: 0;
+        background: rgb(15 39 71 / 12%);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        content: "";
+    }
+
     .login-card {
-        padding: var(--space-6);
+        width: min(100%, 420px);
+        padding: clamp(var(--space-5), 7vw, var(--space-6));
+        border-color: rgb(255 255 255 / 58%);
+        background: rgb(255 255 255 / 82%);
+        box-shadow: 0 24px 70px rgb(3 18 43 / 28%);
+        backdrop-filter: blur(26px) saturate(130%);
+        -webkit-backdrop-filter: blur(26px) saturate(130%);
+    }
+
+    .login-wrap:has(.login-showcase) .login-card {
+        width: min(100%, 420px);
     }
 
     .sg-header {

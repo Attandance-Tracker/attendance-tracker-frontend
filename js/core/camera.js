@@ -16,6 +16,13 @@ export function isVirtualCamera(label = "") {
     return virtualCameraTerms.some((term) => normalized.includes(term));
 }
 
+export function getLocalCameraPageUrl() {
+    if (window.isSecureContext || location.hostname === "localhost") return "";
+    const localPage = new URL(location.href);
+    localPage.hostname = "localhost";
+    return localPage.href;
+}
+
 export function getSavedCamera() {
     try {
         const serialized = localStorage.getItem(savedCameraKey);
@@ -76,7 +83,7 @@ async function requestCameraPermission() {
 
 async function enumerateCameras() {
     if (!navigator.mediaDevices?.enumerateDevices) {
-        throw new Error("Camera selection requires a supported browser and a secure connection.");
+        throw new Error("Camera access requires HTTPS or http://localhost.");
     }
     const devices = await navigator.mediaDevices.enumerateDevices();
     return devices.filter((device) => device.kind === "videoinput").map(normalizeDevice);

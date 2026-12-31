@@ -42,10 +42,24 @@ function renderRequests(items) {
             card.append(makeElement("p", `${t("leaveReviewNote")}: ${request.review_note}`, "workflow-meta"));
         }
         if (request.attachment_url) {
-            const attachment = makeElement("a", t("leaveViewAttachment"), "button button-quiet button-small");
-            attachment.href = request.attachment_url;
-            attachment.target = "_blank";
-            attachment.rel = "noopener noreferrer";
+            const attachment = makeElement("button", t("leaveViewAttachment"), "button button-quiet button-small");
+            attachment.type = "button";
+            attachment.addEventListener("click", async () => {
+                attachment.disabled = true;
+                try {
+                    const response = await apiRequest(request.attachment_url, { responseType: "blob" });
+                    const url = URL.createObjectURL(response.data);
+                    const link = document.createElement("a");
+                    link.href = url;
+                    link.download = "leave-attachment";
+                    link.click();
+                    URL.revokeObjectURL(url);
+                } catch (error) {
+                    showToast(error.message, "error");
+                } finally {
+                    attachment.disabled = false;
+                }
+            });
             card.append(attachment);
         }
         if (isStaff && request.status === "pending") {
@@ -57,10 +71,10 @@ function renderRequests(items) {
             noteLabel.append(note);
             const approve = makeElement("button", t("leaveApprove"), "button");
             approve.type = "button";
-            approve.addEventListener("click", () => reviewRequest(request.id, "approve", note.value));
+            approve.addEventListener("click", () => reviewRequest(request.id, "approve", note.value, approve));
             const reject = makeElement("button", t("leaveReject"), "button button-danger");
             reject.type = "button";
-            reject.addEventListener("click", () => reviewRequest(request.id, "reject", note.value));
+            reject.addEventListener("click", () => reviewRequest(request.id, "reject", note.value, reject));
             const actions = makeElement("div", "", "workflow-actions");
             actions.append(approve, reject);
             review.append(noteLabel, actions);
@@ -111,15 +125,22 @@ async function submitRequest(event) {
         showToast(t("leaveFileTooLarge"), "error");
         return;
     }
-    const body = new FormData();
-    body.append("class_id", document.getElementById("leave-class").value);
-    body.append("start_date", document.getElementById("leave-start").value);
-    body.append("end_date", document.getElementById("leave-end").value);
-    body.append("reason", document.getElementById("leave-reason").value.trim());
-    if (file) body.append("attachment", file);
+    const body = {
+        class_id: document.getElementById("leave-class").value || null,
+        start_date: document.getElementById("leave-start").value,
+        end_date: document.getElementById("leave-end").value,
+        reason: document.getElementById("leave-reason").value.trim()
+    };
     submit.disabled = true;
     try {
-        await apiRequest("/leave", { method: "POST", body });
+        const response = await apiRequest("/leave", { method: "POST", body: JSON.stringify(body) });
+        if (file) {
+            await apiRequest(`/leave/${encodeURIComponent(response.data.id)}/attachment`, {
+                method: "PUT",
+                headers: { "Content-Type": file.type, "X-File-Name": encodeURIComponent(file.name) },
+                body: file
+            });
+        }
         form.reset();
         page = 1;
         showToast(t("leaveSubmitted"), "success");
@@ -131,9 +152,11 @@ async function submitRequest(event) {
     }
 }
 
-async function reviewRequest(requestId, decision, reviewNote) {
+async function reviewRequest(requestId, decision, reviewNote, button) {
     const action = decision === "approve" ? t("leaveApprove") : t("leaveReject");
     if (!window.confirm(`${action}?`)) return;
+    const buttons = button.closest(".leave-review")?.querySelectorAll("button") || [button];
+    buttons.forEach((item) => { item.disabled = true; });
     try {
         await apiRequest(`/leave/${encodeURIComponent(requestId)}/${decision}`, {
             method: "PATCH",
@@ -143,6 +166,8 @@ async function reviewRequest(requestId, decision, reviewNote) {
         await loadRequests();
     } catch (error) {
         showToast(error.message, "error");
+    } finally {
+        buttons.forEach((item) => { item.disabled = false; });
     }
 }
 

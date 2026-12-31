@@ -42,12 +42,17 @@
                 </section>
                 <section class="kiosk-camera-card">
                     <div class="kiosk-camera-picker" id="kiosk-camera-picker"></div>
-                    <video id="kiosk-video" class="kiosk-video" autoplay muted playsinline aria-label="Kiosk camera preview"></video>
-                    <div class="kiosk-overlay" aria-hidden="true"></div>
-                    <div id="kiosk-success" class="kiosk-success" hidden role="status" aria-live="assertive">
-                        <img id="kiosk-student-photo" alt="" hidden>
-                        <h2 id="kiosk-student-name"></h2>
-                        <p id="kiosk-student-status"></p>
+                    <div class="kiosk-stage">
+                        <video id="kiosk-video" class="kiosk-video" autoplay muted playsinline aria-label="Kiosk camera preview"></video>
+                        <div class="kiosk-overlay" aria-hidden="true"></div>
+                        <p id="kiosk-live-prompt" class="kiosk-live-prompt" role="status" aria-live="polite" hidden></p>
+                        <div id="kiosk-success" class="kiosk-success" hidden role="status" aria-live="assertive">
+                            <span id="kiosk-student-initials" class="kiosk-result-avatar" aria-hidden="true"></span>
+                            <img id="kiosk-student-photo" alt="" hidden>
+                            <h2 id="kiosk-student-name"></h2>
+                            <p id="kiosk-student-status"></p>
+                            <a id="kiosk-face-register-link" class="button button-secondary button-small" href="./face-scan.html" hidden>Register face data</a>
+                        </div>
                     </div>
                 </section>
                 <section class="page-card kiosk-roster" aria-labelledby="kiosk-roster-title">
@@ -72,6 +77,7 @@
                                 <th data-i18n="status">Status</th>
                                 <th data-i18n="time">Time</th>
                                 <th data-i18n="faceData">Face data</th>
+                                <th>Manual confirm</th>
                             </tr></thead>
                             <tbody id="kiosk-roster-body"></tbody>
                         </table>
@@ -101,7 +107,6 @@
         </form>
     </dialog>
     <div id="toast-region" class="toast-region" aria-live="polite"></div>
-    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
     <script type="module" src="../js/pages/kiosk.js"></script>
 </body>
 </html>

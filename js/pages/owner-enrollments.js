@@ -1,52 +1,42 @@
+// Load enrollment records only from the API; never seed browser-only records.
+import { apiRequest } from "../core/api.js";
 import { initPage } from "../core/page.js";
 
-if (initPage(["owner"])) {
-    document.title = "Enrollments · Attendance Tracker";
-
-    const storageKey = "attendance-demo-enrollments";
-    const defaultEnrollments = [
-        { id: "1", student: "DS", className: "Web Development A", date: "2026-12-02", status: "Approved" },
-        { id: "2", student: "SC", className: "Database B", date: "2026-12-04", status: "Pending" },
-        { id: "3", student: "RK", className: "Networking A", date: "2026-12-08", status: "Approved" }
-    ];
+if (initPage(["admin", "teacher"])) {
     const tableBody = document.getElementById("enrollment-table-body");
     const count = document.getElementById("enrollment-count");
     const search = document.getElementById("enrollment-search");
     const statusFilter = document.getElementById("enrollment-status-filter");
+    const addButton = document.getElementById("add-enrollment");
     const dialog = document.getElementById("enrollment-dialog");
-    const form = document.getElementById("enrollment-form");
-    const idInput = document.getElementById("enrollment-id");
-    const studentInput = document.getElementById("enrollment-student");
-    const classInput = document.getElementById("enrollment-class");
-    const dateInput = document.getElementById("enrollment-date-input");
-    const statusInput = document.getElementById("enrollment-status");
+    let enrollments = [];
 
-    let enrollments = loadEnrollments();
+    addButton.hidden = true;
+    dialog.hidden = true;
+    document.querySelector(".enrollment-tools").hidden = true;
+    document.getElementById("enrollment-date").textContent = new Intl.DateTimeFormat(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "2-digit",
+        year: "numeric"
+    }).format(new Date());
 
-    function loadEnrollments() {
-        try {
-            const saved = JSON.parse(localStorage.getItem(storageKey));
-            return Array.isArray(saved) ? saved : defaultEnrollments;
-        } catch {
-            return defaultEnrollments;
+    function showState(message, error = false) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.className = "enrollment-empty";
+        cell.colSpan = 5;
+        cell.textContent = message;
+        if (error) {
+            const retry = document.createElement("button");
+            retry.type = "button";
+            retry.className = "button button-secondary";
+            retry.textContent = "Try again";
+            retry.addEventListener("click", loadEnrollments);
+            cell.append(document.createElement("br"), retry);
         }
-    }
-
-    function saveEnrollments() {
-        localStorage.setItem(storageKey, JSON.stringify(enrollments));
-    }
-
-    function formatDate(value) {
-        const date = new Date(`${value}T12:00:00`);
-        return Number.isNaN(date.getTime())
-            ? value
-            : new Intl.DateTimeFormat("en-US", { month: "short", day: "2-digit", year: "numeric" }).format(date);
-    }
-
-    function escapeHtml(value) {
-        const element = document.createElement("div");
-        element.textContent = value;
-        return element.innerHTML;
+        row.append(cell);
+        tableBody.replaceChildren(row);
     }
 
     function render() {
@@ -54,81 +44,44 @@ if (initPage(["owner"])) {
         const status = statusFilter.value;
         const filtered = enrollments.filter((item) =>
             (status === "all" || item.status === status)
-            && [item.student, item.className, item.status].some((value) => value.toLowerCase().includes(query))
+            && [item.student_name, item.class_name, item.status]
+                .some((value) => String(value || "").toLowerCase().includes(query))
         );
-
+        tableBody.replaceChildren();
         count.textContent = `${filtered.length} ${filtered.length === 1 ? "record" : "records"}`;
-        tableBody.innerHTML = filtered.length ? filtered.map((item) => `
-            <tr>
-                <td data-label="Student"><span class="enrollment-avatar">${escapeHtml(item.student)}</span></td>
-                <td data-label="Class">${escapeHtml(item.className)}</td>
-                <td data-label="Date">${formatDate(item.date)}</td>
-                <td data-label="Status"><span class="enrollment-status ${item.status.toLowerCase()}">${escapeHtml(item.status)}</span></td>
-                <td data-label="Actions">
-                    <div class="enrollment-actions">
-                        <button type="button" class="enrollment-edit" data-id="${escapeHtml(item.id)}">Edit</button>
-                        <button type="button" class="enrollment-delete" data-id="${escapeHtml(item.id)}">Delete</button>
-                    </div>
-                </td>
-            </tr>
-        `).join("") : '<tr><td class="enrollment-empty" colspan="5">No enrollments match your filters.</td></tr>';
+        if (!filtered.length) {
+            showState("No enrollment records were returned.");
+            return;
+        }
+        for (const item of filtered) {
+            const row = document.createElement("tr");
+            for (const value of [item.student_name, item.class_name, item.date, item.status]) {
+                const cell = document.createElement("td");
+                cell.textContent = value || "—";
+                row.append(cell);
+            }
+            const actionCell = document.createElement("td");
+            actionCell.textContent = "—";
+            row.append(actionCell);
+            tableBody.append(row);
+        }
     }
 
-    function openDialog(enrollment = null) {
-        form.reset();
-        idInput.value = enrollment?.id || "";
-        studentInput.value = enrollment?.student || "";
-        classInput.value = enrollment?.className || "";
-        dateInput.value = enrollment?.date || new Date().toISOString().slice(0, 10);
-        statusInput.value = enrollment?.status || "Pending";
-        document.getElementById("enrollment-dialog-title").textContent = enrollment ? "Edit enrollment" : "Add enrollment";
-        dialog.showModal();
+    async function loadEnrollments() {
+        count.textContent = "Loading...";
+        showState("Loading enrollment records...");
+        try {
+            const response = await apiRequest("/enrollments");
+            enrollments = response.data.enrollments || response.data.items || [];
+            render();
+        } catch (error) {
+            enrollments = [];
+            count.textContent = "";
+            showState(error.message, true);
+        }
     }
 
-    function closeDialog() {
-        dialog.close();
-    }
-
-    document.getElementById("add-enrollment").addEventListener("click", () => openDialog());
-    document.querySelector(".enrollment-dialog-close").addEventListener("click", closeDialog);
-    document.querySelector(".enrollment-cancel").addEventListener("click", closeDialog);
     search.addEventListener("input", render);
     statusFilter.addEventListener("change", render);
-
-    form.addEventListener("submit", (event) => {
-        event.preventDefault();
-        const record = {
-            id: idInput.value || String(Date.now()),
-            student: studentInput.value.trim(),
-            className: classInput.value.trim(),
-            date: dateInput.value,
-            status: statusInput.value
-        };
-        const existingIndex = enrollments.findIndex((item) => item.id === idInput.value);
-        if (existingIndex >= 0) enrollments[existingIndex] = record;
-        else enrollments.unshift(record);
-        saveEnrollments();
-        closeDialog();
-        render();
-    });
-
-    tableBody.addEventListener("click", (event) => {
-        const editButton = event.target.closest(".enrollment-edit");
-        const deleteButton = event.target.closest(".enrollment-delete");
-        if (editButton) {
-            openDialog(enrollments.find((item) => item.id === editButton.dataset.id));
-        } else if (deleteButton) {
-            const item = enrollments.find((record) => record.id === deleteButton.dataset.id);
-            if (item && window.confirm(`Delete ${item.student}'s enrollment?`)) {
-                enrollments = enrollments.filter((record) => record.id !== deleteButton.dataset.id);
-                saveEnrollments();
-                render();
-            }
-        }
-    });
-
-    const date = new Date();
-    document.getElementById("enrollment-date").textContent =
-        new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "2-digit", year: "numeric" }).format(date);
-    render();
+    loadEnrollments();
 }

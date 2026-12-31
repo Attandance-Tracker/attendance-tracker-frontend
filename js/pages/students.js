@@ -1,33 +1,50 @@
-// Load the role-scoped student directory and attendance summaries.
+// Load student records and attendance summaries from the backend API.
 import { apiRequest } from "../core/api.js";
-import { getProfile } from "../core/auth.js";
+import { getProfile, getRole } from "../core/auth.js";
 import { initPage } from "../core/page.js";
 import { setLocale, translate } from "../core/i18n.js";
 import { showToast } from "../core/toast.js";
+import { hydrateStudentAvatar } from "../core/studentPhotos.js";
 
-const pageSize = 25;
 const tableBody = document.getElementById("students-table-body");
 const feedback = document.getElementById("students-feedback");
-const paginationLabel = document.getElementById("students-pagination-label");
-const previousButton = document.getElementById("students-previous");
-const nextButton = document.getElementById("students-next");
 const studentDrawer = document.getElementById("student-drawer");
-let page = 1;
-let totalPages = 1;
+const filterForm = document.getElementById("students-filter-form");
+const createStudentButton = document.getElementById("create-student-button");
+const createStudentDialog = document.getElementById("create-student-dialog");
+const createStudentForm = document.getElementById("create-student-form");
+const createStudentFeedback = document.getElementById("create-student-feedback");
+const saveStudentButton = document.getElementById("save-student-button");
 let students = [];
 let latestRequest = 0;
-let selectedStudentId = null;
+let page = 1;
+let totalPages = 1;
+let totalStudents = 0;
+const pageSize = 25;
 
-function t(key) {
-    return translate(key);
-}
+const t = (key) => translate(key);
 
 function closeDrawer() {
     if (studentDrawer.open) studentDrawer.close();
 }
 
-function openDrawer() {
-    if (!studentDrawer.open) studentDrawer.showModal();
+async function openCreateStudentDialog() {
+    createStudentForm.reset();
+    createStudentFeedback.textContent = "";
+    if (!createStudentDialog.open) createStudentDialog.showModal();
+    saveStudentButton.disabled = true;
+    try {
+        await loadClasses();
+    } catch (error) {
+        createStudentFeedback.textContent = error.message;
+    } finally {
+        saveStudentButton.disabled = false;
+    }
+    createStudentForm.elements.student_id.focus();
+}
+
+function closeCreateStudentDialog() {
+    if (createStudentDialog.open) createStudentDialog.close();
 }
 
 function initials(name = "") {
@@ -77,6 +94,9 @@ function setLoading() {
     row.append(cell);
     tableBody.append(row);
     feedback.textContent = t("loadingStudents");
+    document.getElementById("students-previous").disabled = true;
+    document.getElementById("students-next").disabled = true;
+    document.getElementById("students-pagination-label").textContent = t("loading");
 }
 
 function renderStudents(items) {
@@ -91,31 +111,17 @@ function renderStudents(items) {
         const nameCell = document.createElement("td");
         const nameWrap = document.createElement("div");
         nameWrap.className = "student-name-cell";
-        if (student.photo_url) {
-            const image = document.createElement("img");
-            image.className = "avatar";
-            image.src = student.photo_url;
-            image.alt = "";
-            image.loading = "lazy";
-            image.addEventListener("error", () => {
-                const fallback = document.createElement("span");
-                fallback.className = "avatar";
-                fallback.textContent = initials(student.full_name);
-                image.replaceWith(fallback);
-            }, { once: true });
-            nameWrap.append(image);
-        } else {
-            const avatar = document.createElement("span");
-            avatar.className = "avatar";
-            avatar.setAttribute("aria-hidden", "true");
-            avatar.textContent = initials(student.full_name);
-            nameWrap.append(avatar);
-        }
+        const avatar = document.createElement("span");
+        avatar.className = "avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        hydrateStudentAvatar(avatar, student, initials(student.full_name));
+        nameWrap.append(avatar);
+
         const link = document.createElement("button");
         link.type = "button";
         link.className = "student-name-link";
         link.textContent = student.full_name;
-        link.addEventListener("click", () => loadStudentDetails(student.id));
+        link.addEventListener("click", () => loadStudentDetails(student.id, link));
         const email = document.createElement("span");
         email.textContent = student.email || "";
         const nameText = document.createElement("span");
@@ -123,17 +129,22 @@ function renderStudents(items) {
         nameText.append(link, email);
         nameWrap.append(nameText);
         nameCell.append(nameWrap);
+
         const code = document.createElement("td");
-        code.textContent = student.student_code || t("notSet");
+        code.textContent = student.student_id || t("notSet");
         const gender = document.createElement("td");
         gender.textContent = student.gender || t("notSet");
-        const classesCell = document.createElement("td");
-        const classNames = (student.classes || []).map((item) => item.name);
-        classesCell.textContent = classNames.length ? classNames.join(", ") : t("noClasses");
+        const classes = document.createElement("td");
+        classes.textContent = Array.isArray(student.class_names) && student.class_names.length
+            ? student.class_names.join(", ")
+            : t("notSet");
         const rateCell = document.createElement("td");
         const rate = document.createElement("span");
         rate.className = "attendance-rate";
-        if (student.attendance_rate === null) {
+        if (Number.isNaN(student.attendance_rate)) {
+            rate.classList.add("attendance-rate-empty");
+            rate.textContent = t("notAvailable");
+        } else if (student.attendance_rate === null || student.attendance_rate === undefined) {
             rate.classList.add("attendance-rate-empty");
             rate.textContent = t("noAttendanceYet");
         } else {
@@ -142,66 +153,104 @@ function renderStudents(items) {
             rate.setAttribute("aria-label", `${t("attendanceRate")}: ${student.attendance_rate}%`);
         }
         rateCell.append(rate);
-        const statusCell = document.createElement("td");
-        const status = document.createElement("span");
-        status.className = student.is_active ? "badge status-approved" : "badge status-rejected";
-        status.textContent = student.is_active ? t("active") : t("inactive");
-        statusCell.append(status);
-        row.append(nameCell, code, gender, classesCell, rateCell, statusCell);
+        const status = document.createElement("td");
+        if (student.is_active === null || student.is_active === undefined) {
+            status.textContent = t("usersNotSet");
+            if (getRole() === "admin" && student.student_id) {
+                const createLogin = document.createElement("button");
+                createLogin.type = "button";
+                createLogin.className = "button button-secondary button-small";
+                createLogin.textContent = t("usersCreateUser");
+                createLogin.setAttribute("aria-label", `${t("usersCreateUser")} login for ${student.full_name}`);
+                createLogin.addEventListener("click", () => {
+                    const usersUrl = new URL("../../pages/users.html", import.meta.url);
+                    usersUrl.searchParams.set("student_login", String(student.id));
+                    window.location.assign(usersUrl.href);
+                });
+                status.append(document.createElement("br"), createLogin);
+            }
+        } else {
+            status.textContent = t(student.is_active ? "active" : "inactive");
+        }
+        row.append(nameCell, code, gender, classes, rateCell, status);
         tableBody.append(row);
     }
 }
 
 async function loadStudents() {
     const requestId = ++latestRequest;
+    const submitButton = filterForm.querySelector('button[type="submit"]');
+    const previousButton = document.getElementById("students-previous");
+    const nextButton = document.getElementById("students-next");
+    if (submitButton) submitButton.disabled = true;
+    previousButton.disabled = true;
+    nextButton.disabled = true;
     setLoading();
-    const params = new URLSearchParams({ page: String(page), limit: String(pageSize) });
-    const formData = new FormData(document.getElementById("students-filter-form"));
-    const search = String(formData.get("search") || "").trim();
-    const classId = String(formData.get("class_id") || "");
-    const active = String(formData.get("is_active") || "");
+    const params = new URLSearchParams();
+    const search = filterForm.elements.search.value.trim();
     if (search) params.set("search", search);
-    if (classId) params.set("class_id", classId);
-    if (active) params.set("is_active", active);
+    if (filterForm.elements.class_id.value) params.set("class_id", filterForm.elements.class_id.value);
+    if (filterForm.elements.is_active.value) params.set("is_active", filterForm.elements.is_active.value);
+    params.set("page", String(page));
+    params.set("limit", String(pageSize));
     try {
-        const response = await apiRequest(`/students?${params}`);
+        const [studentResult, reportResult] = await Promise.allSettled([
+            apiRequest(`/students?${params}`),
+            apiRequest("/reports")
+        ]);
         if (requestId !== latestRequest) return;
-        const result = response.data;
-        students = Array.isArray(result.items) ? result.items : [];
-        page = Number(result.page) || page;
-        totalPages = Math.max(1, Number(result.total_pages) || 1);
+        if (studentResult.status === "rejected") throw studentResult.reason;
+
+        const reportStudents = reportResult.status === "fulfilled"
+            ? reportResult.value.data?.students || []
+            : [];
+        const rateById = new Map(reportStudents.map((record) => [String(record.id), Number(record.attendance_rate)]));
+        const result = studentResult.value.data || {};
+        const items = Array.isArray(result.items) ? result.items : (Array.isArray(result.students) ? result.students : []);
+        totalStudents = Number(result.total ?? items.length);
+        totalPages = Math.max(1, Number(result.total_pages) || Math.ceil(totalStudents / pageSize) || 1);
+        page = Math.min(page, totalPages);
+        students = items.map((student) => ({
+            ...student,
+            attendance_rate: rateById.has(String(student.id))
+                ? rateById.get(String(student.id))
+                : reportResult.status === "rejected" ? Number.NaN : null
+        }));
         renderStudents(students);
-        feedback.textContent = `${Number(result.total) || 0} ${t("studentsFound")}`;
-        paginationLabel.textContent = `${t("page")} ${page} ${t("of")} ${totalPages}`;
+        feedback.textContent = `${totalStudents} ${t("studentsFound")}`;
+        if (reportResult.status === "rejected") feedback.textContent += ` (${t("notAvailable")})`;
+        document.getElementById("students-pagination-label").textContent = `${t("page")} ${page} ${t("of")} ${totalPages}`;
         previousButton.disabled = page <= 1;
         nextButton.disabled = page >= totalPages;
     } catch (error) {
         if (requestId !== latestRequest) return;
         students = [];
         feedback.textContent = error.message;
-        paginationLabel.textContent = t("studentsUnavailable");
-        previousButton.disabled = true;
-        nextButton.disabled = true;
+        document.getElementById("students-pagination-label").textContent = "";
         stateRow(error.message, true);
         showToast(error.message, "error");
+    } finally {
+        if (requestId === latestRequest && submitButton) submitButton.disabled = false;
     }
 }
 
-async function loadClassFilter() {
-    try {
-        const response = await apiRequest("/classes?limit=100");
-        const select = document.getElementById("students-class-filter");
-        for (const item of response.data.items || []) {
-            const option = document.createElement("option");
-            option.value = item.id;
-            option.textContent = `${item.name} · ${item.term}`;
-            select.append(option);
-        }
-    } catch (error) {
-        showToast(error.message, "error");
+async function loadClasses() {
+    const classFilter = filterForm.elements.class_id;
+    const selectedClass = classFilter.value;
+    const createClassFilter = createStudentForm.elements.class_id;
+    const selectedCreateClass = createClassFilter.value;
+    const result = await apiRequest("/classes?page=1&limit=500");
+    const items = Array.isArray(result.data?.items) ? result.data.items : [];
+    document.getElementById("new-student-class-help").hidden = items.length > 0;
+    classFilter.replaceChildren(new Option(t("allClasses"), ""));
+    createClassFilter.replaceChildren(new Option("No class", ""));
+    for (const item of items) {
+        classFilter.add(new Option(item.name || t("notSet"), String(item.id)));
+        createClassFilter.add(new Option(item.name || t("notSet"), String(item.id)));
     }
+    if (items.some((item) => String(item.id) === selectedClass)) classFilter.value = selectedClass;
+    if (items.some((item) => String(item.id) === selectedCreateClass)) createClassFilter.value = selectedCreateClass;
 }
-
 function addDetail(target, label, value) {
     const block = document.createElement("div");
     block.className = "detail-item";
@@ -213,29 +262,27 @@ function addDetail(target, label, value) {
     target.append(block);
 }
 
-async function loadStudentDetails(studentId) {
-    selectedStudentId = studentId;
+async function loadStudentDetails(studentId, trigger) {
+    trigger.disabled = true;
     const profileSummary = document.getElementById("student-profile-summary");
     profileSummary.replaceChildren();
-    profileSummary.append(Object.assign(document.createElement("span"), { className: "skeleton skeleton-avatar" }));
-    openDrawer();
+    const loading = document.createElement("span");
+    loading.className = "skeleton skeleton-avatar";
+    profileSummary.append(loading);
+    if (!studentDrawer.open) studentDrawer.showModal();
     try {
-        const response = await apiRequest(`/students/${encodeURIComponent(studentId)}`);
-        const student = response.data;
+        const [studentResponse, reportResponse] = await Promise.all([
+            apiRequest(`/students/${encodeURIComponent(studentId)}`),
+            apiRequest(`/reports/student/${encodeURIComponent(studentId)}`)
+        ]);
+        const student = studentResponse.data.student;
+        const report = reportResponse.data;
         document.getElementById("student-drawer-subtitle").textContent = student.email || "";
         profileSummary.replaceChildren();
-        if (student.photo_url) {
-            const image = document.createElement("img");
-            image.src = student.photo_url;
-            image.alt = "";
-            image.className = "avatar avatar-large";
-            profileSummary.append(image);
-        } else {
-            const avatar = document.createElement("span");
-            avatar.className = "avatar avatar-large";
-            avatar.textContent = initials(student.full_name);
-            profileSummary.append(avatar);
-        }
+        const avatar = document.createElement("span");
+        avatar.className = "avatar avatar-large";
+        hydrateStudentAvatar(avatar, student, initials(student.full_name));
+        profileSummary.append(avatar);
         const info = document.createElement("div");
         info.className = "student-profile-info";
         const name = document.createElement("h3");
@@ -243,36 +290,37 @@ async function loadStudentDetails(studentId) {
         info.append(name);
         const details = document.createElement("div");
         details.className = "student-profile-fields";
-        addDetail(details, t("studentCode"), student.student_code);
+        addDetail(details, t("studentCode"), student.student_id);
         addDetail(details, t("gender"), student.gender);
         addDetail(details, t("phone"), student.phone);
-        addDetail(details, t("status"), student.is_active ? t("active") : t("inactive"));
         info.append(details);
         profileSummary.append(info);
 
         const classList = document.getElementById("student-class-list");
         classList.replaceChildren();
-        if (!student.classes?.length) {
-            classList.textContent = t("noClasses");
-        } else {
-            for (const item of student.classes) {
-                const chip = document.createElement("span");
-                chip.className = "badge";
-                chip.textContent = `${item.name} · ${item.subject}`;
-                classList.append(chip);
+        if (Array.isArray(student.class_names) && student.class_names.length) {
+            for (const className of student.class_names) {
+                const item = document.createElement("span");
+                item.className = "class-chip";
+                item.textContent = className;
+                classList.append(item);
             }
+        } else {
+            const empty = document.createElement("p");
+            empty.className = "empty-state-description";
+            empty.textContent = t("noClasses");
+            classList.append(empty);
         }
-        const summary = student.attendance_summary || {};
+
+        const summary = report.summary || {};
         const summaryGrid = document.getElementById("student-attendance-summary");
         summaryGrid.replaceChildren();
         for (const [label, value] of [
             [t("present"), summary.present || 0],
             [t("late"), summary.late || 0],
             [t("absent"), summary.absent || 0],
-            [t("excused"), summary.excused || 0],
-            [t("attendanceRate"), student.attendance_rate === null ? t("notAvailable") : `${student.attendance_rate}%`]
+            [t("attendanceRate"), summary.total ? `${summary.attendance_rate}%` : t("noAttendanceYet")]
         ]) addDetail(summaryGrid, label, String(value));
-        document.getElementById("student-face-status").textContent = student.face_data_status === "registered" ? t("faceRegistered") : t("faceNotRegistered");
     } catch (error) {
         profileSummary.replaceChildren();
         const state = document.createElement("div");
@@ -283,32 +331,28 @@ async function loadStudentDetails(studentId) {
         retry.type = "button";
         retry.className = "button button-secondary";
         retry.textContent = t("tryAgain");
-        retry.addEventListener("click", () => loadStudentDetails(studentId));
+        retry.addEventListener("click", () => loadStudentDetails(studentId, retry));
         state.append(message, retry);
         profileSummary.append(state);
         showToast(error.message, "error");
+    } finally {
+        trigger.disabled = false;
     }
 }
 
 function initEvents() {
-    document.getElementById("students-filter-form").addEventListener("submit", (event) => {
+    filterForm.addEventListener("submit", (event) => {
         event.preventDefault();
         page = 1;
         loadStudents();
     });
-    for (const name of ["class_id", "is_active"]) {
-        document.getElementById("students-filter-form").elements[name].addEventListener("change", () => {
-            page = 1;
-            loadStudents();
-        });
-    }
-    previousButton.addEventListener("click", () => {
+    document.getElementById("students-previous").addEventListener("click", () => {
         if (page > 1) {
             page -= 1;
             loadStudents();
         }
     });
-    nextButton.addEventListener("click", () => {
+    document.getElementById("students-next").addEventListener("click", () => {
         if (page < totalPages) {
             page += 1;
             loadStudents();
@@ -316,22 +360,75 @@ function initEvents() {
     });
     document.getElementById("close-student-drawer").addEventListener("click", closeDrawer);
     document.getElementById("done-student-drawer").addEventListener("click", closeDrawer);
+    createStudentButton.addEventListener("click", openCreateStudentDialog);
+    document.getElementById("close-create-student").addEventListener("click", closeCreateStudentDialog);
+    document.getElementById("cancel-create-student").addEventListener("click", closeCreateStudentDialog);
+    createStudentForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        createStudentFeedback.textContent = "";
+        const formData = new FormData(createStudentForm);
+        const payload = {
+            student_id: String(formData.get("student_id") || "").trim(),
+            full_name: String(formData.get("full_name") || "").trim(),
+            gender: String(formData.get("gender") || "") || null,
+            email: String(formData.get("email") || "").trim() || null,
+            phone: String(formData.get("phone") || "").trim() || null
+        };
+        const classId = String(formData.get("class_id") || "");
+        saveStudentButton.disabled = true;
+        saveStudentButton.classList.add("is-loading");
+        try {
+            const response = await apiRequest("/students", { method: "POST", body: JSON.stringify(payload) });
+            const student = response.data?.student;
+            closeCreateStudentDialog();
+            if (classId && student?.id) {
+                try {
+                    const enrollment = await apiRequest("/enrollments", {
+                        method: "POST",
+                        body: JSON.stringify({ class_id: Number(classId), student_ids: [student.id] })
+                    });
+                    if (enrollment.data?.failed_count) {
+                        showToast("Student created, but could not join the selected class.", "warning");
+                    } else {
+                        showToast("Student created and added to the selected class.", "success");
+                    }
+                } catch (error) {
+                    showToast(`Student created, but class enrollment failed: ${error.message}`, "warning");
+                }
+            } else {
+                showToast("Student created.", "success");
+            }
+            page = 1;
+            await loadStudents();
+        } catch (error) {
+            createStudentFeedback.textContent = error.message;
+            showToast(error.message, "error");
+        } finally {
+            saveStudentButton.disabled = false;
+            saveStudentButton.classList.remove("is-loading");
+        }
+    });
     document.addEventListener("localechange", () => {
         if (!document.getElementById("students-table-body")) return;
         renderStudents(students);
-        if (selectedStudentId && studentDrawer.open) loadStudentDetails(selectedStudentId);
     });
 }
 
 async function init() {
     if (!initPage(["admin", "owner", "teacher"])) return;
+    createStudentButton.hidden = getRole() !== "admin";
+    document.getElementById("student-face-status").closest("section").hidden = true;
     initEvents();
     try {
         await setLocale(localStorage.getItem("attendance_locale") || getProfile()?.language || "en");
     } catch (error) {
         console.error("Language setup failed:", error);
     }
-    await loadClassFilter();
+    try {
+        await loadClasses();
+    } catch (error) {
+        showToast(error.message, "error");
+    }
     await loadStudents();
 }
 

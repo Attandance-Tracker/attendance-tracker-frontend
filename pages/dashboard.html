@@ -19,56 +19,32 @@
             <header class="topbar" id="topbar"></header>
             <main class="page-content">
                 <div class="page-heading dashboard-heading">
-                    <div><p class="text-caption" data-i18n="overviewEyebrow">SCHOOL OVERVIEW</p><h1 data-i18n="dashboard">Dashboard</h1><p data-i18n="dashboardIntro">Attendance trends and today's classroom activity.</p></div>
-                    <div class="dashboard-actions"><a class="button button-secondary" id="add-student-link" href="./users.html" data-i18n="addStudent">Add student</a><a class="button" href="./take-attendance.html" data-i18n="startSession">Start session</a></div>
+                    <div><p class="text-caption" data-i18n="overviewEyebrow">SCHOOL OVERVIEW</p><h1 data-i18n="dashboard">Dashboard</h1><p data-i18n="dashboardIntro">Daily attendance status for the selected date.</p></div>
+                    <div class="dashboard-actions"><a class="button button-secondary" id="add-student-link" href="./students.html" data-i18n="navStudents">Students</a><a class="button" href="./reports.html" data-i18n="navReports">Reports</a></div>
                 </div>
                 <form class="dashboard-range" id="dashboard-range-form">
-                    <label class="field-label" for="range-from"><span data-i18n="fromDate">From</span><input id="range-from" type="date" required></label>
-                    <label class="field-label" for="range-to"><span data-i18n="toDate">To</span><input id="range-to" type="date" required></label>
+                    <label class="field-label" for="range-to"><span data-i18n="date">Date</span><input id="range-to" type="date" required></label>
                     <button class="button button-secondary" type="submit" data-i18n="applyFilter">Apply</button>
                 </form>
                 <section class="dashboard-stats" id="dashboard-stats" aria-label="Attendance summary" aria-live="polite">
-                    <article class="dashboard-stat"><span data-i18n="todayRate">Today's rate</span><strong id="stat-rate"><span class="skeleton skeleton-title"></span></strong><small id="stat-rate-note"></small></article>
+                    <article class="dashboard-stat"><span data-i18n="attendanceRate">Attendance rate</span><strong id="stat-rate"><span class="skeleton skeleton-title"></span></strong><small id="stat-rate-note"></small></article>
                     <article class="dashboard-stat"><span data-i18n="present">Present</span><strong id="stat-present"><span class="skeleton skeleton-title"></span></strong><small id="stat-present-note" data-i18n="today">Today</small></article>
                     <article class="dashboard-stat"><span data-i18n="late">Late</span><strong id="stat-late"><span class="skeleton skeleton-title"></span></strong><small id="stat-late-note" data-i18n="today">Today</small></article>
                     <article class="dashboard-stat"><span data-i18n="absent">Absent</span><strong id="stat-absent"><span class="skeleton skeleton-title"></span></strong><small id="stat-absent-note" data-i18n="today">Today</small></article>
                 </section>
                 <section class="dashboard-chart-grid">
                     <p class="chart-unavailable" id="chart-unavailable" hidden></p>
-                    <article class="page-card dashboard-chart-card">
-                        <h2 class="card-title" data-i18n="attendanceTrend">Attendance trend</h2>
-                        <p class="card-description" data-i18n="attendanceTrendHelp">Present and late rate across the selected date range.</p>
-                        <div class="dashboard-chart-wrap"><canvas id="trend-chart" aria-label="Attendance trend chart"></canvas></div>
-                    </article>
-                    <article class="page-card dashboard-chart-card">
-                        <h2 class="card-title" data-i18n="rateByClass">Rate by class</h2>
-                        <p class="card-description" data-i18n="rateByClassHelp">Attendance rate for each class.</p>
-                        <div class="dashboard-chart-wrap"><canvas id="class-chart" aria-label="Attendance rate by class"></canvas></div>
-                    </article>
                     <article class="page-card dashboard-chart-card dashboard-donut-card">
-                        <h2 class="card-title" data-i18n="statusSplit">Status split</h2>
-                        <p class="card-description" data-i18n="statusSplitHelp">Attendance records in the selected range.</p>
+                        <h2 class="card-title" data-i18n="statusSplit">Daily status split</h2>
+                        <p class="card-description" data-i18n="selectedDate">Selected date</p>
                         <div class="dashboard-chart-wrap dashboard-donut-wrap"><canvas id="status-chart" aria-label="Attendance status split"></canvas></div>
                     </article>
                 </section>
-                <section class="dashboard-list-grid">
-                    <article class="page-card">
-                        <h2 class="card-title" data-i18n="todaysSessions">Today's sessions</h2>
-                        <div id="today-sessions" class="dashboard-list"><span class="skeleton skeleton-title"></span></div>
-                    </article>
-                    <article class="page-card">
-                        <h2 class="card-title" data-i18n="studentsAtRisk">Students at risk</h2>
-                        <p class="card-description" data-i18n="riskThresholdHelp">Below the school's minimum attendance rate.</p>
-                        <div id="risk-students" class="dashboard-list"><span class="skeleton skeleton-title"></span></div>
-                    </article>
-                    <article class="page-card">
-                        <h2 class="card-title" data-i18n="topAbsentees">Top absentees</h2>
-                        <div id="top-absentees" class="dashboard-list"><span class="skeleton skeleton-title"></span></div>
-                    </article>
-                    <article class="page-card">
-                        <h2 class="card-title" data-i18n="recentActivity">Recent activity</h2>
-                        <div id="recent-activity" class="dashboard-list"><span class="skeleton skeleton-title"></span></div>
-                    </article>
+                <section class="page-card dashboard-list-grid" id="daily-summary-card">
+                    <h2 class="card-title" data-i18n="dailySummary">Daily summary</h2>
+                    <div id="daily-summary" class="dashboard-list" aria-live="polite">
+                        <span class="skeleton skeleton-title"></span>
+                    </div>
                 </section>
                 <section class="page-card error-state" id="dashboard-error" hidden>
                     <h2 class="empty-state-title" data-i18n="dashboardUnavailable">Dashboard could not be loaded</h2>

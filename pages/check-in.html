@@ -29,8 +29,8 @@
                         </label>
                         <p id="student-session-feedback" class="field-hint" aria-live="polite"></p>
                         <form id="student-code-form" class="form-stack">
-                            <label class="field-label" for="student-check-in-code"><span data-i18n="enterSixDigitCode">Enter six-digit code</span>
-                                <input id="student-check-in-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+                            <label class="field-label" for="student-check-in-code"><span data-i18n="enterSixDigitCode">Enter your 6-character code</span>
+                                <input id="student-check-in-code" name="code" type="text" inputmode="text" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="7" pattern="[A-HJ-NP-Za-hj-np-z2-9]{3}-?[A-HJ-NP-Za-hj-np-z2-9]{3}" placeholder="ABC-234" required>
                             </label>
                             <button class="button" type="submit" data-i18n="checkInWithCode">Check in with code</button>
                         </form>
@@ -58,6 +58,7 @@
                             <p class="face-disclaimer" data-i18n="faceLivenessDisclaimer">Basic blink/head-turn prompts reduce casual spoofing but are not security-grade anti-spoofing.</p>
                         </section>
                         <div class="check-in-result" id="student-check-in-result" hidden role="status">
+                            <span id="student-check-in-initials" class="attendance-result-avatar" aria-hidden="true"></span>
                             <img id="student-check-in-photo" alt="" hidden>
                             <strong id="student-check-in-name"></strong>
                             <span id="student-check-in-student-code"></span>
@@ -87,7 +88,6 @@
     <div id="toast-region" class="toast-region" aria-live="polite"></div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
     <script type="module" src="../js/pages/check-in.js"></script>
 </body>
 </html>

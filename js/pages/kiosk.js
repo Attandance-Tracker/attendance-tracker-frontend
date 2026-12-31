@@ -1,24 +1,28 @@
-// Match one live face at a time; frames and descriptors remain in memory only.
+// Match one live face at a time; frames and embeddings remain in memory only.
 import { apiRequest } from "../core/api.js";
 import { getRole } from "../core/auth.js";
 import { initPage } from "../core/page.js";
 import { setLocale, translate } from "../core/i18n.js";
-import { loadFaceModels, startFaceCamera, stopFaceCamera, waitForVideoReady } from "../core/face-camera.js";
-import { scanFaceForAttendance } from "../core/face-checkin.js";
+import { startFaceCamera, stopFaceCamera, waitForVideoReady } from "../core/face-camera.js";
+import { loadHumanFaceModels, scanFaceForAttendance } from "../core/face-checkin.js";
 import { createFaceDebug } from "../core/face-debug.js";
 import { createCameraPanel } from "../components/cameraPanel.js";
+import { showToast } from "../core/toast.js";
+import { getStudentInitials, hydrateStudentAvatar, hydrateStudentPhoto } from "../core/studentPhotos.js";
 
 let sessions = [];
 let cameraStream = null;
-let faceApiReady = false;
+let faceEngineReady = false;
 let scanning = false;
 let lastMatch = null;
+let lastDuplicateAlert = null;
 let successTimer = null;
 let cameraPanel = null;
 let kioskStarting = false;
 let faceDebug = null;
 let roster = null;
 let rosterTimer = null;
+let clockTimer = null;
 
 function t(key) {
     return translate(key);
@@ -27,6 +31,11 @@ function t(key) {
 function prompt(message) {
     const target = document.getElementById("kiosk-prompt");
     target.textContent = message;
+    const liveTarget = document.getElementById("kiosk-live-prompt");
+    if (liveTarget) {
+        liveTarget.textContent = message;
+        liveTarget.hidden = !scanning && !kioskStarting;
+    }
 }
 
 function getLocationIfRequired(session) {
@@ -102,13 +111,11 @@ async function startSelectedSession() {
 
 async function loadModels() {
     const status = document.getElementById("kiosk-model-status");
-    await loadFaceModels((index, total, label) => {
-        status.textContent = label === "Ready"
-            ? t("faceModelsReady")
-            : `${t("faceLoadingModels")} ${label} (${index + 1}/${total})`;
+    await loadHumanFaceModels((progress) => {
+        status.textContent = progress.percentage == null ? progress.message : `${progress.message} · ${progress.percentage}%`;
     });
-    faceApiReady = true;
-    faceDebug?.set("models", true, "tinyFaceDetector, landmarks, recognition loaded");
+    faceEngineReady = true;
+    faceDebug?.set("models", true, "Human face detector, embedding, antispoof and liveness loaded");
 }
 
 async function loadKioskData() {
@@ -117,7 +124,7 @@ async function loadKioskData() {
             faceDebug.set("session", false, error.message);
             throw error;
         }),
-        (faceApiReady ? Promise.resolve() : loadModels()).catch((error) => {
+        (faceEngineReady ? Promise.resolve() : loadModels()).catch((error) => {
             faceDebug.set("models", false, error.message);
             throw error;
         })
@@ -127,13 +134,13 @@ async function loadKioskData() {
 function showSuccess(student, record, alreadyCheckedIn = false) {
     const panel = document.getElementById("kiosk-success");
     const photo = document.getElementById("kiosk-student-photo");
+    document.getElementById("kiosk-face-register-link").hidden = true;
     document.getElementById("kiosk-student-name").textContent = student.full_name;
     document.getElementById("kiosk-student-status").textContent = alreadyCheckedIn
         ? t("kioskAlreadyRecorded")
-        : record.status === "T" ? t("checkedInLate") : t("checkedInPresent");
+        : ["T", "Late"].includes(record.status) ? t("checkedInLate") : t("checkedInPresent");
     panel.className = `kiosk-success ${alreadyCheckedIn ? "is-already" : "is-success"}`;
-    photo.hidden = !student.photo_url;
-    photo.src = student.photo_url || "";
+    hydrateStudentPhoto(photo, student, document.getElementById("kiosk-student-initials"), getStudentInitials(student?.full_name));
     panel.hidden = false;
     window.clearTimeout(successTimer);
     successTimer = window.setTimeout(() => { panel.hidden = true; }, 4000);
@@ -142,7 +149,7 @@ function showSuccess(student, record, alreadyCheckedIn = false) {
         const audio = new AudioContext();
         const oscillator = audio.createOscillator();
         const gain = audio.createGain();
-        oscillator.frequency.value = record.status === "T" ? 420 : 660;
+        oscillator.frequency.value = ["T", "Late"].includes(record.status) ? 420 : 660;
         gain.gain.value = 0.08;
         oscillator.connect(gain);
         gain.connect(audio.destination);
@@ -152,6 +159,26 @@ function showSuccess(student, record, alreadyCheckedIn = false) {
     } catch (error) {
         console.warn("Kiosk confirmation sound is unavailable:", error);
     }
+}
+
+function showFailure(title, message, registration = null) {
+    const panel = document.getElementById("kiosk-success");
+    const photo = document.getElementById("kiosk-student-photo");
+    const registerLink = document.getElementById("kiosk-face-register-link");
+    photo.hidden = true;
+    photo.removeAttribute("src");
+    document.getElementById("kiosk-student-initials").hidden = true;
+    document.getElementById("kiosk-student-name").textContent = title;
+    document.getElementById("kiosk-student-status").textContent = message;
+    registerLink.hidden = !registration;
+    if (registration) {
+        registerLink.href = registration.href;
+        registerLink.textContent = registration.label;
+    }
+    panel.className = "kiosk-success is-error";
+    panel.hidden = false;
+    window.clearTimeout(successTimer);
+    successTimer = window.setTimeout(() => { panel.hidden = true; }, 5000);
 }
 
 async function scanLoop() {
@@ -167,14 +194,22 @@ async function scanLoop() {
             const result = await scanFaceForAttendance({
                 session,
                 video: document.getElementById("kiosk-video"),
-                mode: "class",
+                mode: "kiosk",
                 getLocation: getLocationIfRequired,
                 onPrompt: (instruction) => prompt(`${t("kioskLiveness")}: ${instruction}`),
-                onStage: (stage, state, details) => faceDebug.set(stage, state, details)
+                onStage: (stage, state, details) => faceDebug.set(stage, state, details),
+                shouldContinue: () => scanning
             });
             const record = { status: result.status, checked_in_at: result.checked_in_at };
             const student = result.student;
             if (result.alreadyCheckedIn) {
+                const now = Date.now();
+                const alertWasShown = lastDuplicateAlert?.studentId === student.id
+                    && now - lastDuplicateAlert.at < 10_000;
+                if (!alertWasShown) {
+                    showToast(`${student.full_name}: ${t("kioskAlreadyRecorded")}`, "info");
+                    lastDuplicateAlert = { studentId: student.id, at: now };
+                }
                 if (lastMatch?.studentId === student.id && Date.now() - lastMatch.at < 10_000) {
                     prompt(t("kioskAlreadyRecorded"));
                     await new Promise((resolve) => window.setTimeout(resolve, 3000));
@@ -194,11 +229,33 @@ async function scanLoop() {
         } catch (error) {
             if (error.code === "NO_MATCH") {
                 prompt(t("kioskUnknownFace"));
+                showFailure(t("kioskUnknownFace"), error.message);
             } else if (error.code === "RATE_LIMITED") {
                 prompt(t("kioskRateLimited"));
+                showFailure(t("kioskRateLimited"), error.message);
                 await new Promise((resolve) => window.setTimeout(resolve, 3000));
+            } else if (error.code === "NO_ENROLLED_FACES") {
+                const missingFaces = (roster?.students || []).filter((student) => !student.has_face_data);
+                const target = missingFaces.length === 1 ? missingFaces[0] : null;
+                const registerAction = target
+                    ? {
+                        href: `./face-scan.html?student_id=${encodeURIComponent(target.id)}`,
+                        label: `Register ${target.full_name}'s face`
+                    }
+                    : { href: "#kiosk-face-warning", label: "Open the roster enrollment links" };
+                scanning = false;
+                await stopKiosk();
+                prompt("Register a student's face, then start the kiosk again.");
+                showFailure(
+                    "Face enrollment needed",
+                    "No student in this class has Human face data yet. Use Register face data below, then restart the scan. You can also mark attendance manually in the roster.",
+                    registerAction
+                );
+                faceDebug.set("result", false, "NO_ENROLLED_FACES Â· class roster needs Human face enrollment");
+                break;
             } else if (scanning) {
                 prompt(error.message);
+                showFailure(error.code === "FACE_NOT_DETECTED" ? "No stable face" : "Face check failed", error.message);
                 if (!faceDebug.enabled) console.error("[FACE] kiosk scan failed", error);
                 faceDebug.set("result", false, `${error.code || "ERROR"} · ${error.message}`);
                 await new Promise((resolve) => window.setTimeout(resolve, 900));
@@ -233,7 +290,7 @@ async function startKiosk() {
     document.getElementById("kiosk-session-select").disabled = true;
     let videoReady = false;
     try {
-        if (!faceApiReady) await loadModels();
+        if (!faceEngineReady) await loadModels();
         await cameraPanel.refresh();
         const selected = cameraPanel.selectedCamera();
         if (!selected) throw new Error(t("cameraTestEmpty"));
@@ -247,6 +304,27 @@ async function startKiosk() {
         videoReady = true;
         faceDebug.set("video", true, `${document.getElementById("kiosk-video").videoWidth}x${document.getElementById("kiosk-video").videoHeight}`);
         await loadRoster(session.id);
+        if (!roster?.students?.length) {
+            await stopKiosk();
+            showFailure("Class roster is empty", "Add students to this class before taking attendance.");
+            faceDebug.set("roster", false, "no students in this session roster");
+            return;
+        }
+        const enrolledFaceCount = roster.students.filter((student) => student.has_face_data).length;
+        if (enrolledFaceCount === 0) {
+            const target = roster.students.length === 1 ? roster.students[0] : null;
+            await stopKiosk();
+            showFailure(
+                "Face enrollment needed",
+                "No student in this class has saved Human face data. Register a face for each student, then start the kiosk again. You can mark attendance manually in the roster.",
+                target ? {
+                    href: `./face-scan.html?student_id=${encodeURIComponent(target.id)}`,
+                    label: `Register ${target.full_name}'s face`
+                } : { href: "#kiosk-face-warning", label: "Open the roster enrollment links" }
+            );
+            faceDebug.set("roster", false, `0/${roster.students.length} students have Human face data`);
+            return;
+        }
         scanning = true;
         lastMatch = null;
         document.getElementById("kiosk-start").hidden = true;
@@ -258,14 +336,16 @@ async function startKiosk() {
         }), 5000);
         scanLoop();
     } catch (error) {
-        if (!faceApiReady) faceDebug.set("models", false, error.message);
-        if (!videoReady) faceDebug.set("video", false, error.message);
+        if (!faceEngineReady) faceDebug.set("models", false, error.message);
+        const cameraBlocked = !window.isSecureContext || !navigator.mediaDevices?.getUserMedia;
+        const displayedError = cameraBlocked ? t("cameraSecureContext") : error.message;
+        if (!videoReady) faceDebug.set("video", false, displayedError);
         stopFaceCamera(document.getElementById("kiosk-video"), cameraStream);
         cameraStream = null;
         cameraPanel.setInactive();
-        document.getElementById("kiosk-error-message").textContent = error.message;
+        document.getElementById("kiosk-error-message").textContent = displayedError;
         errorPanel.hidden = false;
-        prompt(error.message);
+        prompt(displayedError);
     } finally {
         kioskStarting = false;
         document.getElementById("kiosk-start").disabled = false;
@@ -284,6 +364,7 @@ async function stopKiosk() {
     document.getElementById("kiosk-start").hidden = false;
     document.getElementById("kiosk-exit").hidden = true;
     document.getElementById("kiosk-session-select").disabled = false;
+    prompt(t("kioskReady"));
     if (document.fullscreenElement) await document.exitFullscreen();
 }
 
@@ -307,14 +388,7 @@ function renderRoster(data) {
         const avatar = document.createElement("span");
         avatar.className = "avatar";
         avatar.setAttribute("aria-hidden", "true");
-        if (student.photo_url) {
-            const image = document.createElement("img");
-            image.src = student.photo_url;
-            image.alt = "";
-            avatar.append(image);
-        } else {
-            avatar.textContent = student.full_name?.trim().charAt(0).toUpperCase() || "?";
-        }
+        hydrateStudentAvatar(avatar, student, student.full_name?.trim().charAt(0).toUpperCase() || "?");
         const name = document.createElement("strong");
         name.textContent = `${student.full_name}${student.student_code ? ` · ${student.student_code}` : ""}`;
         nameCell.append(avatar, name);
@@ -336,7 +410,15 @@ function renderRoster(data) {
         faceCell.textContent = student.has_face_data ? "✓" : "✗";
         faceCell.className = student.has_face_data ? "face-data-yes" : "face-data-no";
         faceCell.setAttribute("aria-label", student.has_face_data ? t("faceDataReady") : t("faceNotRegistered"));
-        row.append(nameCell, statusCell, timeCell, faceCell);
+        const actionCell = document.createElement("td");
+        const manualButton = document.createElement("button");
+        manualButton.type = "button";
+        manualButton.className = "button button-secondary button-small";
+        manualButton.textContent = student.status ? "Already marked" : "Mark present";
+        manualButton.disabled = Boolean(student.status) || data.status !== "open";
+        manualButton.addEventListener("click", () => confirmStudentByStaff(student, manualButton));
+        actionCell.append(manualButton);
+        row.append(nameCell, statusCell, timeCell, faceCell, actionCell);
         rows.append(row);
     }
 
@@ -356,16 +438,22 @@ function renderRoster(data) {
     if (missingFaces.length) {
         const title = document.createElement("strong");
         title.textContent = t("studentsWithoutFaceData");
-        const names = document.createElement("p");
-        names.textContent = missingFaces.map((student) => student.full_name).join(", ");
-        warning.append(title, names);
-        if (getRole() === "admin") {
-            const register = document.createElement("a");
-            register.className = "button button-quiet";
-            register.href = `./face-scan.html?student_id=${encodeURIComponent(missingFaces[0].id)}`;
-            register.textContent = t("registerFaceData");
-            warning.append(register);
+        const list = document.createElement("ul");
+        for (const student of missingFaces) {
+            const item = document.createElement("li");
+            const name = document.createElement("span");
+            name.textContent = student.full_name;
+            item.append(name);
+            if (["admin", "teacher"].includes(getRole())) {
+                const register = document.createElement("a");
+                register.className = "button button-quiet button-small";
+                register.href = `./face-scan.html?student_id=${encodeURIComponent(student.id)}`;
+                register.textContent = t("registerFaceData");
+                item.append(register);
+            }
+            list.append(item);
         }
+        warning.append(title, list);
     }
     const sessionId = data.session_id;
     document.getElementById("kiosk-manual-mark").href =
@@ -373,6 +461,29 @@ function renderRoster(data) {
     document.getElementById("kiosk-close-session").disabled = data.status !== "open";
     faceDebug.set("roster", true,
         `enrolled=${data.counts.total} · with face data=${data.counts.face_data}`);
+}
+
+async function confirmStudentByStaff(student, button) {
+    const sessionId = roster?.session_id;
+    if (!sessionId || !student?.id) return;
+    if (!window.confirm(`Confirm attendance for ${student.full_name}?`)) return;
+    button.disabled = true;
+    try {
+        const response = await apiRequest("/attendance/check-in/face/manual-confirm", {
+            method: "POST",
+            body: JSON.stringify({ session_id: sessionId, student_id: student.id })
+        });
+        const result = response.data;
+        showToast(result.alreadyCheckedIn
+            ? `${result.student.full_name} was already marked present.`
+            : `${result.student.full_name}: ${result.status}.`, result.alreadyCheckedIn ? "info" : "success");
+        await loadRoster(sessionId);
+    } catch (error) {
+        button.disabled = false;
+        showToast(error.message, "error");
+        prompt(error.message);
+        faceDebug.set("result", false, `${error.code || "ERROR"} · ${error.message}`);
+    }
 }
 
 async function loadRoster(sessionId) {
@@ -495,6 +606,7 @@ async function init() {
     cameraPanel = createCameraPanel({
         container: document.getElementById("kiosk-camera-picker"),
         video: document.getElementById("kiosk-video"),
+        activeNameTarget: document.getElementById("kiosk-camera-picker"),
         facingMode: "user",
         onChange: switchKioskCamera
     });
@@ -515,18 +627,21 @@ async function init() {
             document.getElementById("kiosk-error-state").hidden = false;
         });
     });
-    window.addEventListener("pagehide", () => {
+    const cleanupKiosk = () => {
         scanning = false;
         window.clearInterval(rosterTimer);
+        window.clearInterval(clockTimer);
         stopFaceCamera(document.getElementById("kiosk-video"), cameraStream);
         cameraPanel.destroy();
-    });
+    };
+    window.addEventListener("pagehide", cleanupKiosk, { once: true });
+    window.addEventListener("attendance:pagewillchange", cleanupKiosk, { once: true });
     document.addEventListener("localechange", () => {
         renderSessions();
-        if (faceApiReady) document.getElementById("kiosk-model-status").textContent = t("faceModelsReady");
+        if (faceEngineReady) document.getElementById("kiosk-model-status").textContent = t("faceModelsReady");
     });
     updateClock();
-    window.setInterval(updateClock, 1000);
+    clockTimer = window.setInterval(updateClock, 1000);
     try {
         await setLocale(localStorage.getItem("attendance_locale") || "en");
     } catch (error) {

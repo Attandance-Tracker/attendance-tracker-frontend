@@ -1,5 +1,5 @@
 // Cache static same-origin files network-first; never intercept authenticated API traffic.
-const staticCacheName = "attendance-static-v2";
+const staticCacheName = "attendance-static-v10";
 
 self.addEventListener("install", (event) => {
     event.waitUntil(self.skipWaiting());

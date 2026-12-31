@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../css/variables.css">
     <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/layout.css">
@@ -17,12 +18,35 @@
         <div class="app-main">
             <header class="topbar" id="topbar"></header>
             <main class="page-content">
-                <div class="page-heading"><div><p class="text-caption">TEACHER OVERVIEW</p><h1>Teacher Dashboard</h1><p>Your classes, sessions, and student attendance.</p></div><div class="dashboard-actions"><a class="button" href="./take-attendance.html">Start session</a></div></div>
-                <section class="dashboard-stats" aria-label="Teacher summary">
-                    <article class="dashboard-stat"><span>My classes</span><strong>6</strong><small>This term</small></article>
-                    <article class="dashboard-stat"><span>Students</span><strong>184</strong><small>In assigned classes</small></article>
-                    <article class="dashboard-stat"><span>Today's attendance</span><strong>92.8%</strong><small>Across my classes</small></article>
-                    <article class="dashboard-stat"><span>Sessions this week</span><strong>18</strong><small>4 remaining</small></article>
+                <div class="page-heading">
+                    <div><p class="text-caption">TEACHER OVERVIEW</p><h1>Teacher Dashboard</h1><p>Your assigned classes and today's attendance.</p></div>
+                    <div class="dashboard-actions"><a class="button" href="./take-attendance.html">Take attendance</a></div>
+                </div>
+                <section id="teacher-dashboard-loading" class="dashboard-stats" aria-label="Loading teacher summary">
+                    <article class="dashboard-stat"><span class="skeleton skeleton-line"></span><strong><span class="skeleton skeleton-title"></span></strong></article>
+                    <article class="dashboard-stat"><span class="skeleton skeleton-line"></span><strong><span class="skeleton skeleton-title"></span></strong></article>
+                    <article class="dashboard-stat"><span class="skeleton skeleton-line"></span><strong><span class="skeleton skeleton-title"></span></strong></article>
+                    <article class="dashboard-stat"><span class="skeleton skeleton-line"></span><strong><span class="skeleton skeleton-title"></span></strong></article>
+                </section>
+                <section id="teacher-dashboard-stats" class="dashboard-stats" aria-live="polite" hidden>
+                    <article class="dashboard-stat"><span>My classes</span><strong id="teacher-classes-count">0</strong><small>Assigned active classes</small></article>
+                    <article class="dashboard-stat"><span>Students</span><strong id="teacher-students-count">0</strong><small>Across assigned classes</small></article>
+                    <article class="dashboard-stat"><span>Today's attendance</span><strong id="teacher-attendance-rate">0%</strong><small id="teacher-dashboard-date"></small></article>
+                    <article class="dashboard-stat"><span>Sessions this week</span><strong id="teacher-sessions-count">0</strong><small>Scheduled or completed</small></article>
+                </section>
+                <section class="page-card" id="teacher-dashboard-summary" aria-live="polite" hidden>
+                    <h2 class="card-title">Today's records</h2>
+                    <p>Recorded: <strong id="teacher-recorded-count">0</strong></p>
+                    <p>Waiting for attendance: <strong id="teacher-unrecorded-count">0</strong></p>
+                </section>
+                <section class="empty-state" id="teacher-dashboard-empty" hidden>
+                    <h2 class="empty-state-title">No classes assigned</h2>
+                    <p class="empty-state-description">Ask an administrator to assign a class to your account.</p>
+                </section>
+                <section class="page-card error-state" id="teacher-dashboard-error" hidden>
+                    <h2 class="empty-state-title">Dashboard could not be loaded</h2>
+                    <p class="empty-state-description" id="teacher-dashboard-error-message"></p>
+                    <button class="button button-secondary" id="teacher-dashboard-retry" type="button">Retry</button>
                 </section>
             </main>
         </div>

@@ -32,14 +32,11 @@
             </div>
             <h1 id="login-title">Welcome back</h1>
             <p class="login-subtitle">Sign in with your school account to continue.</p>
-            <p class="login-demo-accounts">
-                Demo: <button type="button" data-demo-email="owner@school.edu">Owner</button>
-                <button type="button" data-demo-email="teacher@school.edu">Teacher</button>
-            </p>
+            <p class="login-helper">Use the username or email provided by your school administrator.</p>
             <p class="field-error" id="login-error" role="alert" aria-live="polite" hidden></p>
             <form class="form-stack" id="login-form">
-                <label for="email">Email address
-                    <input id="email" name="email" type="email" autocomplete="username" inputmode="email" required>
+                <label for="username">Username or email
+                    <input id="username" name="username" type="text" autocomplete="username" required>
                 </label>
                 <div class="field">
                     <label for="password">Password</label>

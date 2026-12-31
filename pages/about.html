@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../css/variables.css">
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/layout.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/workflows.css">
+    <title>About · Attendance Tracker</title>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
+        <div class="app-main">
+            <header class="topbar" id="topbar"></header>
+            <main class="page-content">
+                <div class="page-heading">
+                    <p class="text-caption">ABOUT THIS SYSTEM</p>
+                    <h1>About Attendance Tracker</h1>
+                    <p>Student attendance and optional face check-in.</p>
+                </div>
+                <section class="page-card">
+                    <h2 class="card-title">Student photos and face data</h2>
+                    <p>Face embeddings are stored separately and are used for attendance matching. Storing a student display photo is optional and requires its own consent checkbox.</p>
+                    <p>With photo consent, the system stores only a JPEG display thumbnail no larger than 256 by 256 pixels or 50 KB in a private PostgreSQL table. The original upload and camera frames are not retained.</p>
+                    <p>Only signed-in users with permission for that student can load the photo through the backend API. Photos are not published as public file URLs. If a photo is unavailable, the system shows the student's initials.</p>
+                    <p>Removing a photo leaves face enrollment unchanged. Removing face data leaves the display photo unchanged. Deleting the student removes both.</p>
+                    <p>Students can decline photo storage and still use face enrollment. Remove photo deletes the saved display photo and leaves the face enrollment and consent record unchanged.</p>
+                </section>
+            </main>
+        </div>
+    </div>
+    <script type="module" src="../js/pages/about.js"></script>
+</body>
+</html>

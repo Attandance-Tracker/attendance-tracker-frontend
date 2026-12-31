@@ -74,6 +74,13 @@
     background: var(--attendance-late-soft);
 }
 
+.camera-localhost-link {
+    color: var(--color-primary);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 .camera-active-name {
     margin-top: var(--space-2);
     font-weight: var(--font-weight-medium);
@@ -172,6 +179,28 @@
     margin: 0;
 }
 
+.face-warning-list ul {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.face-warning-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.face-quality-good {
+    color: var(--color-success);
+}
+
+.face-quality-warning {
+    color: var(--color-danger);
+}
+
 .kiosk-roster .table-wrap {
     overflow: auto;
 }
@@ -197,6 +226,18 @@
     height: 3.5rem;
     border-radius: 50%;
     object-fit: cover;
+}
+
+.attendance-result-avatar {
+    display: inline-grid;
+    width: 3.5rem;
+    height: 3.5rem;
+    place-items: center;
+    margin-right: var(--space-2);
+    border-radius: 50%;
+    color: var(--color-avatar-text);
+    background: var(--color-avatar-surface);
+    vertical-align: middle;
 }
 
 .check-in-result.is-already {

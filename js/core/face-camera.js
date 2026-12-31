@@ -1,6 +1,7 @@
 // Use camera frames only in memory; no image frame is uploaded or persisted.
 import { translate } from "./i18n.js";
 import { startCamera, stopCamera } from "./camera.js";
+import { selectPrimaryFace } from "./face-target.mjs";
 
 const modelNames = [
     ["tinyFaceDetector", "Face detection"],
@@ -53,19 +54,27 @@ export function stopFaceCamera(video, stream) {
     if (video) video.srcObject = null;
 }
 
-async function detectFaces(video) {
+function detectFaceLandmarks(video) {
     const faceapi = window.faceapi;
     return faceapi
         .detectAllFaces(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.55 }))
-        .withFaceLandmarks()
-        .withFaceDescriptors();
+        .withFaceLandmarks();
+}
+
+function targetFaces(detections, video) {
+    return selectPrimaryFace(detections, video.videoWidth, video.videoHeight);
+}
+
+async function detectFaces(video) {
+    return targetFaces(await detectFaceLandmarks(video).withFaceDescriptors(), video);
 }
 
 export async function captureFaceDescriptor(video, onDetection = () => {}) {
     const detections = await detectFaces(video);
     onDetection({
         count: detections.length,
-        score: detections[0]?.detection?.score ?? null
+        score: detections[0]?.detection?.score ?? null,
+        box: detections[0]?.detection?.box ?? null
     });
     if (detections.length !== 1) {
         throw new Error(translate(detections.length === 0 ? "faceNoFace" : "faceMultipleFaces"));
@@ -101,20 +110,25 @@ function challengeLabel(challenge) {
             : "faceTurnRightInstruction");
 }
 
-export async function verifyFaceLiveness(video, onPrompt = () => {}, timeoutMs = 15_000, onDetection = () => {}) {
+export async function verifyFaceLiveness(video, onPrompt = () => {}, timeoutMs = 15_000, onDetection = () => {}, requiredChallenge = null, onStage = () => {}) {
     // Blink/head-turn checks deter casual replay attempts; they are not robust anti-spoofing.
-    const challenge = ["blink", "turn_left", "turn_right"][Math.floor(Math.random() * 3)];
+    const challenge = ["blink", "turn_left", "turn_right"].includes(requiredChallenge)
+        ? requiredChallenge
+        : ["blink", "turn_left", "turn_right"][Math.floor(Math.random() * 3)];
     onPrompt(challengeLabel(challenge));
+    onStage("liveness", null, `challenge ${challenge}; waiting for live action`);
     const startedAt = Date.now();
     let baselineNose = null;
     let sawBlink = false;
     let blinkClosedFrames = 0;
+    let sawCorrectTurn = false;
 
     while (Date.now() - startedAt < timeoutMs) {
-        const detections = await detectFaces(video);
+        const detections = targetFaces(await detectFaceLandmarks(video), video);
         onDetection({
             count: detections.length,
-            score: detections[0]?.detection?.score ?? null
+            score: detections[0]?.detection?.score ?? null,
+            box: detections[0]?.detection?.box ?? null
         });
         if (detections.length > 1) {
             throw new Error(translate("faceMultipleFaces"));
@@ -127,6 +141,7 @@ export async function verifyFaceLiveness(video, onPrompt = () => {}, timeoutMs =
                     blinkClosedFrames += 1;
                     if (blinkClosedFrames >= 2) sawBlink = true;
                 } else if (sawBlink && ratio > 0.23) {
+                    onStage("liveness", true, "blink challenge passed");
                     return challenge;
                 }
             } else {
@@ -135,13 +150,20 @@ export async function verifyFaceLiveness(video, onPrompt = () => {}, timeoutMs =
                 const delta = nose - baselineNose;
                 const movedCorrectly = challenge === "turn_left" ? delta > 0.11 : delta < -0.11;
                 const returnedToCenter = Math.abs(delta) < 0.045;
-                if (movedCorrectly) onPrompt(translate("faceFaceForward"));
-                if (movedCorrectly && returnedToCenter) return challenge;
+                if (movedCorrectly) {
+                    sawCorrectTurn = true;
+                    onPrompt(translate("faceFaceForward"));
+                }
+                if (sawCorrectTurn && returnedToCenter) {
+                    onStage("liveness", true, `${challenge} challenge passed`);
+                    return challenge;
+                }
             }
         } else {
             onPrompt(`${challengeLabel(challenge)} ${translate("faceKeepOneFace")}`);
         }
         await new Promise((resolve) => window.setTimeout(resolve, 180));
     }
+    onStage("liveness", false, "liveness challenge timed out");
     throw new Error(translate("faceLivenessFailed"));
 }

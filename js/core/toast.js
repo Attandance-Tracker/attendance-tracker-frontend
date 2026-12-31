@@ -1,4 +1,4 @@
-// Display short status messages for the login/API connection demonstration.
+// Display short status messages for page and API actions.
 export function showToast(message, type = "info") {
     let region = document.getElementById("toast-region");
     if (!region) {

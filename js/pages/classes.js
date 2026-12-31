@@ -4,6 +4,7 @@ import { getProfile, getRole } from "../core/auth.js";
 import { initPage } from "../core/page.js";
 import { setLocale, translate } from "../core/i18n.js";
 import { showToast } from "../core/toast.js";
+import { readCsvRows } from "../core/csv.js";
 
 const pageSize = 25;
 const classesBody = document.getElementById("classes-table-body");
@@ -125,7 +126,7 @@ function renderClasses(items) {
         const term = document.createElement("td");
         term.textContent = item.term;
         const count = document.createElement("td");
-        count.textContent = String(item.enrolled_count);
+        count.textContent = String(item.student_count ?? item.enrolled_count ?? 0);
         const actions = document.createElement("td");
         const actionWrap = document.createElement("div");
         actionWrap.className = "table-actions";
@@ -162,7 +163,7 @@ function makeClassCard(item) {
     name.textContent = item.name;
     const count = document.createElement("span");
     count.className = "badge";
-    count.textContent = `${item.enrolled_count} ${t("students").toLowerCase()}`;
+    count.textContent = `${item.student_count ?? item.enrolled_count ?? 0} ${t("students").toLowerCase()}`;
     heading.append(name, count);
     const subject = document.createElement("p");
     subject.className = "text-muted";
@@ -307,7 +308,7 @@ classForm.addEventListener("submit", async (event) => {
         term: classForm.elements.term.value.trim(),
         schedule
     };
-    if (getRole() === "admin") payload.teacher_id = classForm.elements.teacher_id.value;
+    if (getRole() === "admin") payload.teacher_id = classForm.elements.teacher_id.value || null;
     const button = document.getElementById("save-class-button");
     button.disabled = true;
     button.classList.add("is-loading");
@@ -504,11 +505,19 @@ document.getElementById("enrollment-csv-file").addEventListener("change", async 
     enrollmentFeedback.textContent = "";
     enrollmentReport.replaceChildren();
     enrollmentReport.hidden = true;
-    const body = new FormData();
-    body.append("class_id", selectedClass.id);
-    body.append("file", file);
+    let rows;
     try {
-        const response = await apiRequest("/enrollments/import", { method: "POST", body });
+        if (file.size > 1_000_000) throw new Error("Choose a CSV file smaller than 1 MB.");
+        rows = await readCsvRows(file);
+    } catch (error) {
+        enrollmentFeedback.textContent = error.message;
+        return;
+    }
+    try {
+        const response = await apiRequest("/enrollments/import", {
+            method: "POST",
+            body: JSON.stringify({ class_id: selectedClass.id, rows })
+        });
         const result = response.data;
         enrollmentFeedback.textContent = `${t("enrolledCount")}: ${result.enrolled_count}; ${t("failedCount")}: ${result.failed_count}; ${t("alreadyEnrolledCount")}: ${result.already_enrolled_count}.`;
         const problemRows = (result.rows || []).filter((row) => row.status !== "enrolled");

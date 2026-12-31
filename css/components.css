@@ -595,6 +595,27 @@ input[type="radio"] {
     gap: var(--space-4);
 }
 
+.profile-avatar-editor {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-3);
+    margin-block: var(--space-4);
+}
+
+.profile-avatar-editor img {
+    width: 6rem;
+    height: 6rem;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-border);
+}
+
+.profile-avatar-editor .button-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
 .users-page {
     display: grid;
     gap: var(--space-5);
@@ -1480,45 +1501,13 @@ input[type="radio"] {
     text-align: center;
 }
 
-.login-card .login-demo-accounts {
+.login-card .login-helper {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
     align-items: center;
     margin: calc(-1 * var(--space-3)) 0 var(--space-6);
     font-size: var(--font-size-sm);
-}
-
-.login-demo-accounts button {
-    border: 0;
-    padding: 0;
-    color: var(--color-primary);
-    background: transparent;
-    cursor: pointer;
-    font: inherit;
-    font-weight: var(--font-weight-semibold);
-}
-
-.login-card input {
-    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
-}
-
-.login-card input:focus {
-    transform: translateY(-1px);
-}
-
-.login-card #login-submit {
-    transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
-}
-
-.login-card #login-submit:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 28px rgb(37 99 235 / 26%);
-    filter: brightness(1.04);
-}
-
-.login-card #login-submit:active:not(:disabled) {
-    transform: translateY(0) scale(0.985);
 }
 
 @media (max-width: 960px) {

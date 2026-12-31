@@ -104,6 +104,23 @@ export function renderSidebar() {
     const profile = getProfile();
     const links = navigation[role] || [];
     const currentPage = window.location.pathname.split("/").at(-1);
+    const primaryKeys = new Set(["navOwnerDashboard", "navOverview", "navStudentDashboard", "navClasses", "navProfile"]);
+    const ownerOverflowKeys = new Set(["navStudents", "navTeachers", "navEnrollments"]);
+
+    function createLink([labelKey, page]) {
+        const link = document.createElement("a");
+        link.href = page === "#logout" ? "#" : `./${page}`;
+        link.innerHTML = `${icon(labelKey)}<span data-i18n="${labelKey}"></span>`;
+        link.querySelector("[data-i18n]").textContent = translate(labelKey);
+        if (page === "#logout") {
+            link.addEventListener("click", (event) => {
+                event.preventDefault();
+                logout();
+            });
+        }
+        if (page === currentPage) link.setAttribute("aria-current", "page");
+        return link;
+    }
 
     sidebar.replaceChildren();
     const brand = document.createElement("a");
@@ -120,6 +137,9 @@ export function renderSidebar() {
 
     const nav = document.createElement("nav");
     nav.setAttribute("aria-label", "Main navigation");
+<<<<<<< HEAD
+    for (const item of links) nav.append(createLink(item));
+=======
     for (const [labelKey, page] of links) {
         const link = document.createElement("a");
         link.href = page === "#logout" ? "#" : `./${page}`;
@@ -128,7 +148,60 @@ export function renderSidebar() {
         if (page === currentPage) link.setAttribute("aria-current", "page");
         nav.append(link);
     }
+>>>>>>> origin/main
     sidebar.append(nav);
+
+    const primaryItems = links.filter(([labelKey]) => primaryKeys.has(labelKey));
+    const overflowItems = role === "owner"
+        ? links.filter(([labelKey]) => ownerOverflowKeys.has(labelKey))
+        : links.filter(([labelKey]) => !primaryKeys.has(labelKey));
+    const mobileNav = document.createElement("nav");
+    mobileNav.className = "mobile-primary-nav";
+    mobileNav.setAttribute("aria-label", "Primary mobile navigation");
+    for (const item of primaryItems) mobileNav.append(createLink(item));
+
+    const moreButton = document.createElement("button");
+    moreButton.className = "mobile-more-button";
+    moreButton.type = "button";
+    moreButton.setAttribute("aria-label", "More navigation");
+    moreButton.setAttribute("aria-expanded", "false");
+    moreButton.innerHTML = '<svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>More</span>';
+    mobileNav.append(moreButton);
+    sidebar.append(mobileNav);
+
+    const overflowMenu = document.createElement("nav");
+    overflowMenu.className = "mobile-overflow-menu";
+    overflowMenu.setAttribute("aria-label", "More mobile navigation");
+    overflowMenu.hidden = true;
+    for (const item of overflowItems) overflowMenu.append(createLink(item));
+    sidebar.append(overflowMenu);
+
+    moreButton.addEventListener("click", () => {
+        const open = moreButton.getAttribute("aria-expanded") === "true";
+        moreButton.setAttribute("aria-expanded", String(!open));
+        overflowMenu.hidden = open;
+    });
+
+    overflowMenu.addEventListener("click", (event) => {
+        const link = event.target.closest("a[href]");
+        if (!link) return;
+        moreButton.setAttribute("aria-expanded", "false");
+        overflowMenu.hidden = true;
+    });
+
+    document.addEventListener("click", (event) => {
+        if (!sidebar.contains(event.target)) {
+            moreButton.setAttribute("aria-expanded", "false");
+            overflowMenu.hidden = true;
+        }
+    });
+
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+            moreButton.setAttribute("aria-expanded", "false");
+            overflowMenu.hidden = true;
+        }
+    });
 
     const footer = document.createElement("div");
     footer.className = "sidebar-footer";

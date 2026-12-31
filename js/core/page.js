@@ -90,7 +90,7 @@ async function navigateWithoutReload(url, { push = true, force = false } = {}) {
         currentContent.classList.add("spa-page-leaving");
         await new Promise((resolve) => window.setTimeout(resolve, 120));
         currentContent.innerHTML = targetContent.innerHTML;
-        currentContent.classList.remove("spa-page-leaving");
+        currentContent.className = targetContent.className;
         currentContent.classList.add("spa-page-entering");
         replacePageExtras(targetDocument);
         document.title = targetDocument.title;

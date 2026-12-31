@@ -2,13 +2,12 @@
 // until the one check-in request is sent.
 import { apiRequest } from "./api.js";
 import { API_BASE_URL } from "../config.js";
-import { averageEmbeddings, detect, init, isGoodFrame } from "./faceEngine.js";
+import { averageEmbeddings, detect, getFaceEngineThresholds, init, isGoodFrame } from "./faceEngine.js";
 
 const endpoint = `${API_BASE_URL}/attendance/check-in/face`;
 const FRAME_INTERVAL_MS = 160;
 const MIN_REQUEST_GAP_MS = 700;
 const REQUIRED_GOOD_FRAMES = 3;
-const FRAME_WINDOW_SIZE = 5;
 const MAX_SCAN_MS = 15_000;
 
 const sleep = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -20,7 +19,12 @@ function hintFor(result) {
     if (reasons.includes("TOO_SMALL")) return "Move closer to the camera.";
     if (reasons.includes("BAD_POSE")) return "Face the camera and keep your head straight.";
     if (reasons.includes("LOW_SCORE")) return "Improve the lighting and face the camera.";
-    if (reasons.includes("SPOOF_SUSPECTED") || reasons.includes("LIVENESS_FAILED")) return "Look directly at the camera and follow the live prompt.";
+    if (reasons.includes("SPOOF_SUSPECTED") || reasons.includes("LIVENESS_FAILED")) {
+        const real = Number.isFinite(result?.real) ? result.real.toFixed(2) : "—";
+        const live = Number.isFinite(result?.live) ? result.live.toFixed(2) : "—";
+        const required = Math.min(getFaceEngineThresholds().realMin, getFaceEngineThresholds().liveMin).toFixed(2);
+        return `Live check ${real}/${live} (minimum ${required}). Look at the camera and hold still.`;
+    }
     if (result?.error) return result.error;
     return reasons.length ? `Face check: ${reasons.join(", ")}` : "Hold still for the face check.";
 }
@@ -31,6 +35,7 @@ export async function scanFaceForAttendance({
     mode,
     getLocation = async () => ({}),
     onPrompt = () => {},
+    onDetection = () => {},
     onStage = () => {},
     shouldContinue = () => true
 }) {
@@ -46,7 +51,7 @@ export async function scanFaceForAttendance({
     if (!video || !video.videoWidth || !video.videoHeight) throw new Error("The camera is not playing yet. Start the camera and try again.");
 
     const deadline = Date.now() + MAX_SCAN_MS;
-    let frameWindow = [];
+    let consecutiveGoodFrames = [];
     let lastRequestAt = 0;
     let lastResult = null;
     const rejectedReasons = new Map();
@@ -61,6 +66,7 @@ export async function scanFaceForAttendance({
         }
         const result = await detect(video);
         lastResult = result;
+        onDetection(result);
         const box = result.box;
         const reasons = Array.isArray(result.reasons) ? result.reasons : [];
         for (const reason of reasons) rejectedReasons.set(reason, (rejectedReasons.get(reason) || 0) + 1);
@@ -70,9 +76,10 @@ export async function scanFaceForAttendance({
         const livenessSummary = ` · real/live ${result.real == null ? "?" : Number(result.real).toFixed(2)}/${result.live == null ? "?" : Number(result.live).toFixed(2)}`;
         report("detection", result.faceCount > 0,
             `${result.faceCount} prominent face${result.faceCount === 1 ? "" : "s"} · score ${Number(result.faceScore || 0).toFixed(3)} · box ${box ? `${Math.round(box.width)}x${Math.round(box.height)}` : "unavailable"}${rotation}${livenessSummary}${reasons.length ? ` · ${reasons.join(", ")}` : ""}`);
-        frameWindow.push(result);
-        if (frameWindow.length > FRAME_WINDOW_SIZE) frameWindow.shift();
-        const goodFrames = frameWindow.filter(isGoodFrame);
+        if (isGoodFrame(result)) consecutiveGoodFrames.push(result);
+        else consecutiveGoodFrames = [];
+        if (consecutiveGoodFrames.length > REQUIRED_GOOD_FRAMES) consecutiveGoodFrames.shift();
+        const goodFrames = consecutiveGoodFrames;
         if (isGoodFrame(result)) {
             onPrompt(`Live face verified (${goodFrames.length}/${REQUIRED_GOOD_FRAMES} recent checks). Hold still.`);
         } else {

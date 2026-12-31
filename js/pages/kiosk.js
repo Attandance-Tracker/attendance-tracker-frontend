@@ -606,6 +606,7 @@ async function init() {
     cameraPanel = createCameraPanel({
         container: document.getElementById("kiosk-camera-picker"),
         video: document.getElementById("kiosk-video"),
+        activeNameTarget: document.getElementById("kiosk-camera-picker"),
         facingMode: "user",
         onChange: switchKioskCamera
     });

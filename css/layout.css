@@ -8,7 +8,7 @@
     inset: 0 auto 0 0;
     z-index: 3;
     display: flex;
-    width: 264px;
+    width: 280px;
     flex-direction: column;
     gap: var(--space-4);
     padding: var(--space-5) var(--space-4);
@@ -33,10 +33,10 @@
     flex: 0 0 auto;
     place-items: center;
     color: #ffffff;
-    border: 1px solid rgb(255 255 255 / 22%);
+    border: 1px solid #5148df;
     border-radius: 11px;
-    background: rgb(255 255 255 / 12%);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 16%);
+    background: #5148df;
+    box-shadow: 0 3px 8px rgb(81 72 223 / 20%);
 }
 
 .sidebar-brand-mark svg { width: 20px; height: 20px; }
@@ -79,7 +79,7 @@
     padding: var(--space-2) var(--space-3);
     border: 1px solid transparent;
     border-radius: var(--radius-md);
-    color: rgb(255 255 255 / 72%);
+    color: rgb(255 255 255 / 78%);
     font-size: var(--font-size-sm);
     font-weight: var(--font-weight-medium);
     text-decoration: none;
@@ -126,19 +126,105 @@
 }
 
 .sidebar-footer {
-    display: grid;
-    gap: var(--space-3);
+    display: block;
     margin-top: auto;
-    padding-top: var(--space-4);
+    padding-top: 0.75rem;
     border-top: 1px solid rgb(255 255 255 / 14%);
+}
+
+.sidebar-account-row {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.25rem;
 }
 
 .sidebar-user {
     display: flex;
+    flex: 1 1 auto;
     min-width: 0;
     align-items: center;
-    gap: var(--space-3);
-    padding-inline: var(--space-1);
+    gap: 0.5rem;
+    padding-inline: 0.25rem;
+}
+
+.sidebar-user-link {
+    min-height: 48px;
+    border-radius: var(--radius-md);
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.sidebar-user-link:hover {
+    background: rgb(255 255 255 / 8%);
+    transform: translateX(2px);
+}
+
+.sidebar-user-link:focus-visible {
+    outline: 2px solid #8b83f1;
+    outline-offset: 3px;
+}
+
+.sidebar-user-link[aria-current="page"] {
+    background: rgb(255 255 255 / 8%);
+}
+
+.sidebar-user-initial[hidden],
+.sidebar-user-avatar-image[hidden] {
+    display: none !important;
+}
+
+.sidebar-user-avatar-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.sidebar-account-signout {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    color: rgb(255 255 255 / 78%);
+    background: transparent;
+    cursor: pointer;
+    transition: color 150ms ease, background-color 150ms ease;
+}
+
+.sidebar-account-signout:hover {
+    color: #ffffff;
+    background: rgb(56 189 248 / 16%);
+}
+
+.sidebar-account-signout:focus-visible {
+    outline: 2px solid #8b83f1;
+    outline-offset: 2px;
+}
+
+.sidebar-account-signout:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+
+.sidebar-account-signout .sidebar-nav-icon {
+    width: 18px;
+    height: 18px;
+}
+
+.sidebar-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
 }
 
 .sidebar-user-details {
@@ -167,7 +253,7 @@
 
 .app-main {
     min-height: 100vh;
-    margin-left: 264px;
+    margin-left: 280px;
 }
 
 .topbar {
@@ -317,8 +403,6 @@
     }
 
     .sidebar-footer {
-        grid-template-columns: 1fr auto;
-        align-items: center;
         margin-top: 0;
     }
 

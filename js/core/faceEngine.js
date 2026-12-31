@@ -8,13 +8,13 @@ const MODEL_BASE_PATH = new URL("../../models/human/", import.meta.url).href;
 const WASM_BASE_PATH = new URL("../../models/human/wasm/", import.meta.url).href;
 
 const DEFAULT_THRESHOLDS = Object.freeze({
-    faceScoreMin: 0.8,
+    faceScoreMin: 0.6,
     faceWidthMin: 120,
     maxYawDegrees: 25,
     maxPitchDegrees: 25,
     maxRollDegrees: 25,
-    realMin: 0.8,
-    liveMin: 0.8
+    realMin: 0.6,
+    liveMin: 0.6
 });
 
 const HUMAN_CONFIG = Object.freeze({

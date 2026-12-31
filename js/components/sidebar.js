@@ -1,6 +1,10 @@
 // Render role-specific navigation and account actions in the shared shell.
 import { getProfile, getRole, logout } from "../core/auth.js";
+import { apiRequest } from "../core/api.js";
 import { translate } from "../core/i18n.js";
+
+let sidebarAvatarObjectUrl = null;
+let profileUpdateListenerInstalled = false;
 
 const navigation = {
     owner: [
@@ -10,9 +14,7 @@ const navigation = {
         ["navClasses", "classes.html"],
         ["navEnrollments", "owner-enrollments.html"],
         ["navAttendanceRecords", "audit-log.html"],
-        ["navReports", "reports.html"],
-        ["navProfile", "profile.html"],
-        ["navLogout", "#logout"]
+        ["navReports", "reports.html"]
     ],
     admin: [
         ["navOverview", "dashboard.html"],
@@ -29,9 +31,7 @@ const navigation = {
         ["navAuditLog", "audit-log.html"],
         ["navCameraTest", "camera-test.html"],
         ["navSettings", "settings.html"],
-        ["navAbout", "about.html"],
-        ["navProfile", "profile.html"],
-        ["navLogout", "#logout"]
+        ["navAbout", "about.html"]
     ],
     teacher: [
         ["navOverview", "teacher-dashboard.html"],
@@ -43,9 +43,7 @@ const navigation = {
         ["navLeaveRequests", "leave-requests.html"],
         ["navNotifications", "notifications.html"],
         ["navCameraTest", "camera-test.html"],
-        ["navAbout", "about.html"],
-        ["navProfile", "profile.html"],
-        ["navLogout", "#logout"]
+        ["navAbout", "about.html"]
     ],
     user: [
         ["navStudentDashboard", "user-dashboard.html"],
@@ -53,7 +51,6 @@ const navigation = {
         ["navFaceData", "face-scan.html"],
         ["navLeaveRequests", "leave-requests.html"],
         ["navNotifications", "notifications.html"],
-        ["navProfile", "profile.html"],
         ["navAbout", "about.html"]
     ],
     student: [
@@ -62,9 +59,7 @@ const navigation = {
         ["navFaceData", "face-scan.html"],
         ["navLeaveRequests", "leave-requests.html"],
         ["navNotifications", "notifications.html"],
-        ["navProfile", "profile.html"],
-        ["navAbout", "about.html"],
-        ["navLogout", "#logout"]
+        ["navAbout", "about.html"]
     ]
 };
 
@@ -100,6 +95,10 @@ function icon(key) {
 export function renderSidebar() {
     const sidebar = document.getElementById("sidebar");
     if (!sidebar) return;
+    if (!profileUpdateListenerInstalled) {
+        window.addEventListener("attendance:profileupdated", renderSidebar);
+        profileUpdateListenerInstalled = true;
+    }
 
     const role = getRole();
     const profile = getProfile();
@@ -126,14 +125,6 @@ export function renderSidebar() {
         link.href = page === "#logout" ? "#" : `./${page}`;
         link.innerHTML = `${icon(labelKey)}<span data-i18n="${labelKey}"></span>`;
         link.querySelector("[data-i18n]").textContent = translate(labelKey);
-        if (page === "#logout") {
-            link.addEventListener("click", (event) => {
-                event.preventDefault();
-                link.setAttribute("aria-disabled", "true");
-                link.classList.add("is-loading");
-                logout();
-            });
-        }
         if (page === currentPage) link.setAttribute("aria-current", "page");
         nav.append(link);
     }
@@ -141,12 +132,23 @@ export function renderSidebar() {
 
     const footer = document.createElement("div");
     footer.className = "sidebar-footer";
-    const user = document.createElement("div");
-    user.className = "sidebar-user";
+    const accountRow = document.createElement("div");
+    accountRow.className = "sidebar-account-row";
+    const user = document.createElement("a");
+    user.className = "sidebar-user sidebar-user-link";
+    user.href = "./profile.html";
+    user.setAttribute("aria-label", `Open profile for ${profile?.full_name || "your account"}`);
+    if (currentPage === "profile.html") user.setAttribute("aria-current", "page");
     const avatar = document.createElement("span");
     avatar.className = "avatar avatar-small";
-    avatar.setAttribute("aria-hidden", "true");
-    avatar.textContent = (profile?.full_name || profile?.email || "U").trim().charAt(0).toUpperCase();
+    const initials = document.createElement("span");
+    initials.className = "sidebar-user-initial";
+    initials.textContent = (profile?.full_name || profile?.email || "U").trim().charAt(0).toUpperCase();
+    const avatarImage = document.createElement("img");
+    avatarImage.className = "sidebar-user-avatar-image";
+    avatarImage.alt = "";
+    avatarImage.hidden = true;
+    avatar.append(initials, avatarImage);
     const details = document.createElement("span");
     details.className = "sidebar-user-details";
     const name = document.createElement("strong");
@@ -156,6 +158,47 @@ export function renderSidebar() {
     details.append(name, roleLabel);
     user.append(avatar, details);
 
-    footer.append(user);
+    const signOut = document.createElement("button");
+    signOut.className = "sidebar-account-signout";
+    signOut.type = "button";
+    signOut.setAttribute("aria-label", "Sign out");
+    signOut.title = "Sign out";
+    signOut.innerHTML = `${icon("navLogout")}<span class="sidebar-sr-only">Sign out</span>`;
+    signOut.addEventListener("click", async () => {
+        signOut.disabled = true;
+        await logout();
+    });
+
+    accountRow.append(user, signOut);
+    footer.append(accountRow);
     sidebar.append(footer);
+    loadSidebarAvatar(avatarImage, initials, profile?.avatar_url);
+}
+
+async function loadSidebarAvatar(image, initials, avatarUrl) {
+    if (!avatarUrl) {
+        if (sidebarAvatarObjectUrl) URL.revokeObjectURL(sidebarAvatarObjectUrl);
+        sidebarAvatarObjectUrl = null;
+        image.hidden = true;
+        image.removeAttribute("src");
+        initials.hidden = false;
+        return;
+    }
+
+    try {
+        const response = await apiRequest(avatarUrl, { responseType: "blob" });
+        const nextObjectUrl = URL.createObjectURL(response.data);
+        if (!image.isConnected) {
+            URL.revokeObjectURL(nextObjectUrl);
+            return;
+        }
+        if (sidebarAvatarObjectUrl) URL.revokeObjectURL(sidebarAvatarObjectUrl);
+        sidebarAvatarObjectUrl = nextObjectUrl;
+        image.onload = () => { initials.hidden = true; image.hidden = false; };
+        image.onerror = () => { initials.hidden = false; image.hidden = true; };
+        image.src = nextObjectUrl;
+    } catch {
+        initials.hidden = false;
+        image.hidden = true;
+    }
 }

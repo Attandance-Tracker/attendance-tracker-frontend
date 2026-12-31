@@ -18,11 +18,11 @@
         <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
         <div class="app-main">
             <header class="topbar" id="topbar"></header>
-            <main class="page-content">
+            <main class="page-content take-attendance-page">
                 <div class="page-heading">
                     <p class="text-caption" data-i18n="attendanceEyebrow">CLASSROOM</p>
-                    <h1 data-i18n="takeAttendanceTitle">Take attendance</h1>
-                    <p data-i18n="attendanceIntro">Start a session, record attendance, and monitor check-ins live.</p>
+                    <h1 data-i18n="liveAttendanceTitle">Live Attendance</h1>
+                    <p data-i18n="liveAttendanceIntro">Students are recognized by the camera and checked in automatically.</p>
                 </div>
                 <section class="page-card attendance-setup">
                     <div class="attendance-setup-header">
@@ -40,7 +40,9 @@
                             <select id="session-select"><option value="" data-i18n="selectSession">Select a session</option></select>
                         </label>
                     </div>
-                    <form id="new-session-form" class="attendance-new-session">
+                    <details class="attendance-new-session-details">
+                        <summary data-i18n="newSession">New session...</summary>
+                        <form id="new-session-form" class="attendance-new-session">
                         <label class="field-label" for="session-start"><span data-i18n="startDateTime">Start date and time</span>
                             <input id="session-start" name="start_time" type="datetime-local" required>
                         </label>
@@ -59,12 +61,71 @@
                         </fieldset>
                         <label class="choice geofence-choice"><input id="require-geofence" type="checkbox"> <span data-i18n="requireGeofence">Require school location</span></label>
                         <button class="button attendance-create-button" id="create-start-session" type="submit" data-i18n="createStartSession">Create and start session</button>
-                    </form>
+                        </form>
+                    </details>
                     <div class="attendance-active-session" id="active-session-summary" hidden></div>
                     <a class="button button-secondary" href="./kiosk.html" data-i18n="openFaceKiosk">Open face kiosk</a>
                 </section>
 
                 <div class="attendance-session-content" id="session-content" hidden>
+                    <section class="live-attendance-console" id="live-attendance-console" hidden aria-label="Live face attendance">
+                        <section class="page-card live-camera-card">
+                            <header class="live-camera-heading">
+                                <div>
+                                    <h2 class="card-title" data-i18n="liveFaceScan">Live face scan</h2>
+                                    <p class="card-description" id="live-camera-status" role="status" aria-live="polite" data-i18n="attendanceScanIdle">Start attendance to scan enrolled students.</p>
+                                </div>
+                                <div class="live-camera-actions">
+                                    <button class="button" id="live-start-attendance" type="button" data-i18n="startAttendanceScan">Start attendance</button>
+                                    <button class="button button-danger" id="live-stop-attendance" type="button" hidden data-i18n="stopAttendanceScan">Stop</button>
+                                </div>
+                            </header>
+                            <div class="live-camera-picker" id="attendance-face-camera-picker"></div>
+                            <div class="live-camera-active" id="attendance-face-camera-active"></div>
+                            <div class="live-camera-stage" id="attendance-face-stage">
+                                <video id="attendance-face-video" class="live-camera-video" autoplay muted playsinline aria-label="Live attendance camera"></video>
+                                <div class="live-face-box" id="attendance-face-box" hidden><span id="attendance-face-box-label"></span></div>
+                                <p class="live-camera-prompt" id="attendance-face-prompt" role="status" aria-live="polite" data-i18n="attendanceScanIdle">Start attendance to scan enrolled students.</p>
+                            </div>
+                        </section>
+                        <aside class="live-attendance-sidebar">
+                            <section class="page-card live-last-result" id="attendance-last-result" aria-live="polite">
+                                <span class="live-last-avatar" id="attendance-last-avatar" aria-hidden="true">?</span>
+                                <img class="live-last-photo" id="attendance-last-photo" alt="" hidden>
+                                <div class="live-last-copy">
+                                    <strong id="attendance-last-name" data-i18n="waitingFirstScan">Waiting for the first scan</strong>
+                                    <p id="attendance-last-detail">—</p>
+                                    <span class="live-result-badge" id="attendance-last-status" data-i18n="notStarted">Not started</span>
+                                    <a class="live-result-link" id="attendance-last-link" href="./face-scan.html" hidden data-i18n="manageFaceData">Manage face data</a>
+                                </div>
+                            </section>
+                            <section class="live-attendance-stats" aria-label="Attendance summary">
+                                <article><strong id="live-count-students">0</strong><span data-i18n="students">Students</span></article>
+                                <article class="is-present"><strong id="live-count-present">0</strong><span data-i18n="present">Present</span></article>
+                                <article class="is-late"><strong id="live-count-late">0</strong><span data-i18n="late">Late</span></article>
+                                <article><strong id="live-count-waiting">0</strong><span data-i18n="notYet">Not yet</span></article>
+                                <article class="is-face"><strong id="live-count-enrolled">0</strong><span data-i18n="facesEnrolled">Faces enrolled</span></article>
+                                <article class="is-unknown"><strong id="live-count-no-face">0</strong><span data-i18n="noFaceData">No face data</span></article>
+                                <article class="is-rate"><strong id="live-attendance-rate">0%</strong><span data-i18n="attendanceRate">Attendance</span></article>
+                            </section>
+                            <section class="page-card live-recent-card">
+                                <h2 class="card-title" data-i18n="recentlyRecorded">Recently recorded</h2>
+                                <div class="table-wrap live-recent-table-wrap">
+                                    <table class="data-table live-recent-table">
+                                        <thead><tr><th data-i18n="student">Student</th><th data-i18n="attendanceStatus">Status</th><th data-i18n="checkInLabel">Check-in</th></tr></thead>
+                                        <tbody id="live-recent-records"><tr><td colspan="3" class="live-recent-empty" data-i18n="noAttendanceRecords">No attendance records yet.</td></tr></tbody>
+                                    </table>
+                                </div>
+                            </section>
+                            <div class="live-attendance-actions">
+                                <button class="button button-secondary" id="live-manual-attendance" type="button" data-i18n="manualAttendance">Manual attendance...</button>
+                                <a class="button button-secondary" href="./face-scan.html" data-i18n="manageFaceData">Manage face data</a>
+                            </div>
+                            <button class="button button-danger live-close-session" id="live-close-session" type="button" data-i18n="closeSession">Close session</button>
+                        </aside>
+                    </section>
+                    <details class="attendance-legacy-methods">
+                        <summary data-i18n="otherAttendanceMethods">Manual, code, and QR attendance</summary>
                     <section class="attendance-counters" aria-label="Live attendance counts">
                         <article class="attendance-counter"><span data-i18n="present">Present</span><strong id="count-present">0</strong></article>
                         <article class="attendance-counter"><span data-i18n="late">Late</span><strong id="count-late">0</strong></article>
@@ -135,6 +196,7 @@
                             <p id="scanner-message" class="field-hint" aria-live="polite"></p>
                         </section>
                     </section>
+                    </details>
                 </div>
                 <section class="page-card empty-state" id="attendance-page-state" aria-live="polite">
                     <span class="spinner" aria-hidden="true"></span>

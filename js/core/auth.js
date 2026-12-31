@@ -70,6 +70,7 @@ export function getProfile() {
 export function saveProfile(profile) {
     const storage = localStorage.getItem(accessTokenKey) ? localStorage : sessionStorage;
     storage.setItem(profileKey, JSON.stringify(profile));
+    window.dispatchEvent(new Event("attendance:profileupdated"));
 }
 
 export function hasSession() {

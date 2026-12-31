@@ -42,15 +42,17 @@
                 </section>
                 <section class="kiosk-camera-card">
                     <div class="kiosk-camera-picker" id="kiosk-camera-picker"></div>
-                    <video id="kiosk-video" class="kiosk-video" autoplay muted playsinline aria-label="Kiosk camera preview"></video>
-                    <div class="kiosk-overlay" aria-hidden="true"></div>
-                    <p id="kiosk-live-prompt" class="kiosk-live-prompt" role="status" aria-live="polite" hidden></p>
-                    <div id="kiosk-success" class="kiosk-success" hidden role="status" aria-live="assertive">
-                        <span id="kiosk-student-initials" class="kiosk-result-avatar" aria-hidden="true"></span>
-                        <img id="kiosk-student-photo" alt="" hidden>
-                        <h2 id="kiosk-student-name"></h2>
-                        <p id="kiosk-student-status"></p>
-                        <a id="kiosk-face-register-link" class="button button-secondary button-small" href="./face-scan.html" hidden>Register face data</a>
+                    <div class="kiosk-stage">
+                        <video id="kiosk-video" class="kiosk-video" autoplay muted playsinline aria-label="Kiosk camera preview"></video>
+                        <div class="kiosk-overlay" aria-hidden="true"></div>
+                        <p id="kiosk-live-prompt" class="kiosk-live-prompt" role="status" aria-live="polite" hidden></p>
+                        <div id="kiosk-success" class="kiosk-success" hidden role="status" aria-live="assertive">
+                            <span id="kiosk-student-initials" class="kiosk-result-avatar" aria-hidden="true"></span>
+                            <img id="kiosk-student-photo" alt="" hidden>
+                            <h2 id="kiosk-student-name"></h2>
+                            <p id="kiosk-student-status"></p>
+                            <a id="kiosk-face-register-link" class="button button-secondary button-small" href="./face-scan.html" hidden>Register face data</a>
+                        </div>
                     </div>
                 </section>
                 <section class="page-card kiosk-roster" aria-labelledby="kiosk-roster-title">

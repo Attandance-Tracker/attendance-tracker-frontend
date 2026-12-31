@@ -943,14 +943,28 @@
     background: #101820;
 }
 
+.kiosk-stage {
+    position: relative;
+    width: min(100%, 720px);
+    height: min(52vh, 480px);
+    min-height: 260px;
+    margin-inline: auto;
+    background: #101820;
+}
+
 .kiosk-video {
-    max-height: min(64vh, 680px);
-    aspect-ratio: 16 / 9;
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    aspect-ratio: 4 / 3;
+    border-radius: 0;
+    object-fit: contain;
 }
 
 .kiosk-overlay {
     position: absolute;
-    inset: 12% 27%;
+    inset: 10% 28%;
     border: 3px solid rgb(255 255 255 / 70%);
     border-radius: 50%;
     pointer-events: none;
@@ -960,7 +974,7 @@
     position: absolute;
     z-index: 2;
     right: var(--space-4);
-    bottom: calc(var(--space-4) + 3rem);
+    bottom: var(--space-3);
     left: var(--space-4);
     width: fit-content;
     max-width: min(90%, 44rem);
@@ -976,6 +990,10 @@
     line-height: 1.35;
     text-align: center;
     pointer-events: none;
+}
+
+.kiosk-camera-picker .camera-active-name {
+    margin: var(--space-2) 0 0;
 }
 
 .kiosk-success {
@@ -1119,7 +1137,20 @@
     }
 
     .kiosk-overlay {
-        inset-inline: 16%;
+        inset-inline: 22%;
+    }
+
+    .kiosk-stage {
+        width: 100%;
+        height: min(48vh, 380px);
+        min-height: 240px;
+    }
+
+    .kiosk-live-prompt {
+        right: var(--space-2);
+        bottom: var(--space-2);
+        left: var(--space-2);
+        font-size: 0.95rem;
     }
 
 }

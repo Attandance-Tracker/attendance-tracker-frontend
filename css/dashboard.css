@@ -730,3 +730,588 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Full-width live attendance workspace */
+.take-attendance-page {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: var(--space-4);
+}
+
+.take-attendance-page > .page-heading {
+    margin: 0 0 var(--space-3);
+}
+
+.take-attendance-page > .page-heading .text-caption {
+    display: none;
+}
+
+.take-attendance-page .attendance-setup {
+    display: grid;
+    grid-template-columns: minmax(190px, 0.75fr) minmax(260px, 1.1fr) auto;
+    align-items: end;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    padding: var(--space-3);
+}
+
+.take-attendance-page .attendance-setup-header {
+    grid-column: 1 / -1;
+    align-items: center;
+    margin: 0;
+}
+
+.take-attendance-page .attendance-setup-header .card-title {
+    font-size: var(--font-size-base);
+}
+
+.take-attendance-page .attendance-setup-header .card-description {
+    display: none;
+}
+
+.take-attendance-page .attendance-setup-grid {
+    display: contents;
+}
+
+.take-attendance-page .attendance-setup-grid .field-label {
+    min-width: 0;
+}
+
+.take-attendance-page .attendance-setup > a {
+    justify-self: end;
+    white-space: nowrap;
+}
+
+.attendance-new-session-details {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--space-2);
+}
+
+.attendance-new-session-details > summary {
+    width: fit-content;
+    color: var(--color-primary);
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+}
+
+.attendance-new-session-details[open] > summary {
+    margin-bottom: var(--space-3);
+}
+
+.attendance-session-content {
+    min-width: 0;
+}
+
+.live-attendance-console {
+    display: grid;
+    grid-template-columns: minmax(0, 1.85fr) minmax(390px, 0.9fr);
+    align-items: stretch;
+    gap: var(--space-3);
+    min-width: 0;
+}
+
+.live-attendance-console[hidden] {
+    display: none !important;
+}
+
+.live-camera-card {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3);
+}
+
+.live-camera-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+}
+
+.live-camera-heading .card-title {
+    margin: 0;
+}
+
+.live-camera-heading .card-description {
+    margin: var(--space-1) 0 0;
+}
+
+.live-camera-actions,
+.live-attendance-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.live-camera-actions .button {
+    white-space: nowrap;
+}
+
+.live-camera-picker .camera-picker {
+    grid-template-columns: minmax(180px, 0.9fr) minmax(0, 1.5fr);
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-3);
+}
+
+.live-camera-picker .camera-picker-select-label {
+    grid-row: span 2;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.live-camera-picker .camera-picker-select-label select {
+    min-height: 40px;
+}
+
+.live-camera-picker .camera-virtual-badge {
+    display: none;
+}
+
+.live-camera-picker .camera-picker-options {
+    gap: var(--space-2) var(--space-4);
+}
+
+.live-camera-picker .camera-picker-note {
+    grid-column: 1 / -1;
+}
+
+.live-camera-active:empty {
+    display: none;
+}
+
+.live-camera-active .camera-active-name {
+    margin: 0;
+    padding: 0 var(--space-1);
+}
+
+.live-camera-stage {
+    position: relative;
+    display: grid;
+    width: 100%;
+    height: clamp(360px, calc(100vh - 285px), 740px);
+    min-height: 360px;
+    overflow: hidden;
+    place-items: center;
+    border-radius: var(--radius-lg);
+    background: #0b1220;
+    isolation: isolate;
+}
+
+.live-camera-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform: scaleX(-1);
+}
+
+.live-face-box {
+    position: absolute;
+    z-index: 2;
+    border: 3px solid var(--attendance-late);
+    border-radius: 12px;
+    pointer-events: none;
+    transition: border-color 120ms ease;
+}
+
+.live-face-box.is-ready {
+    border-color: var(--attendance-present);
+}
+
+.live-face-box > span {
+    position: absolute;
+    top: -31px;
+    left: -3px;
+    max-width: min(280px, 80vw);
+    padding: 5px 9px;
+    border-radius: 7px 7px 7px 0;
+    color: #fff;
+    background: var(--attendance-late-strong);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    white-space: nowrap;
+}
+
+.live-face-box.is-ready > span {
+    background: var(--attendance-present-strong);
+}
+
+.live-camera-prompt {
+    position: absolute;
+    z-index: 3;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    left: var(--space-4);
+    width: fit-content;
+    max-width: min(680px, calc(100% - 2rem));
+    margin: 0 auto;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid rgb(255 255 255 / 18%);
+    border-radius: var(--radius-md);
+    color: #fff;
+    background: rgb(11 18 32 / 88%);
+    font-weight: var(--font-weight-semibold);
+    text-align: center;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 20%);
+}
+
+.live-attendance-sidebar {
+    display: grid;
+    grid-template-rows: auto auto minmax(180px, 1fr) auto auto;
+    gap: var(--space-2);
+    min-width: 0;
+    min-height: clamp(480px, calc(100vh - 285px), 740px);
+}
+
+.live-last-result {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+    min-height: 88px;
+    padding: var(--space-3);
+    border-inline-start: 4px solid var(--color-border-strong);
+}
+
+.live-last-result.is-present {
+    border-inline-start-color: var(--attendance-present);
+}
+
+.live-last-result.is-late,
+.live-last-result.is-warning {
+    border-inline-start-color: var(--attendance-late);
+}
+
+.live-last-result.is-error {
+    border-inline-start-color: var(--color-danger, #dc2626);
+}
+
+.live-last-result.is-already {
+    border-inline-start-color: var(--color-primary);
+}
+
+.live-last-avatar,
+.live-last-photo {
+    display: grid;
+    width: 64px;
+    height: 70px;
+    flex: 0 0 64px;
+    place-items: center;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    color: var(--color-primary-strong);
+    background: var(--color-primary-soft);
+    font-weight: var(--font-weight-bold);
+    object-fit: cover;
+}
+
+.live-last-copy {
+    display: grid;
+    min-width: 0;
+    gap: 4px;
+}
+
+.live-last-copy > strong,
+.live-last-copy > p {
+    overflow-wrap: anywhere;
+}
+
+.live-last-copy > p {
+    margin: 0;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+}
+
+.live-result-badge {
+    width: fit-content;
+    padding: 2px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-pill);
+    color: var(--color-text-muted);
+    background: var(--color-surface-subtle);
+    font-size: var(--font-size-xs);
+}
+
+.is-present .live-result-badge {
+    border-color: var(--attendance-present-border);
+    color: var(--attendance-present-strong);
+    background: var(--attendance-present-soft);
+}
+
+.is-late .live-result-badge,
+.is-warning .live-result-badge {
+    border-color: var(--attendance-late-border);
+    color: var(--attendance-late-strong);
+    background: var(--attendance-late-soft);
+}
+
+.is-already .live-result-badge {
+    border-color: var(--color-border-strong);
+    color: var(--color-primary-strong);
+    background: var(--color-primary-soft);
+}
+
+.live-result-link {
+    width: fit-content;
+    color: var(--color-primary);
+    font-size: var(--font-size-sm);
+}
+
+.live-attendance-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-2);
+}
+
+.live-attendance-stats > article {
+    display: grid;
+    min-width: 0;
+    gap: 2px;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+.live-attendance-stats strong {
+    font-size: var(--font-size-xl);
+    line-height: 1.1;
+}
+
+.live-attendance-stats span {
+    overflow: hidden;
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.live-attendance-stats .is-present strong,
+.live-recent-status.status-P {
+    color: var(--attendance-present-strong);
+}
+
+.live-attendance-stats .is-late strong,
+.live-recent-status.status-T {
+    color: var(--attendance-late-strong);
+}
+
+.live-attendance-stats .is-unknown strong {
+    color: var(--color-warning);
+}
+
+.live-attendance-stats .is-rate strong {
+    color: var(--color-primary);
+}
+
+.live-recent-card {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    padding: var(--space-2);
+}
+
+.live-recent-card .card-title {
+    margin: 0 0 var(--space-2);
+    font-size: var(--font-size-base);
+}
+
+.live-recent-table-wrap {
+    min-height: 0;
+    overflow: auto;
+}
+
+.live-recent-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+    font-size: var(--font-size-sm);
+}
+
+.live-recent-table th:first-child,
+.live-recent-table td:first-child {
+    width: 58%;
+}
+
+.live-recent-table th:nth-child(2),
+.live-recent-table td:nth-child(2) {
+    width: 17%;
+}
+
+.live-recent-table th:last-child,
+.live-recent-table td:last-child {
+    width: 25%;
+}
+
+.live-recent-table th,
+.live-recent-table td {
+    padding: 7px var(--space-2);
+}
+
+.live-recent-name {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+}
+
+.live-recent-copy {
+    display: grid;
+    min-width: 0;
+}
+
+.live-recent-copy strong,
+.live-recent-copy small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.live-recent-copy small {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+}
+
+.live-recent-avatar {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+    color: var(--color-primary-strong);
+    background: var(--color-primary-soft);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+}
+
+.live-recent-avatar .student-photo-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.live-recent-status {
+    font-weight: var(--font-weight-semibold);
+}
+
+.live-recent-empty {
+    color: var(--color-text-muted);
+    text-align: center;
+}
+
+.live-attendance-actions > .button {
+    flex: 1 1 150px;
+    justify-content: center;
+}
+
+.live-close-session {
+    width: 100%;
+}
+
+.attendance-legacy-methods {
+    margin-top: var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+}
+
+.attendance-legacy-methods > summary {
+    padding: var(--space-3) var(--space-4);
+    color: var(--color-primary);
+    cursor: pointer;
+    font-weight: var(--font-weight-semibold);
+}
+
+.attendance-legacy-methods[open] > summary {
+    border-bottom: 1px solid var(--color-border);
+}
+
+.attendance-legacy-methods > .attendance-counters,
+.attendance-legacy-methods > .page-card {
+    margin: var(--space-3);
+}
+
+@media (max-width: 1180px) {
+    .take-attendance-page .attendance-setup {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .take-attendance-page .attendance-setup > a {
+        grid-column: 1 / -1;
+        justify-self: start;
+    }
+
+    .live-attendance-console {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .live-camera-stage {
+        height: clamp(360px, 60vh, 680px);
+    }
+
+    .live-attendance-sidebar {
+        min-height: auto;
+        grid-template-rows: auto auto auto auto auto;
+    }
+
+    .live-recent-table-wrap {
+        max-height: 300px;
+    }
+}
+
+@media (max-width: 680px) {
+    .take-attendance-page {
+        padding: var(--space-3);
+    }
+
+    .take-attendance-page .attendance-setup {
+        grid-template-columns: minmax(0, 1fr);
+        align-items: stretch;
+    }
+
+    .take-attendance-page .attendance-setup > a {
+        justify-self: stretch;
+        justify-content: center;
+    }
+
+    .live-camera-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .live-camera-actions .button {
+        flex: 1 1 130px;
+        justify-content: center;
+    }
+
+    .live-camera-picker .camera-picker {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .live-camera-picker .camera-picker-select-label {
+        grid-row: auto;
+        align-items: stretch;
+        flex-direction: column;
+        gap: var(--space-2);
+    }
+
+    .live-camera-stage {
+        height: 52vh;
+        min-height: 300px;
+    }
+
+    .live-attendance-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

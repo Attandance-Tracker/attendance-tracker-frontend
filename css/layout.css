@@ -301,6 +301,13 @@
     display: none;
 }
 
+@media (min-width: 761px) {
+    .sidebar .mobile-primary-nav,
+    .sidebar .mobile-overflow-menu {
+        display: none !important;
+    }
+}
+
 @media (max-width: 760px) {
     .app-main {
         margin-left: 0;

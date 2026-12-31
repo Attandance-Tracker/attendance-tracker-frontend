@@ -28,9 +28,12 @@
                     <div class="attendance-setup-header">
                         <div>
                             <h2 class="card-title" data-i18n="sessionSetup">Session setup</h2>
-                            <p class="card-description" data-i18n="sessionSetupHelp">Choose an open session or schedule and start a new one.</p>
+                            <p class="card-description" data-i18n="sessionSetupHelp">Choose a session to take attendance.</p>
                         </div>
-                        <button class="button button-secondary" id="reload-sessions" type="button" data-i18n="refresh">Refresh</button>
+                        <div class="attendance-setup-actions">
+                            <a class="button button-secondary" href="./session-class.html" data-i18n="navAttendanceSessionClass">Session Class</a>
+                            <button class="button button-secondary" id="reload-sessions" type="button" data-i18n="refresh">Refresh</button>
+                        </div>
                     </div>
                     <div class="attendance-setup-grid">
                         <label class="field-label" for="class-select"><span data-i18n="className">Class</span>
@@ -40,29 +43,6 @@
                             <select id="session-select"><option value="" data-i18n="selectSession">Select a session</option></select>
                         </label>
                     </div>
-                    <details class="attendance-new-session-details">
-                        <summary data-i18n="newSession">New session...</summary>
-                        <form id="new-session-form" class="attendance-new-session">
-                        <label class="field-label" for="session-start"><span data-i18n="startDateTime">Start date and time</span>
-                            <input id="session-start" name="start_time" type="datetime-local" required>
-                        </label>
-                        <label class="field-label" for="session-end"><span data-i18n="endDateTime">End date and time</span>
-                            <input id="session-end" name="end_time" type="datetime-local" required>
-                        </label>
-                        <label class="field-label" for="late-minutes"><span data-i18n="lateAfterMinutes">Late after (minutes)</span>
-                            <input id="late-minutes" name="late_after_minutes" type="number" min="0" max="240" value="10" required>
-                        </label>
-                        <fieldset class="method-options">
-                            <legend data-i18n="enabledMethods">Enabled methods</legend>
-                            <label><input type="checkbox" name="method" value="manual" checked> <span data-i18n="manual">Manual</span></label>
-                            <label><input type="checkbox" name="method" value="code"> <span data-i18n="code">Code</span></label>
-                            <label><input type="checkbox" name="method" value="qr"> <span data-i18n="qr">QR</span></label>
-                            <label><input type="checkbox" name="method" value="face"> <span data-i18n="faceMethod">Face</span></label>
-                        </fieldset>
-                        <label class="choice geofence-choice"><input id="require-geofence" type="checkbox"> <span data-i18n="requireGeofence">Require school location</span></label>
-                        <button class="button attendance-create-button" id="create-start-session" type="submit" data-i18n="createStartSession">Create and start session</button>
-                        </form>
-                    </details>
                     <div class="attendance-active-session" id="active-session-summary" hidden></div>
                     <a class="button button-secondary" href="./kiosk.html" data-i18n="openFaceKiosk">Open face kiosk</a>
                 </section>

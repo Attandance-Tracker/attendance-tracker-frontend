@@ -61,11 +61,10 @@ frames are discarded. Photos are read through permission-checked authenticated
 API routes; missing or unreadable photos show initials. The Face data detail
 panel has separate Update photo and Remove photo actions.
 
-As admin, open **Face data** to enroll students after consent, then use
-**Face calibration** with test photos labeled to enrolled students. Test photo
-pixels stay in the browser; the calibration request contains embeddings and
-the server returns scores only. Settings exposes both the cosine threshold and
-the best-versus-second-best margin.
+As admin, open **Face data** to enroll students after consent. Settings exposes
+the cosine threshold and the best-versus-second-best margin. The backend keeps
+its face-calibration API for labeled test samples; the frontend does not include
+a calibration page.
 
 Face matching needs enrollment samples captured with the same Human FaceRes
 model. Existing face-api.js samples are marked `Re-enroll required`. A
@@ -87,8 +86,8 @@ are local, but camera access still requires `localhost` or HTTPS.
 | Users | `GET/POST /users`, `PUT/PATCH /users/:id`, `POST /users/import` | Account management and CSV import |
 | Classes and groups | `GET/POST /classes`, `PATCH/DELETE /classes/:id`, roster endpoints, `/enrollments` | Class schedules, enrollment, CSV import |
 | Take attendance and kiosk | `/sessions`, `/attendance/manual`, session code/QR endpoints, `/attendance/check-in/student-qr` | Session roster, marks, rotating codes and QR check-in |
-| Student check-in | `GET /sessions`, `/attendance/student-qr`, code/QR check-in, `/attendance/check-in/face` | Student-linked attendance and location checks when required |
-| Face data and calibration | `/face/summary`, `/face/roster`, `/face/status`, `/face/register`, `/face/calibrate`, `/attendance/check-in/face`, `/attendance/check-in/face/manual-confirm` | Consented enrollment, score calibration, live check-in, and audited staff confirmation |
+| Student check-in | `GET /sessions`, `/attendance/student-qr`, code/QR check-in | Student-linked attendance and location checks when required; student accounts cannot use face check-in |
+| Face data and calibration | Staff-only: `/face/summary`, `/face/roster`, `/face/status`, `/face/register`, `/face/calibrate`, `/attendance/check-in/face`, `/attendance/check-in/face/manual-confirm` | Consented enrollment, score calibration, staff-run classroom face check-in, and audited staff confirmation |
 | Reports and CSV download | `/reports`, `/reports/student/:id`, `/attendance`, `/reports/export` | Filtered summaries, history, and CSV |
 | Leave requests | `/leave`, `/leave/:id/attachment`, `/leave/:id/:decision` | Student requests, protected attachments, staff review |
 | Settings and holidays | `GET/PUT /settings`, `/settings/holidays` | School rules, geofence, logo, and holiday calendar |
@@ -110,8 +109,9 @@ require a configured location and radius in Settings.
    student account.
 2. As admin, create teacher/student accounts and classes. Open a class roster,
    enroll students, and verify the counts and CSV import results.
-3. Create a session with manual, code, QR, or face enabled. Mark attendance,
-   scan a student ID QR, and verify a student can check in only while enrolled.
+3. Create a session with manual, code, QR, or face enabled. Students check in
+   with their class code or QR; staff can use the face kiosk for face-enabled
+   sessions. Verify each student can check in only while enrolled.
 4. Configure a geofence in Settings, create a session requiring it, and try a
    check-in both inside and outside its radius.
 5. Submit a student leave request and review it as an authorized staff member.
@@ -132,7 +132,6 @@ a certified anti-spoofing system.
 
 ### Face attendance manual test table
 
-<<<<<<< HEAD
 | Check | Expected result |
 | --- | --- |
 | Enroll two students with consent and varied samples. Optionally grant the separate photo consent. | Both show Enrolled. Only consented display thumbnails (maximum 256 by 256 pixels and 50 KB) are stored. |
@@ -143,7 +142,6 @@ a certified anti-spoofing system.
 | Scan after the session's late cutoff. | Attendance is marked Late. |
 | Close the session with students still waiting. | They become Absent or Excused when an approved leave applies. |
 | Compare reports and dashboard after closing. | Their session totals and student statuses agree. |
-=======
 The Leave Requests page supports private PDF/JPEG/PNG attachments up to 5 MB.
 The Notifications page refreshes unread counts every 30 seconds.
 
@@ -192,4 +190,3 @@ header, so authenticated responses are not stored offline.
 7. As kiosk operator, test a face-enabled session, unknown face, duplicate
    check-in, location enforcement, and exit PIN.
 8. Confirm API requests are not served from the service-worker cache; use
->>>>>>> ac30df856360ea2a3c0ec691d42bc856251a825e

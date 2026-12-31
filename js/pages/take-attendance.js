@@ -5,6 +5,7 @@ import { setLocale, translate } from "../core/i18n.js";
 import { showToast } from "../core/toast.js";
 import { listCameras } from "../core/camera.js";
 import { createCameraPanel } from "../components/cameraPanel.js";
+import { readQrPurpose } from "../core/qr-token.js";
 import { loadHumanFaceModels, scanFaceForAttendance } from "../core/face-checkin.js";
 import { startFaceCamera, stopFaceCamera, waitForVideoReady } from "../core/face-camera.js";
 import { getStudentInitials, hydrateStudentAvatar, hydrateStudentPhoto } from "../core/studentPhotos.js";
@@ -23,7 +24,7 @@ let reasonResolver = null;
 let loading = false;
 let qrRefreshing = false;
 let studentScanInProgress = false;
-let editingSessionId = null;
+let lastStudentQrToken = "";
 let studentQrCameraPanel = null;
 let attendanceFaceCameraPanel = null;
 let attendanceFaceStream = null;
@@ -35,6 +36,14 @@ let lastFaceResultAt = 0;
 let lastFaceErrorCode = "";
 let lastFaceErrorAt = 0;
 let attendanceFaceStopMessage = "";
+
+const qrScannerConfig = {
+    fps: 10,
+    qrbox: (viewfinderWidth, viewfinderHeight) => {
+        const size = Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.82);
+        return { width: size, height: size };
+    }
+};
 
 function t(key) {
     return translate(key);
@@ -56,11 +65,6 @@ function clearTimers() {
     refreshTimer = null;
     codeTimer = null;
     qrTimer = null;
-}
-
-function formatLocalInput(date) {
-    const shifted = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-    return shifted.toISOString().slice(0, 16);
 }
 
 function showPageError(error) {
@@ -120,6 +124,15 @@ async function loadSetup() {
             document.getElementById("session-select").value = requestedSession.id;
             await loadSessionDetails(requestedSession.id);
             if (requestedSession.status === "open") startLiveRefresh();
+        }
+        const params = new URLSearchParams(window.location.search);
+        if (params.has("started")) showToast(t("sessionStarted"), "success");
+        else if (params.has("updated")) showToast(t("sessionUpdated"), "success");
+        if (params.has("started") || params.has("updated")) {
+            params.delete("started");
+            params.delete("updated");
+            const query = params.toString();
+            window.history.replaceState({}, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
         }
         if (currentSession && !sessions.some((item) => String(item.id) === String(currentSession.id))) {
             await stopLiveFaceAttendance();
@@ -300,7 +313,11 @@ function showFaceScanFailure(error) {
     } else if (noFaces) {
         registration = { href: "./face-scan.html", label: "Open face data" };
     } else if (outsideWindow) {
-        registration = { href: "#attendance-new-session-details", label: "Start a new session", action: "new-session" };
+        registration = {
+            href: `./session-class.html?class_id=${encodeURIComponent(currentSession?.class_id || "")}&face=1`,
+            label: t("sessionClassTitle"),
+            action: "new-session"
+        };
     }
     const tone = noMatch || outsideWindow || sessionUnavailable ? "error" : noFaces ? "warning" : "uncertain";
     let status = "Try again";
@@ -546,11 +563,11 @@ function renderCurrentSession() {
     document.getElementById("selected-session-meta").textContent =
         `${new Date(currentSession.start_time).toLocaleString()} – ${new Date(currentSession.end_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
     summary.replaceChildren();
+    summary.classList.remove("is-expired");
     if (currentSession.status === "scheduled") {
         const message = makeElement("span", t("sessionScheduledHelp"));
-        const edit = makeElement("button", t("editSession"), "button button-secondary");
-        edit.type = "button";
-        edit.addEventListener("click", () => beginEditSession());
+        const edit = makeElement("a", t("editSession"), "button button-secondary");
+        edit.href = `./session-class.html?edit_session_id=${encodeURIComponent(currentSession.id)}`;
         const start = makeElement("button", t("startSession"), "button");
         start.type = "button";
         start.addEventListener("click", () => startSelectedSession());
@@ -559,7 +576,14 @@ function renderCurrentSession() {
     } else {
         summary.append(makeElement("span", t("sessionOpen")));
         document.getElementById("close-session").disabled = false;
+        if (currentSession.is_before_end === false) {
+            summary.classList.add("is-expired");
+            summary.append(makeElement("span", t("sessionWindowEndedHelp"), "attendance-session-expired"));
+        } else {
+            summary.classList.remove("is-expired");
+        }
     }
+    if (currentSession.status === "scheduled") summary.classList.remove("is-expired");
     const isOpen = currentSession.status === "open";
     const enabled = new Set(currentSession.methods_enabled || []);
     const liveConsole = document.getElementById("live-attendance-console");
@@ -584,21 +608,6 @@ function renderCurrentSession() {
     const firstEnabled = document.querySelector(".attendance-tabs [data-method]:not([hidden])");
     if (firstEnabled) activateTab(firstEnabled.dataset.method);
     else activateTab("manual");
-}
-
-function beginEditSession() {
-    if (!currentSession || currentSession.status !== "scheduled") return;
-    editingSessionId = currentSession.id;
-    document.getElementById("class-select").value = currentSession.class_id;
-    document.getElementById("session-start").value = formatLocalInput(new Date(currentSession.start_time));
-    document.getElementById("session-end").value = formatLocalInput(new Date(currentSession.end_time));
-    document.getElementById("late-minutes").value = currentSession.late_after_minutes;
-    document.querySelectorAll('input[name="method"]').forEach((input) => {
-        input.checked = currentSession.methods_enabled.includes(input.value);
-    });
-    document.getElementById("require-geofence").checked = currentSession.require_geofence;
-    document.getElementById("create-start-session").textContent = t("updateSession");
-    document.getElementById("new-session-form").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 
 function initializeDrafts(detail) {
@@ -811,9 +820,9 @@ function drawQr(token) {
     }
     new window.QRCode(target, {
         text: token,
-        width: 240,
-        height: 240,
-        correctLevel: window.QRCode.CorrectLevel.M
+        width: 320,
+        height: 320,
+        correctLevel: window.QRCode.CorrectLevel.L
     });
     target.dataset.active = "true";
 }
@@ -863,19 +872,45 @@ async function stopScanner() {
         activeScanner = null;
     }
     studentScanInProgress = false;
+    lastStudentQrToken = "";
+    const button = document.getElementById("start-student-scanner");
+    if (button) button.textContent = t("startScanner");
     studentQrCameraPanel?.setInactive();
 }
 
 async function markStudentQr(token) {
-    if (studentScanInProgress) return;
+    if (studentScanInProgress || token === lastStudentQrToken) return;
+    lastStudentQrToken = token;
+    if (readQrPurpose(token) === "session-qr") {
+        const message = t("qrClassCodeUseStudent");
+        document.getElementById("scanner-message").textContent = message;
+        showToast(message, "warning");
+        return;
+    }
+    if (readQrPurpose(token) !== "student-kiosk-qr") {
+        const message = t("qrCodeNotRecognized");
+        document.getElementById("scanner-message").textContent = message;
+        showToast(message, "warning");
+        return;
+    }
     studentScanInProgress = true;
     try {
         const location = await getLocationIfRequired();
-        await apiRequest("/attendance/check-in/student-qr", {
+        const response = await apiRequest("/attendance/check-in/student-qr", {
             method: "POST",
             body: JSON.stringify({ session_id: currentSession.id, token, ...(location || {}) })
         });
-        showToast(t("attendanceSaved"), "success");
+        const result = response.data;
+        const studentName = result.student?.full_name || t("student");
+        if (result.alreadyCheckedIn) {
+            showToast(`${studentName}: ${t("alreadyCheckedIn")}.`, "info");
+        } else {
+            const late = ["T", "Late"].includes(result.record?.status);
+            showToast(`${studentName}: ${late ? t("checkedInLate") : t("checkedInPresent")}`, "success");
+        }
+        document.getElementById("scanner-message").textContent = result.alreadyCheckedIn
+            ? `${studentName}: ${t("alreadyCheckedIn")}.`
+            : `${studentName}: ${t("attendanceSaved")}`;
         await stopScanner();
         await loadSessionDetails(currentSession.id);
     } catch (error) {
@@ -901,14 +936,17 @@ async function startStudentScannerWithCamera(camera) {
         return;
     }
     try {
-        activeScanner = new window.Html5Qrcode("student-qr-reader");
+        activeScanner = new window.Html5Qrcode("student-qr-reader", {
+            formatsToSupport: [window.Html5QrcodeSupportedFormats.QR_CODE]
+        });
         await activeScanner.start(
             camera.deviceId,
-            { fps: 8, qrbox: { width: 230, height: 230 } },
+            qrScannerConfig,
             markStudentQr,
             () => {}
         );
         studentQrCameraPanel.setActive(camera);
+        document.getElementById("start-student-scanner").textContent = t("stopScanner");
         message.textContent = t("cameraReady");
     } catch (error) {
         activeScanner?.clear();
@@ -919,7 +957,11 @@ async function startStudentScannerWithCamera(camera) {
 }
 
 async function startStudentScanner() {
-    if (activeScanner) return;
+    if (activeScanner) {
+        await stopScanner();
+        document.getElementById("scanner-message").textContent = t("scannerStopped");
+        return;
+    }
     try {
         await studentQrCameraPanel.refresh();
         const camera = studentQrCameraPanel.selectedCamera();
@@ -934,65 +976,6 @@ async function switchStudentQrCamera(camera, { restart }) {
     if (!restart) return;
     await stopScanner();
     await startStudentScannerWithCamera(camera);
-}
-
-async function createAndStartSession(event) {
-    event.preventDefault();
-    const classId = document.getElementById("class-select").value;
-    if (!classId) {
-        showToast(t("selectClassFirst"), "error");
-        return;
-    }
-    const methods = [...document.querySelectorAll('input[name="method"]:checked')].map((input) => input.value);
-    if (!methods.length) {
-        showToast(t("selectMethod"), "error");
-        return;
-    }
-    const startValue = document.getElementById("session-start").value;
-    const endValue = document.getElementById("session-end").value;
-    if (!startValue || !endValue || new Date(endValue) <= new Date(startValue)) {
-        showToast(t("sessionTimeOrder"), "error");
-        return;
-    }
-    const button = document.getElementById("create-start-session");
-    button.disabled = true;
-    try {
-        const sessionInput = {
-            start_time: new Date(startValue).toISOString(),
-            end_time: new Date(endValue).toISOString(),
-            late_after_minutes: Number(document.getElementById("late-minutes").value),
-            methods_enabled: methods,
-            require_geofence: document.getElementById("require-geofence").checked
-        };
-        if (editingSessionId) {
-            await apiRequest(`/sessions/${editingSessionId}`, {
-                method: "PATCH",
-                body: JSON.stringify(sessionInput)
-            });
-            const editedId = editingSessionId;
-            editingSessionId = null;
-            document.getElementById("create-start-session").textContent = t("createStartSession");
-            showToast(t("sessionUpdated"), "success");
-            await loadSetup();
-            document.getElementById("session-select").value = editedId;
-            await loadSessionDetails(editedId);
-            return;
-        }
-        const created = await apiRequest("/sessions", {
-            method: "POST",
-            body: JSON.stringify({ class_id: classId, ...sessionInput })
-        });
-        await apiRequest(`/sessions/${created.data.id}/start`, { method: "POST", body: JSON.stringify({}) });
-        showToast(t("sessionStarted"), "success");
-        await loadSetup();
-        document.getElementById("session-select").value = created.data.id;
-        await loadSessionDetails(created.data.id);
-        startLiveRefresh();
-    } catch (error) {
-        showToast(error.message, "error");
-    } finally {
-        button.disabled = false;
-    }
 }
 
 async function closeCurrentSession() {
@@ -1026,11 +1009,6 @@ function init() {
         facingMode: "user",
         onChange: switchAttendanceFaceCamera
     });
-    const now = new Date();
-    const end = new Date(now.getTime() + 60 * 60_000);
-    document.getElementById("session-start").value = formatLocalInput(now);
-    document.getElementById("session-end").value = formatLocalInput(end);
-    document.getElementById("new-session-form").addEventListener("submit", createAndStartSession);
     document.getElementById("class-select").addEventListener("change", async () => {
         renderSessionOptions();
         if (currentSession && String(currentSession.class_id) !== document.getElementById("class-select").value) {
@@ -1094,15 +1072,7 @@ function init() {
                 return;
             }
         }
-        const details = document.querySelector(".attendance-new-session-details");
-        details.open = true;
-        if (expiredSession?.class_id) document.getElementById("class-select").value = expiredSession.class_id;
-        renderSessionOptions();
-        const now = new Date();
-        document.getElementById("session-start").value = formatLocalInput(now);
-        document.getElementById("session-end").value = formatLocalInput(new Date(now.getTime() + 60 * 60_000));
-        document.querySelector('input[name="method"][value="face"]').checked = true;
-        details.scrollIntoView({ behavior: "smooth", block: "center" });
+        window.location.assign(link.href);
     });
     document.getElementById("generate-code").addEventListener("click", generateCode);
     document.getElementById("copy-code").addEventListener("click", async () => {

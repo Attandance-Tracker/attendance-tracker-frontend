@@ -42,6 +42,8 @@ function normalizeStudentSummary(student) {
         ...student,
         student_code: student.student_id,
         gender: student.gender || null,
+        class_names: Array.isArray(student.class_names) ? student.class_names.join(", ") : (student.class_names || ""),
+        attendance_methods: Array.isArray(student.attendance_methods) ? student.attendance_methods : [],
         excused: Number(student.excused) || 0,
         rate: Number(student.total) ? Number(student.attendance_rate) : null
     };
@@ -83,6 +85,16 @@ function rateCell(rate) {
     return cell;
 }
 
+function methodLabel(method) {
+    return ({
+        manual: t("manual"),
+        code: t("code"),
+        qr: t("qr"),
+        face: t("faceMethod"),
+        face_manual_confirm: t("faceManualConfirm")
+    })[method] || method || t("notAvailable");
+}
+
 function renderSummary(rows) {
     const body = byId("summary-table-body");
     body.replaceChildren();
@@ -104,6 +116,10 @@ function renderSummary(rows) {
             node("td", code),
             node("td", student.full_name),
             node("td", student.gender || t("notAvailable")),
+            node("td", student.class_names || t("notAvailable")),
+            node("td", student.attendance_methods.length
+                ? [...new Set(student.attendance_methods)].map(methodLabel).join(", ")
+                : t("notAvailable")),
             node("td", String(student.present)),
             node("td", String(student.late)),
             node("td", String(student.absent)),
@@ -188,8 +204,8 @@ async function loadStudentDetails(studentId, name) {
             history.append(makeHistoryRow({
                 date: item.attendance_date,
                 status: ({ Present: "P", Late: "T", Absent: "U", Excused: "E" })[item.status] || item.status,
-                class_name: "",
-                method: ""
+                class_name: item.class_name,
+                method: item.method
             }));
         }
         byId("student-report-dialog").showModal();
@@ -201,12 +217,13 @@ async function loadStudentDetails(studentId, name) {
 }
 
 function makeHistoryRow(item) {
+    const method = methodLabel(item.method);
     const row = node("tr");
     row.append(
         node("td", item.date),
         node("td", item.class_name || t("notAvailable")),
         node("td", `${item.status} · ${t(({ P: "present", T: "late", U: "absent", E: "excused" })[item.status])}`),
-        node("td", item.method || t("notAvailable"))
+        node("td", method)
     );
     return row;
 }
@@ -304,6 +321,8 @@ function summaryExportRows(items, totals) {
             [t("studentCode")]: item.student_code || item.id,
             [t("student")]: item.full_name,
             [t("gender")]: item.gender || "",
+            [t("className")]: item.class_names || "",
+            [t("attendanceMethod")]: item.attendance_methods.map(methodLabel).join(", "),
             [t("present")]: item.present,
             [t("late")]: item.late,
             [t("absent")]: item.absent,
@@ -315,6 +334,8 @@ function summaryExportRows(items, totals) {
             [t("studentCode")]: "",
             [t("student")]: t("total"),
             [t("gender")]: "",
+            [t("className")]: "",
+            [t("attendanceMethod")]: "",
             [t("present")]: totals.present,
             [t("late")]: totals.late,
             [t("absent")]: totals.absent,

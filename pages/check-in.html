@@ -35,28 +35,13 @@
                             <button class="button" type="submit" data-i18n="checkInWithCode">Check in with code</button>
                         </form>
                         <div class="student-qr-scanner">
+                            <p class="field-hint" data-i18n="studentQrScanHelp">Scan the rotating class QR shown by your teacher here. Show your own student QR card to the teacher for scanning.</p>
                             <button class="button button-secondary" id="start-class-qr-scanner" type="button" data-i18n="scanClassQr">Scan class QR</button>
                             <div id="class-qr-camera-picker"></div>
                             <div class="qr-reader" id="class-qr-reader"></div>
                             <div id="class-qr-camera-name"></div>
                             <p id="class-qr-message" class="field-hint" aria-live="polite"></p>
                         </div>
-                        <section class="face-checkin">
-                            <h2 class="card-title" data-i18n="faceCheckInTitle">Face check-in</h2>
-                            <p id="student-face-status" class="field-hint" data-i18n="faceCheckInHelp">Use face check-in only if you have registered your face data and the selected session enables it.</p>
-                            <div id="student-face-camera-picker"></div>
-                            <video id="student-face-video" class="face-video" autoplay muted playsinline aria-label="Camera preview"></video>
-                            <p id="student-face-prompt" class="field-hint" role="status" aria-live="polite"></p>
-                            <section id="student-face-debug" class="face-debug-panel" hidden aria-label="Face check-in diagnostics">
-                                <h3>Face check-in diagnostics</h3>
-                                <ol data-face-debug-list></ol>
-                            </section>
-                            <div class="workflow-actions">
-                                <button class="button button-secondary" id="start-face-check-in" type="button" data-i18n="faceCheckInButton">Check in with face</button>
-                                <a class="button button-quiet" href="./face-scan.html" data-i18n="faceRegisterLink">Manage my face data</a>
-                            </div>
-                            <p class="face-disclaimer" data-i18n="faceLivenessDisclaimer">Basic blink/head-turn prompts reduce casual spoofing but are not security-grade anti-spoofing.</p>
-                        </section>
                         <div class="check-in-result" id="student-check-in-result" hidden role="status">
                             <span id="student-check-in-initials" class="attendance-result-avatar" aria-hidden="true"></span>
                             <img id="student-check-in-photo" alt="" hidden>

@@ -105,11 +105,21 @@
                     <select id="user-role" name="role" required>
                         <option value="student">Student</option>
                         <option value="teacher">Teacher</option>
+                        <option value="admin" data-i18n="usersRoleAdmin" hidden>Admin</option>
                     </select>
                 </label>
-                <label class="field-label" for="user-student-code"><span data-i18n="usersStudentCode">Student code</span>
-                    <input id="user-student-code" name="student_code" type="text" maxlength="50" autocomplete="off">
-                </label>
+                <div class="field-label">
+                    <label for="user-student-code" data-i18n="usersStudentCode">Student code</label>
+                    <div class="user-student-code-control">
+                        <input id="user-student-code" name="student_code" type="text" maxlength="50" autocomplete="off">
+                        <button class="button button-secondary" id="select-user-student" type="button" data-i18n="usersSelectStudent">Select student</button>
+                    </div>
+                    <select id="user-student-picker" aria-label="Choose an existing student" hidden>
+                        <option value="" data-i18n="usersChooseStudent">Choose a student...</option>
+                    </select>
+                    <small class="text-muted" data-i18n="usersStudentCodeHelp">Required for students. For staff, enter a code to link an existing student record or create one.</small>
+                    <small class="text-muted" id="user-student-picker-feedback" role="status" aria-live="polite" hidden></small>
+                </div>
                 <label class="field-label" for="user-gender"><span data-i18n="usersGender">Gender</span>
                     <select id="user-gender" name="gender">
                         <option value="">Not set</option>
@@ -178,6 +188,7 @@
     </dialog>
 
     <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script src="https://unpkg.com/boxicons@2.1.4/dist/boxicons.js"></script>
     <script type="module" src="../js/pages/users.js"></script>
 </body>
 </html>

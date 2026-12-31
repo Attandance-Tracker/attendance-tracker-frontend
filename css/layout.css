@@ -104,6 +104,92 @@
     font-weight: var(--font-weight-semibold);
 }
 
+.sidebar-menu-group {
+    min-width: 0;
+}
+
+.sidebar-menu-trigger {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    color: rgb(255 255 255 / 78%);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    list-style: none;
+    transition: color var(--duration-normal) var(--ease-standard), background-color var(--duration-normal) var(--ease-standard);
+}
+
+.sidebar-menu-trigger::-webkit-details-marker {
+    display: none;
+}
+
+.sidebar-menu-trigger:hover,
+.sidebar-menu-trigger:focus-visible,
+.sidebar-menu-group[open] > .sidebar-menu-trigger {
+    color: #ffffff;
+    background: rgb(56 189 248 / 16%);
+}
+
+.sidebar-menu-trigger:focus-visible {
+    outline: 2px solid #7dd3fc;
+    outline-offset: 2px;
+}
+
+.sidebar-menu-title {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.sidebar-menu-chevron {
+    width: 16px;
+    height: 16px;
+    flex: 0 0 auto;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+    transition: transform 160ms ease;
+}
+
+.sidebar-menu-group[open] > .sidebar-menu-trigger .sidebar-menu-chevron {
+    transform: rotate(180deg);
+}
+
+.sidebar-subnav {
+    display: grid;
+    gap: 2px;
+    margin: 2px 0 5px 20px;
+    padding: 3px 0 3px 14px;
+    border-left: 1px solid rgb(255 255 255 / 20%);
+}
+
+.sidebar nav .sidebar-subnav-link {
+    min-height: 36px;
+    padding: 0.5rem 0.7rem;
+    border-radius: 8px;
+    color: rgb(255 255 255 / 68%);
+    font-size: var(--font-size-sm);
+}
+
+.sidebar nav .sidebar-subnav-link:hover,
+.sidebar nav .sidebar-subnav-link:focus-visible,
+.sidebar nav .sidebar-subnav-link[aria-current="page"] {
+    color: #ffffff;
+    background: rgb(255 255 255 / 10%);
+    box-shadow: none;
+}
+
+.sidebar nav .sidebar-subnav-link[aria-current="page"] {
+    color: #ffffff;
+    font-weight: var(--font-weight-semibold);
+}
+
 .page-content {
     transition: opacity var(--duration-normal) var(--ease-standard),
         transform var(--duration-normal) var(--ease-standard);
@@ -427,6 +513,21 @@
         padding: 0.5rem 0.65rem;
         font-size: 0.82rem;
         white-space: nowrap;
+    }
+
+    .sidebar-menu-group {
+        flex: 0 0 auto;
+    }
+
+    .sidebar-menu-trigger {
+        min-height: 40px;
+        padding: 0.5rem 0.65rem;
+        white-space: nowrap;
+    }
+
+    .sidebar-subnav {
+        margin-left: 12px;
+        padding-left: 9px;
     }
 
     .app-main {

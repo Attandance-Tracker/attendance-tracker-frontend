@@ -105,6 +105,10 @@ async function navigateWithoutReload(url, { push = true, force = false } = {}) {
             moduleUrl.searchParams.set("spa", String(Date.now()));
             await import(moduleUrl.href);
         }
+        if (targetUrl.hash) {
+            const targetId = decodeURIComponent(targetUrl.hash.slice(1));
+            document.getElementById(targetId)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
     } catch (error) {
         console.error("SPA navigation failed:", error);
         window.location.assign(typeof url === "string" ? url : url.href);

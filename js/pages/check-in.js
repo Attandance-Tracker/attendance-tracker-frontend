@@ -4,28 +4,33 @@ import { normalizeCheckInCode } from "../core/check-in-code.mjs";
 import { initPage } from "../core/page.js";
 import { setLocale, translate } from "../core/i18n.js";
 import { showToast } from "../core/toast.js";
-import { startFaceCamera, stopFaceCamera, waitForVideoReady } from "../core/face-camera.js";
-import { loadHumanFaceModels, scanFaceForAttendance } from "../core/face-checkin.js";
-import { createFaceDebug } from "../core/face-debug.js";
 import { getStudentInitials, hydrateStudentPhoto } from "../core/studentPhotos.js";
 import { listCameras } from "../core/camera.js";
 import { createCameraPanel } from "../components/cameraPanel.js";
+import { readQrPurpose } from "../core/qr-token.js";
 
 let sessions = [];
 let scanner = null;
 let scanInProgress = false;
-let faceCameraStream = null;
 let qrCameraPanel = null;
-let faceCameraPanel = null;
-let faceDebug = null;
 let studentQrTimer = null;
+let lastClassQrToken = "";
+
+const qrScannerConfig = {
+    fps: 10,
+    qrbox: (viewfinderWidth, viewfinderHeight) => {
+        const size = Math.floor(Math.min(viewfinderWidth, viewfinderHeight) * 0.82);
+        return { width: size, height: size };
+    }
+};
 
 function t(key) {
     return translate(key);
 }
 
 function selectedSession() {
-    return sessions.find((session) => session.id === document.getElementById("student-session-select").value);
+    const selectedId = document.getElementById("student-session-select").value;
+    return sessions.find((session) => String(session.id) === String(selectedId));
 }
 
 function getLocationIfRequired(session) {
@@ -48,15 +53,10 @@ function renderSessions() {
         const label = `${session.class?.name || t("className")} · ${new Date(session.start_time).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
         select.append(new Option(label, session.id));
     }
-    if (sessions.some((session) => session.id === previous)) select.value = previous;
+    if (sessions.some((session) => String(session.id) === String(previous))) select.value = previous;
     document.getElementById("student-session-feedback").textContent = sessions.length
         ? ""
         : t("noOpenSessions");
-    const selected = selectedSession();
-    document.getElementById("start-face-check-in").disabled =
-        !selected?.methods_enabled?.includes("face");
-    faceDebug?.set("session", Boolean(selected && selected.status === "open" && selected.methods_enabled?.includes("face")),
-        selected ? `${selected.id} · ${selected.status} · ${selected.methods_enabled?.includes("face") ? "face enabled" : "face disabled"}` : "none selected");
 }
 
 function renderStudentQrCard(data) {
@@ -69,9 +69,9 @@ function renderStudentQrCard(data) {
     if (window.QRCode) {
         new window.QRCode(target, {
             text: data.token,
-            width: 190,
-            height: 190,
-            correctLevel: window.QRCode.CorrectLevel.M
+            width: 300,
+            height: 300,
+            correctLevel: window.QRCode.CorrectLevel.L
         });
     } else {
         const fallback = document.createElement("p");
@@ -92,17 +92,6 @@ async function loadCheckInPage() {
             .filter((session) => session.status === "open");
         renderSessions();
         try {
-            const faceStatus = await apiRequest("/face/status");
-            document.getElementById("student-face-status").textContent = faceStatus.data.registered
-                ? `${t("faceRegistered")}: ${faceStatus.data.sample_count} ${t("faceSamples")}.`
-                : t("faceNotRegistered");
-            faceDebug?.set("roster", faceStatus.data.registered,
-                `enrolled=1 · face data=${faceStatus.data.registered ? faceStatus.data.sample_count : 0}`);
-        } catch (error) {
-            document.getElementById("student-face-status").textContent = error.message;
-            faceDebug?.set("roster", false, error.message);
-        }
-        try {
             const qrResponse = await apiRequest("/attendance/student-qr");
             renderStudentQrCard(qrResponse.data);
         } catch (error) {
@@ -112,98 +101,6 @@ async function loadCheckInPage() {
         errorPanel.hidden = false;
         document.getElementById("student-check-in-error-message").textContent = error.message;
         sessionFeedback.textContent = "";
-    }
-}
-
-async function submitFaceCheckIn() {
-    const session = selectedSession();
-    if (!session) {
-        showToast(t("selectSessionFirst"), "error");
-        return;
-    }
-    if (!session.methods_enabled?.includes("face")) {
-        showToast(t("faceMethodUnavailable"), "error");
-        return;
-    }
-    const button = document.getElementById("start-face-check-in");
-    const video = document.getElementById("student-face-video");
-    const prompt = document.getElementById("student-face-prompt");
-    button.disabled = true;
-    let modelsLoaded = false;
-    try {
-        await stopScanner();
-        prompt.textContent = t("faceLoadingModels");
-        await loadHumanFaceModels((progress) => {
-            prompt.textContent = progress.message;
-        });
-        modelsLoaded = true;
-        faceDebug.set("models", true, "Human face detector, embedding, antispoof and liveness loaded");
-        await faceCameraPanel.refresh();
-        const selected = faceCameraPanel.selectedCamera();
-        if (!selected) throw new Error(t("cameraTestEmpty"));
-        faceCameraStream = await startFaceCamera(video, { deviceId: selected.deviceId, facingMode: "user" });
-        faceCameraPanel.setActive(faceCameraStream);
-        await waitForVideoReady(video);
-        faceDebug.set("video", true, `${video.videoWidth}x${video.videoHeight}`);
-        const result = await scanFaceForAttendance({
-            session,
-            video,
-            mode: "self",
-            getLocation: getLocationIfRequired,
-            onPrompt: (instruction) => { prompt.textContent = instruction; },
-            onStage: (stage, state, details) => faceDebug.set(stage, state, details)
-        });
-        await stopFaceCamera(video, faceCameraStream);
-        faceCameraStream = null;
-        faceCameraPanel.setInactive();
-        if (result.alreadyCheckedIn) {
-            prompt.textContent = t("kioskAlreadyRecorded");
-            showCheckInSuccess({ status: result.status, checked_in_at: result.checked_in_at }, result.student, true);
-        } else {
-            showCheckInSuccess({ status: result.status, checked_in_at: result.checked_in_at }, result.student);
-            prompt.textContent = t("faceCheckInSuccess");
-        }
-    } catch (error) {
-        if (!modelsLoaded) faceDebug.set("models", false, error.message);
-        if (!video.srcObject) faceDebug.set("video", false, error.message);
-        prompt.textContent = error.message;
-        if (!faceDebug.enabled) console.error("[FACE] check-in failed", error);
-        if (error.code === "NO_MATCH") {
-            const result = document.getElementById("student-check-in-result");
-            result.hidden = false;
-            result.className = "check-in-result is-error";
-            document.getElementById("student-check-in-photo").hidden = true;
-            document.getElementById("student-check-in-photo").removeAttribute("src");
-            document.getElementById("student-check-in-initials").hidden = true;
-            document.getElementById("student-check-in-status").textContent = t("faceUnknown");
-            document.getElementById("student-check-in-name").textContent = "";
-            document.getElementById("student-check-in-student-code").textContent = "";
-            document.getElementById("student-check-in-time").textContent = "";
-            document.getElementById("student-check-in-time").removeAttribute("datetime");
-        }
-        faceDebug.set("result", false, `${error.code || "ERROR"} · ${error.message}`);
-        showToast(error.message, "error");
-    } finally {
-        await stopFaceCamera(video, faceCameraStream);
-        faceCameraStream = null;
-        faceCameraPanel.setInactive();
-        button.disabled = !selectedSession()?.methods_enabled?.includes("face");
-    }
-}
-
-async function switchFaceCamera(device, { restart }) {
-    if (!restart) return;
-    try {
-        await stopScanner();
-        faceCameraStream = await startFaceCamera(document.getElementById("student-face-video"), {
-            deviceId: device.deviceId,
-            facingMode: "user"
-        });
-        faceCameraPanel.setActive(faceCameraStream);
-    } catch (error) {
-        faceCameraStream = null;
-        faceCameraPanel.setInactive();
-        showToast(error.message, "error");
     }
 }
 
@@ -281,11 +178,28 @@ async function stopScanner() {
     scanner.clear();
     scanner = null;
     scanInProgress = false;
+    lastClassQrToken = "";
+    const button = document.getElementById("start-class-qr-scanner");
+    if (button) button.textContent = t("scanClassQr");
     qrCameraPanel?.setInactive();
 }
 
 async function checkInFromScannedToken(token) {
-    if (scanInProgress) return;
+    if (scanInProgress || token === lastClassQrToken) return;
+    lastClassQrToken = token;
+    const purpose = readQrPurpose(token);
+    if (purpose === "student-kiosk-qr") {
+        const message = t("qrStudentCardUseTeacher");
+        document.getElementById("class-qr-message").textContent = message;
+        showToast(message, "warning");
+        return;
+    }
+    if (purpose !== "session-qr") {
+        const message = t("qrCodeNotRecognized");
+        document.getElementById("class-qr-message").textContent = message;
+        showToast(message, "warning");
+        return;
+    }
     scanInProgress = true;
     try {
         let tokenSessionId = "";
@@ -296,9 +210,11 @@ async function checkInFromScannedToken(token) {
         } catch {
             tokenSessionId = "";
         }
-        const session = sessions.find((item) => item.id === tokenSessionId)
-            || sessions.find((item) => item.id === new URLSearchParams(window.location.search).get("session_id"))
+        const session = sessions.find((item) => String(item.id) === String(tokenSessionId))
+            || sessions.find((item) => String(item.id) === String(new URLSearchParams(window.location.search).get("session_id")))
             || selectedSession();
+        if (!session || session.status !== "open") throw new Error(t("qrSessionNotAvailable"));
+        if (!session.methods_enabled?.includes("qr")) throw new Error(t("qrMethodUnavailable"));
         const location = await getLocationIfRequired(session);
         const response = await apiRequest("/attendance/check-in/qr", {
             method: "POST",
@@ -330,20 +246,18 @@ async function startScannerWithCamera(camera) {
         return;
     }
     try {
-        if (faceCameraStream) {
-            stopFaceCamera(document.getElementById("student-face-video"), faceCameraStream);
-            faceCameraStream = null;
-            faceCameraPanel.setInactive();
-        }
-        scanner = new window.Html5Qrcode("class-qr-reader");
+        scanner = new window.Html5Qrcode("class-qr-reader", {
+            formatsToSupport: [window.Html5QrcodeSupportedFormats.QR_CODE]
+        });
         message.textContent = t("cameraStarting");
         await scanner.start(
             camera.deviceId,
-            { fps: 8, qrbox: { width: 230, height: 230 } },
+            qrScannerConfig,
             checkInFromScannedToken,
             () => {}
         );
         qrCameraPanel.setActive(camera);
+        document.getElementById("start-class-qr-scanner").textContent = t("stopScanner");
         message.textContent = t("cameraReady");
     } catch (error) {
         scanner?.clear();
@@ -354,13 +268,12 @@ async function startScannerWithCamera(camera) {
 }
 
 async function startScanner() {
-    if (scanner) return;
+    if (scanner) {
+        await stopScanner();
+        document.getElementById("class-qr-message").textContent = t("scannerStopped");
+        return;
+    }
     try {
-        if (faceCameraStream) {
-            stopFaceCamera(document.getElementById("student-face-video"), faceCameraStream);
-            faceCameraStream = null;
-            faceCameraPanel.setInactive();
-        }
         await qrCameraPanel.refresh();
         const camera = qrCameraPanel.selectedCamera();
         if (!camera?.deviceId) throw new Error(t("cameraTestEmpty"));
@@ -373,11 +286,6 @@ async function startScanner() {
 async function switchQrCamera(camera, { restart }) {
     if (!restart) return;
     await stopScanner();
-    if (faceCameraStream) {
-        stopFaceCamera(document.getElementById("student-face-video"), faceCameraStream);
-        faceCameraStream = null;
-        faceCameraPanel.setInactive();
-    }
     await startScannerWithCamera(camera);
 }
 
@@ -390,15 +298,7 @@ function init() {
         getDevices: getQrCameras,
         onChange: switchQrCamera
     });
-    faceCameraPanel = createCameraPanel({
-        container: document.getElementById("student-face-camera-picker"),
-        video: document.getElementById("student-face-video"),
-        facingMode: "user",
-        onChange: switchFaceCamera
-    });
-    faceDebug = createFaceDebug(document.getElementById("student-face-debug"));
     document.getElementById("student-code-form").addEventListener("submit", submitCode);
-    document.getElementById("start-face-check-in").addEventListener("click", submitFaceCheckIn);
     document.getElementById("student-session-select").addEventListener("change", renderSessions);
     document.getElementById("start-class-qr-scanner").addEventListener("click", startScanner);
     document.getElementById("retry-student-check-in").addEventListener("click", loadCheckInPage);
@@ -408,9 +308,7 @@ function init() {
     const cleanupCheckIn = () => {
         window.clearInterval(studentQrTimer);
         stopScanner();
-        stopFaceCamera(document.getElementById("student-face-video"), faceCameraStream);
         qrCameraPanel.destroy();
-        faceCameraPanel.destroy();
     };
     window.addEventListener("pagehide", cleanupCheckIn, { once: true });
     window.addEventListener("attendance:pagewillchange", cleanupCheckIn, { once: true });

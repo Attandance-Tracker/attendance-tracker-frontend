@@ -56,6 +56,39 @@ function actionButton(label, className, handler, ariaLabel) {
     return button;
 }
 
+function deleteClassButton(item) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "button button-danger button-small class-delete-button";
+    button.setAttribute("aria-label", `${t("deleteClass")} ${item.name}`);
+    button.title = `${t("deleteClass")} ${item.name}`;
+    const icon = document.createElement("box-icon");
+    icon.setAttribute("type", "solid");
+    icon.setAttribute("name", "trash");
+    icon.setAttribute("color", "#ffffff");
+    icon.setAttribute("size", "16px");
+    icon.setAttribute("aria-hidden", "true");
+    const label = document.createElement("span");
+    label.textContent = t("deleteClass");
+    button.append(icon, label);
+    button.addEventListener("click", () => removeClass(item, button));
+    return button;
+}
+
+async function removeClass(item, button) {
+    const confirmed = window.confirm(`${t("deleteClassConfirm")} “${item.name}”? ${t("deleteClassWarning")}`);
+    if (!confirmed) return;
+    button.disabled = true;
+    try {
+        await apiRequest(`/classes/${encodeURIComponent(item.id)}/permanent`, { method: "DELETE" });
+        showToast(t("classDeleted"), "success");
+        await loadClasses();
+    } catch (error) {
+        showToast(error.message, "error");
+        button.disabled = false;
+    }
+}
+
 function classSchedule(schedule = {}) {
     const days = Array.isArray(schedule.days) ? schedule.days.join(", ") : "";
     const time = schedule.start_time && schedule.end_time ? `${schedule.start_time}–${schedule.end_time}` : "";
@@ -134,6 +167,7 @@ function renderClasses(items) {
             actionButton(t("details"), "button button-secondary button-small", () => openClass(item), `${t("details")} ${item.name}`),
             actionButton(t("edit"), "button button-secondary button-small", () => openClassForm(item), `${t("edit")} ${item.name}`)
         );
+        if (getRole() === "admin") actionWrap.append(deleteClassButton(item));
         actions.append(actionWrap);
         row.append(name, subject, teacher, term, count, actions);
         classesBody.append(row);
@@ -190,6 +224,7 @@ function makeClassCard(item) {
         actionButton(t("details"), "button button-secondary", () => openClass(item), `${t("details")} ${item.name}`),
         actionButton(t("edit"), "button button-secondary", () => openClassForm(item), `${t("edit")} ${item.name}`)
     );
+    if (getRole() === "admin") actions.append(deleteClassButton(item));
     card.append(heading, subject, details, actions);
     return card;
 }

@@ -23,15 +23,38 @@ let totalStudents = 0;
 const pageSize = 25;
 
 const t = (key) => translate(key);
+const canDeleteStudents = () => getRole() === "admin";
+const canManageStudents = () => ["admin", "teacher"].includes(getRole());
+const studentTableColumnCount = () => canManageStudents() ? 7 : 6;
+let editingStudentId = null;
 
 function closeDrawer() {
     if (studentDrawer.open) studentDrawer.close();
 }
 
-async function openCreateStudentDialog() {
+async function openCreateStudentDialog(student = null) {
     createStudentForm.reset();
     createStudentFeedback.textContent = "";
+    editingStudentId = student ? Number(student.id) : null;
+    const isEditing = editingStudentId !== null;
+    const classField = createStudentForm.querySelector('label[for="new-student-class"]');
+    classField.hidden = isEditing;
+    createStudentForm.elements.class_id.required = !isEditing && getRole() === "teacher";
+    document.getElementById("create-student-title").textContent = t(isEditing ? "editStudent" : "addStudent");
+    document.getElementById("create-student-description").textContent = t(isEditing ? "editStudentHelp" : "addStudentHelp");
+    saveStudentButton.querySelector("span:last-child").textContent = t(isEditing ? "saveChanges" : "addStudent");
+    if (isEditing) {
+        createStudentForm.elements.student_id.value = student.student_id || "";
+        createStudentForm.elements.full_name.value = student.full_name || "";
+        createStudentForm.elements.gender.value = student.gender || "";
+        createStudentForm.elements.email.value = student.email || "";
+        createStudentForm.elements.phone.value = student.phone || "";
+    }
     if (!createStudentDialog.open) createStudentDialog.showModal();
+    if (isEditing) {
+        createStudentForm.elements.full_name.focus();
+        return;
+    }
     saveStudentButton.disabled = true;
     try {
         await loadClasses();
@@ -45,6 +68,7 @@ async function openCreateStudentDialog() {
 
 function closeCreateStudentDialog() {
     if (createStudentDialog.open) createStudentDialog.close();
+    editingStudentId = null;
 }
 
 function initials(name = "") {
@@ -55,7 +79,7 @@ function stateRow(message, error = false) {
     tableBody.replaceChildren();
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 6;
+    cell.colSpan = studentTableColumnCount();
     const state = document.createElement("div");
     state.className = "empty-state";
     const title = document.createElement("h2");
@@ -82,7 +106,7 @@ function setLoading() {
     tableBody.replaceChildren();
     const row = document.createElement("tr");
     const cell = document.createElement("td");
-    cell.colSpan = 6;
+    cell.colSpan = studentTableColumnCount();
     const wrapper = document.createElement("div");
     wrapper.className = "skeleton-list";
     for (let index = 0; index < 5; index += 1) {
@@ -172,7 +196,54 @@ function renderStudents(items) {
         } else {
             status.textContent = t(student.is_active ? "active" : "inactive");
         }
-        row.append(nameCell, code, gender, classes, rateCell, status);
+        if (canManageStudents()) {
+            const actions = document.createElement("td");
+            const edit = document.createElement("button");
+            edit.type = "button";
+            edit.className = "button button-secondary button-icon";
+            edit.title = `${t("editStudent")} ${student.full_name}`;
+            edit.setAttribute("aria-label", edit.title);
+            const editIcon = document.createElement("box-icon");
+            editIcon.setAttribute("type", "solid");
+            editIcon.setAttribute("name", "edit");
+            editIcon.setAttribute("size", "16px");
+            editIcon.setAttribute("color", "#075985");
+            editIcon.setAttribute("aria-hidden", "true");
+            edit.append(editIcon);
+            edit.addEventListener("click", () => openCreateStudentDialog(student));
+            actions.append(edit);
+            if (canDeleteStudents()) {
+                const remove = document.createElement("button");
+                remove.type = "button";
+                remove.className = "button button-danger button-icon";
+                const deleteIcon = document.createElement("box-icon");
+                deleteIcon.setAttribute("type", "solid");
+                deleteIcon.setAttribute("name", "trash");
+                deleteIcon.setAttribute("size", "16px");
+                deleteIcon.setAttribute("color", "#ffffff");
+                deleteIcon.setAttribute("aria-hidden", "true");
+                deleteIcon.className = "student-delete-icon";
+                remove.setAttribute("aria-label", `${t("deleteStudent")} ${student.full_name}`);
+                remove.title = `${t("deleteStudent")} ${student.full_name}`;
+                remove.append(deleteIcon);
+                remove.addEventListener("click", async () => {
+                    if (!window.confirm(`${t("confirmDeleteStudent")} ${student.full_name}?`)) return;
+                    remove.disabled = true;
+                    try {
+                        await apiRequest(`/students/${encodeURIComponent(student.id)}`, { method: "DELETE" });
+                        showToast(t("studentDeleted"), "success");
+                        await loadStudents();
+                    } catch (error) {
+                        showToast(error.message, "error");
+                        remove.disabled = false;
+                    }
+                });
+                actions.append(remove);
+            }
+            row.append(nameCell, code, gender, classes, rateCell, status, actions);
+        } else {
+            row.append(nameCell, code, gender, classes, rateCell, status);
+        }
         tableBody.append(row);
     }
 }
@@ -191,6 +262,7 @@ async function loadStudents() {
     if (search) params.set("search", search);
     if (filterForm.elements.class_id.value) params.set("class_id", filterForm.elements.class_id.value);
     if (filterForm.elements.is_active.value) params.set("is_active", filterForm.elements.is_active.value);
+    params.set("exclude_staff", "true");
     params.set("page", String(page));
     params.set("limit", String(pageSize));
     try {
@@ -243,7 +315,7 @@ async function loadClasses() {
     const items = Array.isArray(result.data?.items) ? result.data.items : [];
     document.getElementById("new-student-class-help").hidden = items.length > 0;
     classFilter.replaceChildren(new Option(t("allClasses"), ""));
-    createClassFilter.replaceChildren(new Option("No class", ""));
+    createClassFilter.replaceChildren(new Option(getRole() === "teacher" ? t("selectClass") : t("noClass"), ""));
     for (const item of items) {
         classFilter.add(new Option(item.name || t("notSet"), String(item.id)));
         createClassFilter.add(new Option(item.name || t("notSet"), String(item.id)));
@@ -360,7 +432,7 @@ function initEvents() {
     });
     document.getElementById("close-student-drawer").addEventListener("click", closeDrawer);
     document.getElementById("done-student-drawer").addEventListener("click", closeDrawer);
-    createStudentButton.addEventListener("click", openCreateStudentDialog);
+    createStudentButton.addEventListener("click", () => openCreateStudentDialog());
     document.getElementById("close-create-student").addEventListener("click", closeCreateStudentDialog);
     document.getElementById("cancel-create-student").addEventListener("click", closeCreateStudentDialog);
     createStudentForm.addEventListener("submit", async (event) => {
@@ -375,29 +447,19 @@ function initEvents() {
             phone: String(formData.get("phone") || "").trim() || null
         };
         const classId = String(formData.get("class_id") || "");
+        const targetId = editingStudentId;
+        if (targetId === null && classId) payload.class_id = Number(classId);
         saveStudentButton.disabled = true;
         saveStudentButton.classList.add("is-loading");
         try {
-            const response = await apiRequest("/students", { method: "POST", body: JSON.stringify(payload) });
-            const student = response.data?.student;
+            await apiRequest(targetId === null ? "/students" : `/students/${encodeURIComponent(targetId)}`, {
+                method: targetId === null ? "POST" : "PUT",
+                body: JSON.stringify(payload)
+            });
             closeCreateStudentDialog();
-            if (classId && student?.id) {
-                try {
-                    const enrollment = await apiRequest("/enrollments", {
-                        method: "POST",
-                        body: JSON.stringify({ class_id: Number(classId), student_ids: [student.id] })
-                    });
-                    if (enrollment.data?.failed_count) {
-                        showToast("Student created, but could not join the selected class.", "warning");
-                    } else {
-                        showToast("Student created and added to the selected class.", "success");
-                    }
-                } catch (error) {
-                    showToast(`Student created, but class enrollment failed: ${error.message}`, "warning");
-                }
-            } else {
-                showToast("Student created.", "success");
-            }
+            showToast(targetId === null
+                ? (classId ? t("studentAddedToClass") : t("studentCreated"))
+                : t("studentUpdated"), "success");
             page = 1;
             await loadStudents();
         } catch (error) {
@@ -416,7 +478,10 @@ function initEvents() {
 
 async function init() {
     if (!initPage(["admin", "owner", "teacher"])) return;
-    createStudentButton.hidden = getRole() !== "admin";
+    const canManage = canManageStudents();
+    createStudentButton.hidden = !canManage;
+    createStudentButton.textContent = t("addStudent");
+    document.querySelector(".student-table thead th[data-i18n='actions']").hidden = !canManage;
     document.getElementById("student-face-status").closest("section").hidden = true;
     initEvents();
     try {

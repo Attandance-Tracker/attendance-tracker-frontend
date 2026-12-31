@@ -96,22 +96,6 @@
     object-fit: cover;
 }
 
-.camera-diagnostic-table {
-    width: 100%;
-    min-width: 680px;
-}
-
-.camera-diagnostic-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-}
-
-.camera-test-layout {
-    display: grid;
-    gap: var(--space-4);
-}
-
 .face-debug-panel {
     display: grid;
     gap: var(--space-2);
@@ -266,10 +250,6 @@
     .camera-picker-options {
         display: grid;
         gap: var(--space-2);
-    }
-
-    .camera-diagnostic-table {
-        min-width: 560px;
     }
 
     .face-roster-counters {

@@ -1,6 +1,6 @@
 ﻿// Admin account management with search, editing, disabling, and CSV import.
 import { apiRequest } from "../core/api.js";
-import { getProfile } from "../core/auth.js";
+import { getProfile, getRole } from "../core/auth.js";
 import { initPage } from "../core/page.js";
 import { showToast } from "../core/toast.js";
 import { translate } from "../core/i18n.js";
@@ -18,6 +18,9 @@ const userForm = document.getElementById("user-form");
 const userFeedback = document.getElementById("user-form-feedback");
 const saveUserButton = document.getElementById("save-user");
 const userPasswordField = document.getElementById("user-password-field");
+const selectStudentButton = document.getElementById("select-user-student");
+const studentCodePicker = document.getElementById("user-student-picker");
+const studentPickerFeedback = document.getElementById("user-student-picker-feedback");
 const importDialog = document.getElementById("import-dialog");
 const importForm = document.getElementById("import-form");
 const importFeedback = document.getElementById("import-feedback");
@@ -96,12 +99,23 @@ function setLoading() {
     feedback.textContent = translate("usersLoadingAccounts");
 }
 
-function makeAction(label, className, onClick, ariaLabel) {
+function makeAction(label, className, onClick, ariaLabel, iconName, iconColor) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = className;
-    button.textContent = label;
+    button.className = iconName ? `${className} button-icon` : className;
     button.setAttribute("aria-label", ariaLabel);
+    button.title = ariaLabel;
+    if (iconName) {
+        const icon = document.createElement("box-icon");
+        icon.setAttribute("type", "solid");
+        icon.setAttribute("name", iconName);
+        icon.setAttribute("color", iconColor || "currentColor");
+        icon.setAttribute("size", "16px");
+        icon.setAttribute("aria-hidden", "true");
+        button.append(icon);
+    } else {
+        button.textContent = label;
+    }
     button.addEventListener("click", onClick);
     return button;
 }
@@ -143,11 +157,26 @@ function renderUsers(users) {
         const actionsCell = document.createElement("td");
         const actions = document.createElement("div");
         actions.className = "table-actions";
-        actions.append(makeAction(translate("usersEdit"), "button button-secondary", () => openEditDialog(user), `${translate("usersEdit")} ${user.full_name}`));
+        actions.append(makeAction(translate("usersEdit"), "button button-secondary", () => openEditDialog(user), `${translate("usersEdit")} ${user.full_name}`, "edit", "#075985"));
+        if (getRole() === "admin" && user.id !== getProfile()?.id) {
+            actions.append(makeAction(translate("usersDelete"), "button button-danger", async (event) => {
+                if (!window.confirm(`${translate("usersConfirmDelete")} ${user.full_name || user.email}?`)) return;
+                const button = event.currentTarget;
+                button.disabled = true;
+                try {
+                    await apiRequest(`/users/${encodeURIComponent(user.id)}`, { method: "DELETE" });
+                    showToast(translate("usersDeleted"), "success");
+                    await loadUsers();
+                } catch (error) {
+                    showToast(error.message, "error");
+                    button.disabled = false;
+                }
+            }, `${translate("usersDelete")} ${user.full_name || user.email}`, "trash", "#ffffff"));
+        }
         if (user.id !== getProfile()?.id) {
             const actionLabel = translate(user.is_active ? "usersDisable" : "usersEnable");
             const actionClass = user.is_active ? "button button-danger" : "button button-secondary";
-            actions.append(makeAction(actionLabel, actionClass, () => openStatusDialog(user, !user.is_active), `${actionLabel} ${user.full_name}`));
+            actions.append(makeAction(actionLabel, actionClass, () => openStatusDialog(user, !user.is_active), `${actionLabel} ${user.full_name}`, user.is_active ? "user-minus" : "user-check", user.is_active ? "#ffffff" : "#075985"));
         }
         actionsCell.append(actions);
         row.append(nameCell, roleCell, codeCell, statusCell, actionsCell);
@@ -202,6 +231,11 @@ async function loadUsers() {
 function clearUserForm() {
     userForm.reset();
     userForm.elements.language.value = "en";
+    userForm.elements.role.querySelector('option[value="admin"]').hidden = true;
+    studentCodePicker.replaceChildren(new Option(translate("usersChooseStudent"), ""));
+    studentCodePicker.hidden = true;
+    studentPickerFeedback.textContent = "";
+    studentPickerFeedback.hidden = true;
     userForm.elements.role.value = "student";
     userForm.elements.email.readOnly = false;
     userForm.elements.role.disabled = false;
@@ -265,6 +299,7 @@ function openEditDialog(user) {
     userForm.elements.password.required = false;
     userPasswordField.hidden = true;
     userForm.elements.full_name.value = user.full_name || "";
+    userForm.elements.role.querySelector('option[value="admin"]').hidden = user.role !== "admin";
     userForm.elements.role.value = user.role || "student";
     userForm.elements.role.disabled = user.id === getProfile()?.id || user.role === "admin";
     userForm.elements.student_code.required = userForm.elements.role.value === "student";
@@ -278,6 +313,34 @@ function openEditDialog(user) {
 
 function closeDialog(dialog) {
     if (dialog.open) dialog.close();
+}
+
+async function openStudentPicker() {
+    selectStudentButton.disabled = true;
+    studentCodePicker.hidden = false;
+    studentPickerFeedback.hidden = false;
+    studentPickerFeedback.textContent = translate("usersLoadingAccounts");
+    studentCodePicker.replaceChildren(new Option(translate("usersChooseStudent"), ""));
+    try {
+        const response = await apiRequest("/students?page=1&limit=500");
+        const result = response.data || {};
+        const students = Array.isArray(result.items) ? result.items : (Array.isArray(result.students) ? result.students : []);
+        for (const student of students) {
+            const code = String(student.student_code || student.student_id || "").trim();
+            if (!code) continue;
+            studentCodePicker.add(new Option(`${student.full_name || translate("usersUnnamedUser")} · ${code}`, code));
+        }
+        const currentCode = String(userForm.elements.student_code.value || "").trim();
+        studentCodePicker.value = Array.from(studentCodePicker.options).some((option) => option.value === currentCode) ? currentCode : "";
+        studentPickerFeedback.textContent = students.length ? "" : translate("usersNoStudentsToSelect");
+        studentPickerFeedback.hidden = students.length > 0;
+        studentCodePicker.focus();
+    } catch (error) {
+        studentPickerFeedback.textContent = error.message;
+        studentPickerFeedback.hidden = false;
+    } finally {
+        selectStudentButton.disabled = false;
+    }
 }
 
 function cleanOptional(value) {
@@ -429,10 +492,17 @@ function init() {
     document.getElementById("close-import-dialog").addEventListener("click", () => closeDialog(importDialog));
     document.getElementById("cancel-import-dialog").addEventListener("click", () => closeDialog(importDialog));
     document.getElementById("cancel-disable").addEventListener("click", () => closeDialog(disableDialog));
+    selectStudentButton.addEventListener("click", openStudentPicker);
+    studentCodePicker.addEventListener("change", () => {
+        if (!studentCodePicker.value) return;
+        userForm.elements.student_code.value = studentCodePicker.value;
+        studentCodePicker.hidden = true;
+        studentPickerFeedback.textContent = "";
+        studentPickerFeedback.hidden = true;
+    });
     userForm.elements.role.addEventListener("change", () => {
         const isStudent = userForm.elements.role.value === "student";
         userForm.elements.student_code.required = isStudent;
-        if (!isStudent) userForm.elements.student_code.value = "";
     });
     filterForm.addEventListener("submit", (event) => {
         event.preventDefault();

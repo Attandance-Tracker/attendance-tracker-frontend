@@ -848,7 +848,7 @@ async function switchCamera(device, { restart }) {
 }
 
 async function init() {
-    if (!initPage(["admin", "teacher", "student"])) return;
+    if (!initPage(["admin", "teacher"])) return;
     try {
         await setLocale(localStorage.getItem("attendance_locale") || "en");
     } catch (error) {

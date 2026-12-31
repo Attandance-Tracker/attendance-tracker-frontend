@@ -24,12 +24,10 @@ const navigation = {
         ["navTakeAttendance", "take-attendance.html"],
         ["navKiosk", "kiosk.html"],
         ["navFaceData", "face-scan.html"],
-        ["navFaceCalibration", "face-calibration.html"],
         ["navReports", "reports.html"],
         ["navLeaveRequests", "leave-requests.html"],
         ["navNotifications", "notifications.html"],
         ["navAuditLog", "audit-log.html"],
-        ["navCameraTest", "camera-test.html"],
         ["navSettings", "settings.html"],
         ["navAbout", "about.html"]
     ],
@@ -42,13 +40,11 @@ const navigation = {
         ["navReports", "reports.html"],
         ["navLeaveRequests", "leave-requests.html"],
         ["navNotifications", "notifications.html"],
-        ["navCameraTest", "camera-test.html"],
         ["navAbout", "about.html"]
     ],
     user: [
         ["navStudentDashboard", "user-dashboard.html"],
         ["navCheckIn", "check-in.html"],
-        ["navFaceData", "face-scan.html"],
         ["navLeaveRequests", "leave-requests.html"],
         ["navNotifications", "notifications.html"],
         ["navAbout", "about.html"]
@@ -56,7 +52,6 @@ const navigation = {
     student: [
         ["navStudentDashboard", "user-dashboard.html"],
         ["navCheckIn", "check-in.html"],
-        ["navFaceData", "face-scan.html"],
         ["navLeaveRequests", "leave-requests.html"],
         ["navNotifications", "notifications.html"],
         ["navAbout", "about.html"]
@@ -75,7 +70,6 @@ const iconPaths = {
     navLeaveRequests: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
     navNotifications: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0"/>',
     navAuditLog: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-    navCameraTest: '<path d="M14.5 4H9.5L8 6H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="12.5" r="3.5"/>',
     navSettings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06-2.83 2.83-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21h-4v-.17a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06-2.83-2.83.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3v-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06 2.83-2.83.06.06A1.65 1.65 0 0 0 8.92 4.7h.08a1.65 1.65 0 0 0 1-1.51V3h4v.19a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06 2.83 2.83-.06.06A1.65 1.65 0 0 0 19.4 9v.01a1.65 1.65 0 0 0 1.51 1H21v4h-.09A1.65 1.65 0 0 0 19.4 15Z"/>',
     navAbout: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.5 1.5c-1.2 1.1-2 1.4-2 3M12 17.5v.1"/>',
     navProfile: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
@@ -92,6 +86,37 @@ function icon(key) {
     return `<svg class="sidebar-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[key] || iconPaths.navOverview}</svg>`;
 }
 
+function attendanceMenu(currentPage, currentHash) {
+    const destinations = [
+        { label: "navAttendanceUpcoming", href: "./take-attendance.html", page: "take-attendance.html", hash: "" },
+        { label: "navAttendanceSessionClass", href: "./session-class.html", page: "session-class.html", hash: "" }
+    ];
+    const activeDestination = destinations.some((destination) => destination.page === currentPage && destination.hash === currentHash);
+    const group = document.createElement("details");
+    group.className = "sidebar-menu-group";
+    group.open = activeDestination;
+
+    const trigger = document.createElement("summary");
+    trigger.className = "sidebar-menu-trigger";
+    trigger.innerHTML = `${icon("navTakeAttendance")}<span class="sidebar-menu-title" data-i18n="navTakeAttendance"></span><svg class="sidebar-menu-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+    trigger.querySelector(".sidebar-menu-title").textContent = translate("navTakeAttendance");
+    group.append(trigger);
+
+    const subnav = document.createElement("div");
+    subnav.className = "sidebar-subnav";
+    for (const destination of destinations) {
+        const link = document.createElement("a");
+        link.className = "sidebar-subnav-link";
+        link.href = destination.href;
+        link.dataset.i18n = destination.label;
+        link.textContent = translate(destination.label);
+        if (destination.page === currentPage && destination.hash === currentHash) link.setAttribute("aria-current", "page");
+        subnav.append(link);
+    }
+    group.append(subnav);
+    return group;
+}
+
 export function renderSidebar() {
     const sidebar = document.getElementById("sidebar");
     if (!sidebar) return;
@@ -104,6 +129,7 @@ export function renderSidebar() {
     const profile = getProfile();
     const links = navigation[role] || [];
     const currentPage = window.location.pathname.split("/").at(-1);
+    const currentHash = window.location.hash;
 
     sidebar.replaceChildren();
     const brand = document.createElement("a");
@@ -121,6 +147,10 @@ export function renderSidebar() {
     const nav = document.createElement("nav");
     nav.setAttribute("aria-label", "Main navigation");
     for (const [labelKey, page] of links) {
+        if (labelKey === "navTakeAttendance") {
+            nav.append(attendanceMenu(currentPage, currentHash));
+            continue;
+        }
         const link = document.createElement("a");
         link.href = page === "#logout" ? "#" : `./${page}`;
         link.innerHTML = `${icon(labelKey)}<span data-i18n="${labelKey}"></span>`;

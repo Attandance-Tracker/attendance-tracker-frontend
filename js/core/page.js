@@ -1,11 +1,37 @@
 // Initialize shared shell elements and page access checks.
 import { requireRole } from "./auth.js";
+import { ensureLocale } from "./i18n.js";
 import { renderSidebar } from "../components/sidebar.js";
 import { renderTopbar } from "../components/topbar.js";
 
 const SPA_NAVIGATION_KEY = Symbol.for("attendance-tracker.spa-navigation");
 const SPA_LOADING_KEY = Symbol.for("attendance-tracker.spa-loading");
+const SPA_TABLE_OBSERVER_KEY = Symbol.for("attendance-tracker.mobile-table-observer");
 const SPA_PAGE_CLEANUP_EVENT = "attendance:pagewillchange";
+
+function syncMobileTableLabels(root = document) {
+    root.querySelectorAll("table.data-table, table.enrollment-table").forEach((table) => {
+        const headers = Array.from(table.querySelectorAll("thead th")).map((th) => th.textContent.trim());
+        if (!headers.length) return;
+        table.querySelectorAll("tbody tr").forEach((row) => {
+            const cells = Array.from(row.children).filter((el) => el.tagName === "TD");
+            if (cells.length <= 1) return;
+            cells.forEach((cell, index) => {
+                if (headers[index]) cell.dataset.label = headers[index];
+                if (cell.querySelector("button, a.button")) cell.dataset.actions = "true";
+                else delete cell.dataset.actions;
+            });
+        });
+    });
+}
+
+function installMobileTableObserver() {
+    syncMobileTableLabels(document);
+    if (window[SPA_TABLE_OBSERVER_KEY]) return;
+    const observer = new MutationObserver(() => syncMobileTableLabels(document));
+    observer.observe(document.body, { childList: true, subtree: true });
+    window[SPA_TABLE_OBSERVER_KEY] = observer;
+}
 
 function resolveUrl(value, baseUrl) {
     return new URL(value, baseUrl).href;
@@ -148,8 +174,11 @@ export function initPage(allowedRoles = []) {
     if (!requireRole(allowedRoles)) return false;
     document.body.dataset.spaPage = window.location.pathname.split("/").pop()?.replace(/\.html$/, "") || "";
     installSpaNavigation();
+    installMobileTableObserver();
+    document.body.classList.remove("tablet-nav-open");
     renderSidebar();
     renderTopbar();
+    ensureLocale().catch((error) => console.error("Language setup failed:", error));
     if ("serviceWorker" in navigator) {
         const serviceWorkerUrl = new URL("../../sw.js", import.meta.url);
         navigator.serviceWorker.register(serviceWorkerUrl).catch((error) => {

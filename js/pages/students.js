@@ -28,6 +28,120 @@ const canManageStudents = () => ["admin", "teacher"].includes(getRole());
 const studentTableColumnCount = () => canManageStudents() ? 7 : 6;
 let editingStudentId = null;
 
+const OVERVIEW_THEME_KEY = "overview_theme";
+const CLEANUP_EVENT = "attendance:pagewillchange";
+const RATE_RING_CIRCUMFERENCE = 2 * Math.PI * 18;
+let studentsCleanupController = null;
+let studentsTheme = "dark";
+
+function isDarkStudents() {
+    return studentsTheme !== "light";
+}
+
+function updateStudentsThemeIcon() {
+    const button = document.getElementById("theme-toggle");
+    if (!button) return;
+    const dark = isDarkStudents();
+    button.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    button.title = dark ? "Switch to light theme" : "Switch to dark theme";
+    button.innerHTML = dark
+        ? '<svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+        : '<svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+}
+
+function applyStudentsTheme(theme) {
+    studentsTheme = theme === "light" ? "light" : "dark";
+    if (document.body.dataset.spaPage === "students") {
+        document.body.dataset.overviewTheme = studentsTheme;
+    }
+    sessionStorage.setItem(OVERVIEW_THEME_KEY, studentsTheme);
+    updateStudentsThemeIcon();
+}
+
+function updateStudentsBreadcrumb() {
+    const pageName = document.querySelector(".topbar-page-name");
+    if (!pageName || document.body.dataset.spaPage !== "students") return;
+    const rootText = (translate("overviewEyebrow") || "School Overview")
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    const currentText = translate("studentsTitle") || "Student Management";
+    pageName.innerHTML = "";
+    const root = document.createElement("span");
+    root.className = "students-crumb-root";
+    root.textContent = rootText;
+    const sep = document.createElement("span");
+    sep.className = "students-crumb-sep";
+    sep.setAttribute("aria-hidden", "true");
+    sep.textContent = "/";
+    const current = document.createElement("span");
+    current.className = "students-crumb-current";
+    current.textContent = currentText;
+    pageName.append(root, sep, current);
+}
+
+function enhanceStudentsTopbar(signal) {
+    updateStudentsBreadcrumb();
+
+    const bell = document.querySelector(".topbar-notifications");
+    if (bell) {
+        bell.innerHTML = '<svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+        apiRequest("/notifications")
+            .then((res) => {
+                const unread = res?.data?.unread_count ?? res?.data?.unread ?? (Array.isArray(res?.data?.items) ? res.data.items.filter((n) => !n.is_read).length : 0);
+                bell.classList.toggle("is-read", unread === 0);
+            })
+            .catch(() => {
+                bell.classList.add("is-read");
+            });
+    }
+
+    const langBtn = document.getElementById("language-toggle");
+    if (langBtn && langBtn.dataset.studentsEnhanced !== "true") {
+        langBtn.dataset.studentsEnhanced = "true";
+        const locale = localStorage.getItem("attendance_locale") || "en";
+        langBtn.innerHTML = `
+            <svg class="students-lang-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            <span class="topbar-language-label">${locale === "km" ? "Kh" : "Eng"}</span>
+            <svg class="students-lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        `;
+    }
+
+
+    const themeButton = document.getElementById("theme-toggle");
+    if (themeButton) {
+        themeButton.addEventListener("click", (event) => {
+            if (document.body.dataset.spaPage !== "students") return;
+            event.stopImmediatePropagation();
+            event.preventDefault();
+            applyStudentsTheme(isDarkStudents() ? "light" : "dark");
+        }, { capture: true, signal });
+    }
+    updateStudentsThemeIcon();
+}
+
+function cleanupStudentsChrome() {
+    studentsCleanupController?.abort();
+    studentsCleanupController = null;
+    delete document.body.dataset.overviewTheme;
+    const langBtn = document.getElementById("language-toggle");
+    if (langBtn) delete langBtn.dataset.studentsEnhanced;
+}
+
+function buildRateRing(rateValue) {
+    const num = Math.max(0, Math.min(100, Number(rateValue)));
+    const offset = RATE_RING_CIRCUMFERENCE * (1 - num / 100);
+    const tone = num >= 50 ? "good" : num >= 30 ? "warn" : "low";
+    const wrap = document.createElement("span");
+    wrap.className = "student-rate-ring";
+    wrap.dataset.tone = tone;
+    wrap.setAttribute("aria-label", `${t("attendanceRate")}: ${rateValue}%`);
+    wrap.innerHTML = `<svg viewBox="0 0 42 42" aria-hidden="true"><circle class="student-rate-track" cx="21" cy="21" r="18"></circle><circle class="student-rate-arc" cx="21" cy="21" r="18" stroke-dasharray="${RATE_RING_CIRCUMFERENCE.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"></circle></svg>`;
+    const text = document.createElement("span");
+    text.textContent = `${rateValue}%`;
+    wrap.append(text);
+    return wrap;
+}
+
 function closeDrawer() {
     if (studentDrawer.open) studentDrawer.close();
 }
@@ -163,27 +277,29 @@ function renderStudents(items) {
             ? student.class_names.join(", ")
             : t("notSet");
         const rateCell = document.createElement("td");
-        const rate = document.createElement("span");
-        rate.className = "attendance-rate";
         if (Number.isNaN(student.attendance_rate)) {
-            rate.classList.add("attendance-rate-empty");
-            rate.textContent = t("notAvailable");
+            const empty = document.createElement("span");
+            empty.className = "student-rate-empty";
+            empty.textContent = t("notAvailable");
+            rateCell.append(empty);
         } else if (student.attendance_rate === null || student.attendance_rate === undefined) {
-            rate.classList.add("attendance-rate-empty");
-            rate.textContent = t("noAttendanceYet");
+            const empty = document.createElement("span");
+            empty.className = "student-rate-empty";
+            empty.textContent = t("noAttendanceYet");
+            rateCell.append(empty);
         } else {
-            rate.style.setProperty("--attendance-percent", `${student.attendance_rate}%`);
-            rate.textContent = `${student.attendance_rate}%`;
-            rate.setAttribute("aria-label", `${t("attendanceRate")}: ${student.attendance_rate}%`);
+            rateCell.append(buildRateRing(student.attendance_rate));
         }
-        rateCell.append(rate);
         const status = document.createElement("td");
         if (student.is_active === null || student.is_active === undefined) {
-            status.textContent = t("usersNotSet");
+            const pill = document.createElement("span");
+            pill.className = "student-status-pill is-unset";
+            pill.textContent = t("usersNotSet");
+            status.append(pill);
             if (getRole() === "admin" && student.student_id) {
                 const createLogin = document.createElement("button");
                 createLogin.type = "button";
-                createLogin.className = "button button-secondary button-small";
+                createLogin.className = "button students-btn-dark button-small";
                 createLogin.textContent = t("usersCreateUser");
                 createLogin.setAttribute("aria-label", `${t("usersCreateUser")} login for ${student.full_name}`);
                 createLogin.addEventListener("click", () => {
@@ -194,38 +310,30 @@ function renderStudents(items) {
                 status.append(document.createElement("br"), createLogin);
             }
         } else {
-            status.textContent = t(student.is_active ? "active" : "inactive");
+            const pill = document.createElement("span");
+            pill.className = `student-status-pill ${student.is_active ? "is-active" : "is-inactive"}`;
+            pill.textContent = t(student.is_active ? "active" : "inactive");
+            status.append(pill);
         }
         if (canManageStudents()) {
             const actions = document.createElement("td");
+            const actionsGroup = document.createElement("div");
+            actionsGroup.className = "student-actions-group";
             const edit = document.createElement("button");
             edit.type = "button";
-            edit.className = "button button-secondary button-icon";
+            edit.className = "button student-action-edit";
             edit.title = `${t("editStudent")} ${student.full_name}`;
             edit.setAttribute("aria-label", edit.title);
-            const editIcon = document.createElement("box-icon");
-            editIcon.setAttribute("type", "solid");
-            editIcon.setAttribute("name", "edit");
-            editIcon.setAttribute("size", "16px");
-            editIcon.setAttribute("color", "#075985");
-            editIcon.setAttribute("aria-hidden", "true");
-            edit.append(editIcon);
+            edit.innerHTML = '<svg class="student-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
             edit.addEventListener("click", () => openCreateStudentDialog(student));
-            actions.append(edit);
+            actionsGroup.append(edit);
             if (canDeleteStudents()) {
                 const remove = document.createElement("button");
                 remove.type = "button";
-                remove.className = "button button-danger button-icon";
-                const deleteIcon = document.createElement("box-icon");
-                deleteIcon.setAttribute("type", "solid");
-                deleteIcon.setAttribute("name", "trash");
-                deleteIcon.setAttribute("size", "16px");
-                deleteIcon.setAttribute("color", "#ffffff");
-                deleteIcon.setAttribute("aria-hidden", "true");
-                deleteIcon.className = "student-delete-icon";
+                remove.className = "button student-action-delete";
                 remove.setAttribute("aria-label", `${t("deleteStudent")} ${student.full_name}`);
                 remove.title = `${t("deleteStudent")} ${student.full_name}`;
-                remove.append(deleteIcon);
+                remove.innerHTML = '<svg class="student-action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
                 remove.addEventListener("click", async () => {
                     if (!window.confirm(`${t("confirmDeleteStudent")} ${student.full_name}?`)) return;
                     remove.disabled = true;
@@ -238,8 +346,9 @@ function renderStudents(items) {
                         remove.disabled = false;
                     }
                 });
-                actions.append(remove);
+                actionsGroup.append(remove);
             }
+            actions.append(actionsGroup);
             row.append(nameCell, code, gender, classes, rateCell, status, actions);
         } else {
             row.append(nameCell, code, gender, classes, rateCell, status);
@@ -323,15 +432,33 @@ async function loadClasses() {
     if (items.some((item) => String(item.id) === selectedClass)) classFilter.value = selectedClass;
     if (items.some((item) => String(item.id) === selectedCreateClass)) createClassFilter.value = selectedCreateClass;
 }
-function addDetail(target, label, value) {
+function addDetail(target, label, value, extraClass = "") {
     const block = document.createElement("div");
-    block.className = "detail-item";
+    block.className = extraClass ? `detail-item ${extraClass}` : "detail-item";
     const title = document.createElement("span");
     title.textContent = label;
     const text = document.createElement("strong");
     text.textContent = value || t("notSet");
     block.append(title, text);
     target.append(block);
+}
+
+function addSummaryStat(target, label, value, indicatorHtml) {
+    const card = document.createElement("div");
+    card.className = "student-summary-card";
+    const copy = document.createElement("div");
+    copy.className = "student-summary-copy";
+    const title = document.createElement("span");
+    title.textContent = label;
+    const val = document.createElement("strong");
+    val.textContent = value;
+    copy.append(title, val);
+    const indicator = document.createElement("span");
+    indicator.className = "student-summary-indicator";
+    indicator.setAttribute("aria-hidden", "true");
+    indicator.innerHTML = indicatorHtml;
+    card.append(copy, indicator);
+    target.append(card);
 }
 
 async function loadStudentDetails(studentId, trigger) {
@@ -351,22 +478,34 @@ async function loadStudentDetails(studentId, trigger) {
         const report = reportResponse.data;
         document.getElementById("student-drawer-subtitle").textContent = student.email || "";
         profileSummary.replaceChildren();
+
+        const hero = document.createElement("div");
+        hero.className = "student-detail-hero";
         const avatar = document.createElement("span");
-        avatar.className = "avatar avatar-large";
+        avatar.className = "avatar avatar-large student-detail-avatar";
         hydrateStudentAvatar(avatar, student, initials(student.full_name));
-        profileSummary.append(avatar);
-        const info = document.createElement("div");
-        info.className = "student-profile-info";
+        const heroText = document.createElement("div");
+        heroText.className = "student-detail-hero-text";
         const name = document.createElement("h3");
         name.textContent = student.full_name;
-        info.append(name);
+        heroText.append(name);
+        const listMatch = students.find((s) => String(s.id) === String(student.id));
+        const activeFlag = student.is_active ?? listMatch?.is_active;
+        if (activeFlag !== null && activeFlag !== undefined) {
+            const statusPill = document.createElement("span");
+            statusPill.className = `student-status-pill ${activeFlag ? "is-active" : "is-inactive"}`;
+            statusPill.textContent = t(activeFlag ? "active" : "inactive");
+            heroText.append(statusPill);
+        }
+        hero.append(avatar, heroText);
+
         const details = document.createElement("div");
-        details.className = "student-profile-fields";
+        details.className = "student-detail-fields";
         addDetail(details, t("studentCode"), student.student_id);
         addDetail(details, t("gender"), student.gender);
-        addDetail(details, t("phone"), student.phone);
-        info.append(details);
-        profileSummary.append(info);
+        addDetail(details, t("phone"), student.phone, "detail-item-full");
+
+        profileSummary.append(hero, details);
 
         const classList = document.getElementById("student-class-list");
         classList.replaceChildren();
@@ -387,12 +526,21 @@ async function loadStudentDetails(studentId, trigger) {
         const summary = report.summary || {};
         const summaryGrid = document.getElementById("student-attendance-summary");
         summaryGrid.replaceChildren();
-        for (const [label, value] of [
-            [t("present"), summary.present || 0],
-            [t("late"), summary.late || 0],
-            [t("absent"), summary.absent || 0],
-            [t("attendanceRate"), summary.total ? `${summary.attendance_rate}%` : t("noAttendanceYet")]
-        ]) addDetail(summaryGrid, label, String(value));
+        const hasTotal = Number(summary.total || 0) > 0;
+        const rateNum = hasTotal ? Math.max(0, Math.min(100, Number(summary.attendance_rate || 0))) : 0;
+        const miniCirc = 2 * Math.PI * 10;
+        const miniOffset = miniCirc * (1 - rateNum / 100);
+        const rateColor = rateNum >= 50 ? "#2dd4bf" : rateNum >= 30 ? "#fbbf24" : "#fb6b6b";
+
+        addSummaryStat(summaryGrid, t("present"), String(summary.present || 0), '<span class="student-summary-dot is-green"></span>');
+        addSummaryStat(summaryGrid, t("late"), String(summary.late || 0), '<span class="student-summary-dot is-amber"></span>');
+        addSummaryStat(summaryGrid, t("absent"), String(summary.absent || 0), '<span class="student-summary-dot is-red"></span>');
+        addSummaryStat(
+            summaryGrid,
+            t("attendanceRate"),
+            hasTotal ? `${summary.attendance_rate}%` : t("noAttendanceYet"),
+            `<svg class="student-summary-ring" viewBox="0 0 28 28"><circle cx="14" cy="14" r="10" class="student-summary-ring-track"></circle><circle cx="14" cy="14" r="10" class="student-summary-ring-arc" style="stroke:${hasTotal ? rateColor : "transparent"}" stroke-dasharray="${miniCirc.toFixed(2)}" stroke-dashoffset="${miniOffset.toFixed(2)}"></circle></svg>`
+        );
     } catch (error) {
         profileSummary.replaceChildren();
         const state = document.createElement("div");
@@ -471,18 +619,43 @@ function initEvents() {
         }
     });
     document.addEventListener("localechange", () => {
-        if (!document.getElementById("students-table-body")) return;
+        if (!document.getElementById("students-table-body") || document.body.dataset.spaPage !== "students") return;
+        queueMicrotask(() => {
+            if (document.body.dataset.spaPage !== "students") return;
+            updateStudentsBreadcrumb();
+            const label = document.querySelector("#language-toggle .topbar-language-label");
+            if (label) {
+                const loc = localStorage.getItem("attendance_locale") || "en";
+                label.textContent = loc === "km" ? "Kh" : "Eng";
+            }
+        });
         renderStudents(students);
-    });
+    }, { signal: studentsCleanupController?.signal });
 }
 
 async function init() {
     if (!initPage(["admin", "owner", "teacher"])) return;
+    studentsCleanupController?.abort();
+    studentsCleanupController = new AbortController();
+    const { signal } = studentsCleanupController;
+
+    applyStudentsTheme(sessionStorage.getItem(OVERVIEW_THEME_KEY) || "dark");
+    enhanceStudentsTopbar(signal);
+    window.addEventListener(CLEANUP_EVENT, cleanupStudentsChrome, { once: true, signal });
+
     const canManage = canManageStudents();
     createStudentButton.hidden = !canManage;
-    createStudentButton.textContent = t("addStudent");
+    const addLabel = createStudentButton.querySelector("span");
+    if (addLabel) addLabel.textContent = t("addStudent");
+    else createStudentButton.textContent = t("addStudent");
     document.querySelector(".student-table thead th[data-i18n='actions']").hidden = !canManage;
     document.getElementById("student-face-status").closest("section").hidden = true;
+
+    const initialSearch = new URLSearchParams(window.location.search).get("search")?.trim() || "";
+    if (initialSearch && filterForm?.elements?.search) {
+        filterForm.elements.search.value = initialSearch;
+    }
+
     initEvents();
     try {
         await setLocale(localStorage.getItem("attendance_locale") || getProfile()?.language || "en");

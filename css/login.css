@@ -1,0 +1,316 @@
+/* Glassmorphic School Campus Login Page */
+
+body.login-glass-body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #f8fafc;
+    color-scheme: dark;
+    background-color: #080d1d;
+    background-image:
+        linear-gradient(180deg, rgba(8, 13, 29, 0.22) 0%, rgba(8, 13, 29, 0.38) 100%),
+        url("../assets/images/school.jpg");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    overflow-x: hidden;
+}
+
+body.login-glass-body .login-wrap {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 100dvh;
+    padding: 24px 16px;
+    background: transparent;
+}
+
+body.login-glass-body .login-card {
+    position: relative;
+    width: min(440px, 100%);
+    padding: 36px 34px 26px;
+    border-radius: 22px;
+    border: 1px solid rgba(186, 230, 253, 0.28);
+    background:
+        radial-gradient(120% 80% at 15% 0%, rgba(56, 189, 248, 0.16) 0%, transparent 55%),
+        radial-gradient(100% 80% at 90% 100%, rgba(99, 102, 241, 0.16) 0%, transparent 55%),
+        linear-gradient(160deg, rgba(20, 31, 52, 0.64) 0%, rgba(12, 18, 34, 0.74) 100%);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
+    box-shadow:
+        0 28px 68px -18px rgba(0, 0, 0, 0.76),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 0 0 1px rgba(56, 189, 248, 0.10);
+    color: #f8fafc;
+}
+
+body.login-glass-body .login-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: #f8fafc;
+    letter-spacing: -0.01em;
+}
+
+body.login-glass-body .login-brand-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid rgba(191, 219, 254, 0.55);
+    background: linear-gradient(140deg, #60a5fa 0%, #3b82f6 52%, #2563eb 100%);
+    box-shadow: 0 10px 26px -6px rgba(59, 130, 246, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    display: grid;
+    place-items: center;
+    color: #ffffff;
+    flex: 0 0 auto;
+}
+
+body.login-glass-body .login-brand-badge svg {
+    width: 21px;
+    height: 21px;
+}
+
+body.login-glass-body #login-title {
+    margin: 0 0 10px;
+    text-align: center;
+    font-size: clamp(1.75rem, 3vw, 2.05rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: #ffffff;
+    line-height: 1.15;
+}
+
+body.login-glass-body .login-subtitle {
+    margin: 0 0 12px;
+    text-align: center;
+    font-size: 0.9rem;
+    color: #e2e8f0;
+    line-height: 1.45;
+}
+
+body.login-glass-body .login-helper {
+    margin: 0 0 22px;
+    font-size: 0.78rem;
+    color: rgba(203, 213, 225, 0.76);
+    line-height: 1.5;
+}
+
+body.login-glass-body .login-error {
+    margin: 0 0 14px;
+    padding: 10px 13px;
+    border-radius: 10px;
+    border: 1px solid rgba(244, 63, 94, 0.42);
+    background: rgba(244, 63, 94, 0.16);
+    color: #fecdd3;
+    font-size: 0.8rem;
+}
+
+body.login-glass-body .login-error[hidden] {
+    display: none;
+}
+
+body.login-glass-body .login-form {
+    display: grid;
+    gap: 16px;
+}
+
+body.login-glass-body .login-field {
+    display: grid;
+    gap: 7px;
+}
+
+body.login-glass-body .login-field > label {
+    color: #7dd3fc;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+body.login-glass-body .login-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+body.login-glass-body .login-input-icon {
+    position: absolute;
+    left: 13px;
+    width: 16px;
+    height: 16px;
+    color: rgba(203, 213, 225, 0.72);
+    pointer-events: none;
+    z-index: 1;
+}
+
+body.login-glass-body .login-input-wrap input {
+    width: 100%;
+    height: 44px;
+    min-height: 44px;
+    padding: 0 14px 0 40px;
+    border: 1px solid rgba(148, 163, 184, 0.28);
+    border-radius: 10px;
+    color: #f8fafc;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    font-size: 0.86rem;
+    transition: border-color 160ms ease, background 160ms ease, box-shadow 160ms ease;
+}
+
+body.login-glass-body .password-control input {
+    padding-right: 44px;
+}
+
+body.login-glass-body .login-input-wrap input::placeholder {
+    color: rgba(203, 213, 225, 0.56);
+}
+
+body.login-glass-body .login-input-wrap input:focus {
+    outline: none;
+    border-color: rgba(96, 165, 250, 0.78);
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.20);
+}
+
+body.login-glass-body .login-eye-btn {
+    position: absolute;
+    right: 4px;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: rgba(203, 213, 225, 0.75);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: color 150ms ease, background 150ms ease;
+}
+
+body.login-glass-body .login-eye-btn:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+body.login-glass-body .login-eye-icon {
+    width: 18px;
+    height: 18px;
+}
+
+body.login-glass-body .form-options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 2px;
+}
+
+body.login-glass-body .login-remember {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #e2e8f0;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+body.login-glass-body .login-remember input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    accent-color: #38bdf8;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+body.login-glass-body .login-forgot {
+    color: #60a5fa;
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: color 150ms ease;
+}
+
+body.login-glass-body .login-forgot:hover {
+    color: #93c5fd;
+}
+
+body.login-glass-body .login-submit-btn {
+    position: relative;
+    width: 100%;
+    height: 46px;
+    min-height: 46px;
+    margin-top: 6px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 12px;
+    border: 1px solid rgba(186, 230, 253, 0.55);
+    background: linear-gradient(90deg, #3b6dff 0%, #3aa3ff 58%, #54c6ff 100%);
+    color: #ffffff;
+    font-size: 0.92rem;
+    font-weight: 600;
+    box-shadow:
+        0 14px 32px -8px rgba(56, 139, 255, 0.82),
+        inset 0 1px 0 rgba(255, 255, 255, 0.36);
+    cursor: pointer;
+    transition: filter 160ms ease, transform 140ms ease, box-shadow 160ms ease;
+}
+
+body.login-glass-body .login-submit-btn:hover:not(:disabled) {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+    box-shadow:
+        0 16px 36px -8px rgba(56, 139, 255, 0.92),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+body.login-glass-body .login-submit-btn:active:not(:disabled) {
+    transform: scale(0.985);
+}
+
+body.login-glass-body .login-submit-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+body.login-glass-body .login-submit-arrow {
+    position: absolute;
+    right: 16px;
+    width: 17px;
+    height: 17px;
+    opacity: 0.95;
+}
+
+body.login-glass-body .login-submit-btn.is-loading .login-submit-arrow {
+    display: none;
+}
+
+body.login-glass-body .login-footer-note {
+    margin: 22px 0 0;
+    text-align: center;
+    font-size: 0.71rem;
+    color: rgba(203, 213, 225, 0.62);
+    letter-spacing: 0.01em;
+}
+
+@media (max-width: 480px) {
+    body.login-glass-body .login-card {
+        padding: 28px 22px 22px;
+        border-radius: 20px;
+    }
+
+    body.login-glass-body .form-options {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+}

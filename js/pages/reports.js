@@ -73,15 +73,116 @@ function setSummaryState(state) {
     byId("summary-pagination").hidden = state !== "data" || summaryPages <= 1;
 }
 
+const OVERVIEW_THEME_KEY = "overview_theme";
+const CLEANUP_EVENT = "attendance:pagewillchange";
+let rpCleanupController = null;
+let rpTheme = "dark";
+
+function isDarkRp() {
+    return rpTheme !== "light";
+}
+
+function updateRpThemeIcon() {
+    const button = document.getElementById("theme-toggle");
+    if (!button) return;
+    const dark = isDarkRp();
+    button.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    button.title = dark ? "Switch to light theme" : "Switch to dark theme";
+    button.innerHTML = dark
+        ? '<svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+        : '<svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+}
+
+function applyRpTheme(theme) {
+    rpTheme = theme === "light" ? "light" : "dark";
+    if (document.body.dataset.spaPage === "reports") {
+        document.body.dataset.overviewTheme = rpTheme;
+    }
+    sessionStorage.setItem(OVERVIEW_THEME_KEY, rpTheme);
+    updateRpThemeIcon();
+}
+
+function updateRpBreadcrumb() {
+    const pageName = document.querySelector(".topbar-page-name");
+    if (!pageName || document.body.dataset.spaPage !== "reports") return;
+    const rootText = (translate("overviewEyebrow") || "School Overview")
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    const currentText = translate("navReports") || "Reports";
+    pageName.innerHTML = "";
+    const root = document.createElement("span");
+    root.className = "rp-crumb-root";
+    root.textContent = rootText;
+    const sep = document.createElement("span");
+    sep.className = "rp-crumb-sep";
+    sep.setAttribute("aria-hidden", "true");
+    sep.textContent = "/";
+    const current = document.createElement("span");
+    current.className = "rp-crumb-current";
+    current.textContent = currentText;
+    pageName.append(root, sep, current);
+}
+
+function enhanceRpTopbar(signal) {
+    updateRpBreadcrumb();
+
+    const bell = document.querySelector(".topbar-notifications");
+    if (bell) {
+        bell.innerHTML = '<svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+        apiRequest("/notifications")
+            .then((res) => {
+                const unread = res?.data?.unread_count ?? res?.data?.unread ?? (Array.isArray(res?.data?.items) ? res.data.items.filter((n) => !n.is_read).length : 0);
+                bell.classList.toggle("is-read", unread === 0);
+            })
+            .catch(() => {
+                bell.classList.add("is-read");
+            });
+    }
+
+    const langBtn = document.getElementById("language-toggle");
+    if (langBtn && langBtn.dataset.rpEnhanced !== "true") {
+        langBtn.dataset.rpEnhanced = "true";
+        const locale = localStorage.getItem("attendance_locale") || "en";
+        langBtn.innerHTML = `
+            <svg class="rp-lang-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            <span class="topbar-language-label">${locale === "km" ? "Kh" : "Eng"}</span>
+            <svg class="rp-lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        `;
+    }
+
+
+    const themeButton = document.getElementById("theme-toggle");
+    if (themeButton) {
+        themeButton.addEventListener("click", (event) => {
+            if (document.body.dataset.spaPage !== "reports") return;
+            event.stopImmediatePropagation();
+            event.preventDefault();
+            applyRpTheme(isDarkRp() ? "light" : "dark");
+        }, { capture: true, signal });
+    }
+    updateRpThemeIcon();
+}
+
+function cleanupRpChrome() {
+    rpCleanupController?.abort();
+    rpCleanupController = null;
+    delete document.body.dataset.overviewTheme;
+    const langBtn = document.getElementById("language-toggle");
+    if (langBtn) delete langBtn.dataset.rpEnhanced;
+}
+
 function rateCell(rate) {
     const cell = node("td");
     const value = rate === null ? "—" : `${Number(rate).toFixed(1)}%`;
     const label = node("span", value, "rate-value");
-    const track = node("span", "", "rate-track");
-    const fill = node("span", "", "rate-fill");
-    fill.style.width = `${Math.max(0, Math.min(100, Number(rate) || 0))}%`;
-    track.append(fill);
-    cell.append(label, track);
+    cell.append(label);
+    if (rate !== null) {
+        const track = node("span", "", "rate-track");
+        const fill = node("span", "", "rate-fill");
+        fill.style.width = `${Math.max(0, Math.min(100, Number(rate) || 0))}%`;
+        track.append(fill);
+        cell.append(track);
+    }
     return cell;
 }
 
@@ -461,6 +562,14 @@ async function exportData(kind) {
 
 async function init() {
     if (!initPage(["admin", "teacher"])) return;
+    rpCleanupController?.abort();
+    rpCleanupController = new AbortController();
+    const { signal } = rpCleanupController;
+
+    applyRpTheme(sessionStorage.getItem(OVERVIEW_THEME_KEY) || "dark");
+    enhanceRpTopbar(signal);
+    window.addEventListener(CLEANUP_EVENT, cleanupRpChrome, { once: true, signal });
+
     byId("summary-class").closest("label").hidden = true;
     byId("summary-status").closest("label").hidden = true;
     const today = new Date();
@@ -497,9 +606,19 @@ async function init() {
     byId("close-student-report").addEventListener("click", () => byId("student-report-dialog").close());
     byId("done-student-report").addEventListener("click", () => byId("student-report-dialog").close());
     document.addEventListener("localechange", () => {
+        if (document.body.dataset.spaPage !== "reports") return;
+        queueMicrotask(() => {
+            if (document.body.dataset.spaPage !== "reports") return;
+            updateRpBreadcrumb();
+            const label = document.querySelector("#language-toggle .topbar-language-label");
+            if (label) {
+                const loc = localStorage.getItem("attendance_locale") || "en";
+                label.textContent = loc === "km" ? "Kh" : "Eng";
+            }
+        });
         renderSummary(summaryRows);
         if (monthlyData) renderMonthly(monthlyData);
-    });
+    }, { signal });
     try {
         await setLocale(localStorage.getItem("attendance_locale") || "en");
         const classResponse = await apiRequest("/classes");

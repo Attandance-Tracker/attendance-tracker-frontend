@@ -1,0 +1,625 @@
+/* Scoped Audit log glassmorphic UI matching the design reference. */
+
+body[data-spa-page="audit-log"] {
+    --al-bg: #080d1d;
+    --al-sidebar-bg: linear-gradient(180deg, rgba(16, 25, 45, 0.97) 0%, rgba(11, 17, 32, 0.99) 100%);
+    --al-topbar-bg: rgba(15, 23, 42, 0.78);
+    --al-surface: rgba(24, 34, 54, 0.62);
+    --al-surface-strong: rgba(29, 41, 64, 0.78);
+    --al-item-bg: rgba(255, 255, 255, 0.042);
+    --al-item-hover: rgba(255, 255, 255, 0.072);
+    --al-code-bg: rgba(8, 13, 29, 0.65);
+    --al-input-bg: rgba(255, 255, 255, 0.055);
+    --al-control-bg: rgba(255, 255, 255, 0.06);
+    --al-control-hover: rgba(255, 255, 255, 0.12);
+    --al-border: rgba(148, 163, 184, 0.16);
+    --al-border-strong: rgba(148, 163, 184, 0.28);
+    --al-divider: rgba(148, 163, 184, 0.14);
+    --al-text: #f8fafc;
+    --al-text-secondary: #cbd5e1;
+    --al-text-muted: #93a4be;
+    --al-text-subtle: #7c8ea9;
+    --al-shadow-card: 0 20px 44px -20px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    --al-shadow-glow-blue: 0 10px 26px -8px rgba(56, 139, 255, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    --al-sidebar-width: 248px;
+    color-scheme: dark;
+    color: var(--al-text);
+    background-color: var(--al-bg);
+    background-image:
+        radial-gradient(60% 50% at 22% 16%, rgba(30, 64, 175, 0.28) 0%, transparent 65%),
+        radial-gradient(50% 48% at 78% 12%, rgba(79, 70, 229, 0.22) 0%, transparent 62%),
+        radial-gradient(56% 52% at 30% 84%, rgba(109, 40, 217, 0.20) 0%, transparent 64%),
+        radial-gradient(46% 42% at 84% 84%, rgba(16, 185, 129, 0.16) 0%, transparent 64%),
+        linear-gradient(145deg, #0b1428 0%, #091021 48%, #070b18 100%);
+    background-attachment: fixed;
+}
+
+/* Optional crisp light theme when toggled */
+body[data-spa-page="audit-log"][data-overview-theme="light"] {
+    --al-bg: #f1f5fb;
+    --al-sidebar-bg: linear-gradient(180deg, #0f1e3a 0%, #0b1730 100%);
+    --al-topbar-bg: rgba(255, 255, 255, 0.86);
+    --al-surface: rgba(255, 255, 255, 0.92);
+    --al-surface-strong: #ffffff;
+    --al-item-bg: #f8fafc;
+    --al-item-hover: #f1f5f9;
+    --al-code-bg: #f1f5f9;
+    --al-input-bg: #ffffff;
+    --al-control-bg: #f1f5f9;
+    --al-control-hover: #e2e8f0;
+    --al-border: rgba(15, 23, 42, 0.10);
+    --al-border-strong: rgba(15, 23, 42, 0.18);
+    --al-divider: rgba(15, 23, 42, 0.09);
+    --al-text: #0f172a;
+    --al-text-secondary: #334155;
+    --al-text-muted: #64748b;
+    --al-text-subtle: #64748b;
+    --al-shadow-card: 0 12px 30px -16px rgba(15, 23, 42, 0.18), 0 1px 2px rgba(15, 23, 42, 0.05);
+    --al-shadow-glow-blue: 0 10px 22px -8px rgba(59, 130, 246, 0.50);
+    color-scheme: light;
+    background-image:
+        radial-gradient(50% 45% at 15% 15%, rgba(56, 189, 248, 0.14) 0%, transparent 60%),
+        radial-gradient(45% 45% at 88% 12%, rgba(99, 102, 241, 0.10) 0%, transparent 60%),
+        linear-gradient(160deg, #f3f7fd 0%, #eef3fb 100%);
+}
+
+/* Sidebar styling scoped to Audit log */
+body[data-spa-page="audit-log"] .sidebar {
+    width: var(--al-sidebar-width);
+    padding: 18px 14px 14px;
+    gap: 14px;
+    border-right: 1px solid rgba(148, 163, 184, 0.13);
+    background: var(--al-sidebar-bg);
+    backdrop-filter: blur(18px);
+}
+
+body[data-spa-page="audit-log"] .sidebar-brand,
+body[data-spa-page="audit-log"] .brand.sidebar-brand {
+    padding: 4px 8px 16px;
+    gap: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+}
+
+body[data-spa-page="audit-log"] .sidebar-brand-mark {
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(165, 180, 252, 0.45);
+    border-radius: 10px;
+    background: linear-gradient(135deg, #60a5fa 0%, #4f46e5 100%);
+    box-shadow: 0 6px 20px -4px rgba(79, 124, 255, 0.65);
+}
+
+body[data-spa-page="audit-log"] .sidebar nav {
+    gap: 3px;
+}
+
+body[data-spa-page="audit-log"] .sidebar nav a,
+body[data-spa-page="audit-log"] .sidebar-menu-trigger {
+    min-height: 39px;
+    padding: 8px 12px;
+    gap: 11px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: rgba(226, 232, 240, 0.78);
+    transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+body[data-spa-page="audit-log"] .sidebar nav a:hover,
+body[data-spa-page="audit-log"] .sidebar nav a:focus-visible,
+body[data-spa-page="audit-log"] .sidebar-menu-trigger:hover,
+body[data-spa-page="audit-log"] .sidebar-menu-trigger:focus-visible {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    transform: none;
+}
+
+body[data-spa-page="audit-log"] .sidebar nav a[aria-current="page"] {
+    color: #ffffff;
+    font-weight: 600;
+    border-color: rgba(147, 197, 253, 0.45);
+    background: linear-gradient(90deg, #4b84ff 0%, #3aa3ff 62%, #55c4ff 100%);
+    box-shadow: 0 8px 22px -6px rgba(56, 139, 255, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+}
+
+body[data-spa-page="audit-log"] .sidebar-menu-group[open] > .sidebar-menu-trigger {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+body[data-spa-page="audit-log"] .sidebar-subnav {
+    margin: 4px 0 6px 18px;
+    padding: 4px 0 4px 12px;
+    border-left: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+body[data-spa-page="audit-log"] .sidebar nav .sidebar-subnav-link {
+    min-height: 32px;
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    color: rgba(203, 213, 225, 0.74);
+}
+
+
+body[data-spa-page="audit-log"] .sidebar-nav-icon {
+    width: 16px;
+    height: 16px;
+    opacity: 0.92;
+}
+
+body[data-spa-page="audit-log"] .sidebar-footer {
+    padding-top: 12px;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+body[data-spa-page="audit-log"] .sidebar-user-details strong {
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+body[data-spa-page="audit-log"] .sidebar-user-details small {
+    font-size: 0.72rem;
+    color: rgba(148, 163, 184, 0.88);
+}
+
+body[data-spa-page="audit-log"] .app-main {
+    margin-left: var(--al-sidebar-width);
+    min-height: 100vh;
+    background: transparent;
+}
+
+/* Topbar styling scoped to Audit log */
+body[data-spa-page="audit-log"] .topbar,
+:root[data-theme="dark"] body[data-spa-page="audit-log"] .topbar,
+[data-theme="dark"] body[data-spa-page="audit-log"] .topbar {
+    min-height: 64px;
+    padding: 10px clamp(20px, 3vw, 40px);
+    gap: 16px;
+    background: var(--al-topbar-bg);
+    border-bottom: 1px solid var(--al-divider);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+body[data-spa-page="audit-log"] .topbar-page-name,
+:root[data-theme="dark"] body[data-spa-page="audit-log"] .topbar-page-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--al-text);
+}
+
+body[data-spa-page="audit-log"] .al-crumb-root {
+    color: var(--al-text-muted);
+    font-weight: 400;
+}
+
+body[data-spa-page="audit-log"] .al-crumb-sep {
+    color: var(--al-text-subtle);
+    opacity: 0.65;
+    font-weight: 400;
+}
+
+body[data-spa-page="audit-log"] .al-crumb-current {
+    color: var(--al-text);
+    font-weight: 600;
+}
+
+body[data-spa-page="audit-log"] .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+}
+
+body[data-spa-page="audit-log"] .al-topbar-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: clamp(180px, 22vw, 310px);
+    margin-right: 12px;
+}
+
+body[data-spa-page="audit-log"] .al-topbar-search svg {
+    position: absolute;
+    left: 12px;
+    width: 15px;
+    height: 15px;
+    color: var(--al-text-subtle);
+    pointer-events: none;
+}
+
+body[data-spa-page="audit-log"] .al-topbar-search input {
+    width: 100%;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 14px 0 36px;
+    border: 1px solid var(--al-border);
+    border-radius: 10px;
+    color: var(--al-text);
+    background: var(--al-input-bg);
+    box-shadow: none;
+    font-size: 0.82rem;
+}
+
+body[data-spa-page="audit-log"] .al-topbar-search input::placeholder {
+    color: var(--al-text-subtle);
+}
+
+body[data-spa-page="audit-log"] .al-topbar-search input:focus {
+    border-color: rgba(79, 134, 255, 0.55);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
+body[data-spa-page="audit-log"] .topbar .button-quiet,
+:root[data-theme="dark"] body[data-spa-page="audit-log"] .topbar .button-quiet {
+    --button-background: var(--al-control-bg);
+    --button-foreground: var(--al-text-secondary);
+    --button-border: var(--al-border);
+    position: relative;
+    height: 36px;
+    min-height: 36px;
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+    border-radius: 10px;
+    color: var(--al-text-secondary);
+    background: var(--al-control-bg);
+    border: 1px solid var(--al-border);
+    box-shadow: none;
+}
+
+body[data-spa-page="audit-log"] .topbar .button-quiet:hover,
+:root[data-theme="dark"] body[data-spa-page="audit-log"] .topbar .button-quiet:hover {
+    color: var(--al-text);
+    background: var(--al-control-hover);
+    border-color: var(--al-border-strong);
+    box-shadow: none;
+}
+
+body[data-spa-page="audit-log"] .topbar-notifications::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fb7185;
+    box-shadow: 0 0 8px rgba(251, 113, 133, 0.85);
+}
+
+body[data-spa-page="audit-log"] .topbar-notifications.is-read::after {
+    display: none;
+}
+
+body[data-spa-page="audit-log"] .topbar-icon {
+    width: 17px;
+    height: 17px;
+}
+
+body[data-spa-page="audit-log"] .topbar .topbar-language {
+    width: auto;
+    min-width: 74px;
+    padding: 0 12px;
+    gap: 6px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+body[data-spa-page="audit-log"] .al-lang-icon,
+body[data-spa-page="audit-log"] .al-lang-chevron {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+    opacity: 0.85;
+}
+
+/* Main Content */
+body[data-spa-page="audit-log"] .page-content.al-page {
+    width: min(1060px, 100%);
+    margin-inline: auto;
+    padding: clamp(28px, 4vw, 40px) clamp(20px, 3vw, 40px) 48px;
+    display: grid;
+    gap: 18px;
+}
+
+body[data-spa-page="audit-log"] .al-heading {
+    margin: 0;
+}
+
+body[data-spa-page="audit-log"] .al-eyebrow {
+    margin: 0 0 5px;
+    color: var(--al-text-muted);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+body[data-spa-page="audit-log"] .al-heading h1 {
+    margin: 0;
+    color: var(--al-text);
+    font-size: clamp(1.85rem, 2.7vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+}
+
+body[data-spa-page="audit-log"] .al-subtitle {
+    margin: 6px 0 0;
+    color: var(--al-text-muted);
+    font-size: 0.86rem;
+    line-height: 1.45;
+}
+
+/* Glass Cards */
+body[data-spa-page="audit-log"] .al-glass-card {
+    padding: 22px 24px;
+    border: 1px solid var(--al-border);
+    border-radius: 16px;
+    background: var(--al-surface);
+    color: var(--al-text);
+    box-shadow: var(--al-shadow-card);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+}
+
+body[data-spa-page="audit-log"] .al-glass-card:hover {
+    border-color: var(--al-border);
+    transform: none;
+    box-shadow: var(--al-shadow-card);
+}
+
+/* Filter Form */
+body[data-spa-page="audit-log"] .al-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+    margin: 0;
+}
+
+body[data-spa-page="audit-log"] .al-field-label {
+    display: grid;
+    gap: 7px;
+    color: var(--al-text-secondary);
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+body[data-spa-page="audit-log"] .al-field-label input {
+    width: 100%;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 13px;
+    border: 1px solid var(--al-border-strong);
+    border-radius: 10px;
+    color: var(--al-text);
+    background: var(--al-input-bg);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    font-size: 0.82rem;
+    font-variant-numeric: tabular-nums;
+}
+
+body[data-spa-page="audit-log"] .al-field-label input:focus {
+    border-color: rgba(79, 134, 255, 0.62);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+body[data-spa-page="audit-log"] .al-filter-submit {
+    grid-column: 1 / -1;
+    padding-top: 2px;
+}
+
+/* Buttons */
+body[data-spa-page="audit-log"] .al-btn-primary {
+    --button-background: linear-gradient(135deg, #527bff 0%, #3aa3ff 58%, #38ccf8 100%);
+    --button-foreground: #ffffff;
+    --button-border: rgba(147, 197, 253, 0.55);
+    min-height: 38px;
+    height: 38px;
+    padding: 0 20px;
+    border: 1px solid rgba(147, 197, 253, 0.52);
+    border-radius: 10px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #527bff 0%, #3aa3ff 58%, #38ccf8 100%);
+    font-size: 0.82rem;
+    font-weight: 600;
+    box-shadow: var(--al-shadow-glow-blue);
+}
+
+body[data-spa-page="audit-log"] .al-btn-primary:hover:not(:disabled) {
+    color: #ffffff;
+    border-color: rgba(186, 230, 253, 0.82);
+    background: linear-gradient(135deg, #6189ff 0%, #48afff 58%, #54d6ff 100%);
+    transform: translateY(-1px);
+}
+
+body[data-spa-page="audit-log"] .al-btn-dark {
+    --button-background: var(--al-surface-strong);
+    --button-foreground: var(--al-text);
+    --button-border: var(--al-border-strong);
+    min-height: 36px;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--al-border-strong);
+    border-radius: 9px;
+    color: var(--al-text);
+    background: var(--al-surface-strong);
+    font-size: 0.8rem;
+    font-weight: 500;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+body[data-spa-page="audit-log"] .al-btn-dark:hover:not(:disabled) {
+    color: var(--al-text);
+    background: var(--al-control-hover);
+    border-color: rgba(147, 197, 253, 0.42);
+    box-shadow: none;
+}
+
+/* Audit Event List */
+body[data-spa-page="audit-log"] .al-event-list {
+    display: grid;
+    gap: 10px;
+}
+
+body[data-spa-page="audit-log"] .audit-event {
+    border: 1px solid var(--al-border);
+    border-radius: 12px;
+    background: var(--al-item-bg);
+    transition: background 150ms ease, border-color 150ms ease;
+    overflow: hidden;
+}
+
+body[data-spa-page="audit-log"] .audit-event:hover {
+    background: var(--al-item-hover);
+    border-color: var(--al-border-strong);
+}
+
+body[data-spa-page="audit-log"] .audit-event-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 15px 18px;
+    cursor: pointer;
+    list-style: none;
+}
+
+body[data-spa-page="audit-log"] .audit-event-summary::-webkit-details-marker {
+    display: none;
+}
+
+body[data-spa-page="audit-log"] .audit-event-main {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+body[data-spa-page="audit-log"] .audit-event-main strong {
+    color: var(--al-text);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+body[data-spa-page="audit-log"] .audit-event-meta {
+    color: var(--al-text-muted);
+    font-size: 0.74rem;
+}
+
+body[data-spa-page="audit-log"] .audit-event-time {
+    color: var(--al-text-muted);
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    flex: 0 0 auto;
+}
+
+body[data-spa-page="audit-log"] .audit-event-values {
+    padding: 14px 18px 16px;
+    border-top: 1px solid var(--al-divider);
+    display: grid;
+    gap: 10px;
+}
+
+body[data-spa-page="audit-log"] .audit-event-values > p {
+    margin: 0;
+    color: var(--al-text-secondary);
+    font-size: 0.8rem;
+}
+
+body[data-spa-page="audit-log"] .audit-value-section h4 {
+    margin: 0 0 6px;
+    color: var(--al-text-muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+body[data-spa-page="audit-log"] .audit-value-section pre {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--al-border);
+    border-radius: 10px;
+    background: var(--al-code-bg);
+    color: var(--al-text-secondary);
+    font-size: 0.76rem;
+    overflow-x: auto;
+}
+
+/* Empty & Pagination */
+body[data-spa-page="audit-log"] .empty-state {
+    color: var(--al-text-muted);
+}
+
+body[data-spa-page="audit-log"] .empty-state-title {
+    color: var(--al-text);
+}
+
+body[data-spa-page="audit-log"] .empty-state-description {
+    color: var(--al-text-muted);
+}
+
+body[data-spa-page="audit-log"] .al-pagination {
+    margin-top: 16px;
+    color: var(--al-text-muted);
+    font-size: 0.78rem;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 900px) {
+    body[data-spa-page="audit-log"] .al-topbar-search {
+        display: none;
+    }
+}
+
+@media (max-width: 760px) {
+    body[data-spa-page="audit-log"] .app-main {
+        margin-left: 0;
+    }
+
+    body[data-spa-page="audit-log"] .sidebar {
+        width: 100%;
+        background: transparent;
+        backdrop-filter: none;
+        border-right: 0;
+        padding: 0;
+    }
+
+    body[data-spa-page="audit-log"] .topbar,
+    :root[data-theme="dark"] body[data-spa-page="audit-log"] .topbar,
+    [data-theme="dark"] body[data-spa-page="audit-log"] .topbar {
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+    }
+
+    body[data-spa-page="audit-log"] .topbar-actions {
+        width: auto;
+        flex-wrap: nowrap;
+    }
+
+    body[data-spa-page="audit-log"] .al-filters {
+        grid-template-columns: 1fr;
+    }
+
+    body[data-spa-page="audit-log"] .audit-event-summary {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    body[data-spa-page="audit-log"] .audit-event-time {
+        text-align: left;
+    }
+}

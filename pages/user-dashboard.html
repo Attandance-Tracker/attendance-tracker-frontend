@@ -4,25 +4,170 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="manifest" href="../manifest.json">
+    <link rel="icon" href="../assets/icons/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="../css/variables.css">
     <link rel="stylesheet" href="../css/base.css">
     <link rel="stylesheet" href="../css/layout.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/role-pages-dark.css">
+    <link rel="stylesheet" href="../css/user-dashboard.css">
+    <link rel="stylesheet" href="../css/responsive-glass.css">
     <title>User Dashboard · Attendance Tracker</title>
 </head>
-<body>
+<body data-spa-page="user-dashboard">
     <div class="app-shell">
         <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
         <div class="app-main">
             <header class="topbar" id="topbar"></header>
-            <main class="page-content">
-                <div class="page-heading"><div><p class="text-caption">USER OVERVIEW</p><h1>User Dashboard</h1><p>Your attendance record and upcoming sessions.</p></div></div>
-                <section class="dashboard-stats" aria-label="User summary">
-                    <article class="dashboard-stat"><span>Attendance rate</span><strong>96.4%</strong><small>This term</small></article>
-                    <article class="dashboard-stat"><span>Present</span><strong>48</strong><small>Recorded sessions</small></article>
-                    <article class="dashboard-stat"><span>Late</span><strong>2</strong><small>This term</small></article>
-                    <article class="dashboard-stat"><span>Absent</span><strong>1</strong><small>This term</small></article>
+            <main class="page-content ud-page">
+                <div class="page-heading ud-heading">
+                    <div>
+                        <p class="text-caption" data-i18n="studentOverviewEyebrow">USER OVERVIEW</p>
+                        <h1 data-i18n="navStudentDashboard">User Dashboard</h1>
+                        <p data-i18n="studentDashboardIntro">Your attendance record and upcoming sessions.</p>
+                    </div>
+                    <div class="ud-header-actions">
+                        <a class="button button-secondary ud-btn-secondary" href="./leave-requests.html">
+                            <svg class="ud-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                            <span data-i18n="navLeaveRequests">Request leave</span>
+                        </a>
+                        <a class="button ud-btn-primary" href="./check-in.html">
+                            <svg class="ud-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/></svg>
+                            <span data-i18n="checkInNow">Check in now</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 4 KPI Cards -->
+                <section class="ud-kpi-grid" aria-label="Attendance summary metrics">
+                    <article class="ud-kpi-card ud-kpi-rate">
+                        <div class="ud-kpi-copy">
+                            <span class="ud-kpi-label" data-i18n="attendanceRate">Attendance rate</span>
+                            <strong class="ud-kpi-value" id="ud-rate-value">--%</strong>
+                            <small class="ud-kpi-sub">This term</small>
+                        </div>
+                        <div class="ud-mini-ring" aria-hidden="true">
+                            <svg viewBox="0 0 64 64">
+                                <circle class="ud-ring-track" cx="32" cy="32" r="25"/>
+                                <circle class="ud-ring-fill" id="ud-mini-ring-arc" cx="32" cy="32" r="25" stroke-dasharray="157.08" stroke-dashoffset="157.08"/>
+                            </svg>
+                            <span id="ud-mini-ring-text">--%</span>
+                        </div>
+                    </article>
+
+                    <article class="ud-kpi-card">
+                        <div class="ud-kpi-top">
+                            <div class="ud-kpi-copy">
+                                <span class="ud-kpi-label" data-i18n="present">Present</span>
+                                <strong class="ud-kpi-value" id="ud-present-value">0</strong>
+                                <small class="ud-kpi-sub">Recorded sessions</small>
+                            </div>
+                            <span class="ud-kpi-badge ud-badge-present" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                            </span>
+                        </div>
+                        <div class="ud-kpi-bar"><span class="ud-bar-present" id="ud-bar-present" style="width: 0%"></span></div>
+                    </article>
+
+                    <article class="ud-kpi-card">
+                        <div class="ud-kpi-top">
+                            <div class="ud-kpi-copy">
+                                <span class="ud-kpi-label" data-i18n="late">Late</span>
+                                <strong class="ud-kpi-value" id="ud-late-value">0</strong>
+                                <small class="ud-kpi-sub">This term</small>
+                            </div>
+                            <span class="ud-kpi-badge ud-badge-late" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                            </span>
+                        </div>
+                        <div class="ud-kpi-bar"><span class="ud-bar-late" id="ud-bar-late" style="width: 0%"></span></div>
+                    </article>
+
+                    <article class="ud-kpi-card">
+                        <div class="ud-kpi-top">
+                            <div class="ud-kpi-copy">
+                                <span class="ud-kpi-label" data-i18n="absent">Absent</span>
+                                <strong class="ud-kpi-value" id="ud-absent-value">0</strong>
+                                <small class="ud-kpi-sub">This term</small>
+                            </div>
+                            <span class="ud-kpi-badge ud-badge-absent" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.29 3.86-8.4 14.5A2 2 0 0 0 3.6 21h16.8a2 2 0 0 0 1.71-2.64l-8.4-14.5a2 2 0 0 0-3.42 0Z"/><path d="M12 9v4M12 17h.01"/></svg>
+                            </span>
+                        </div>
+                        <div class="ud-kpi-bar"><span class="ud-bar-absent" id="ud-bar-absent" style="width: 0%"></span></div>
+                    </article>
+                </section>
+
+                <!-- Middle 2-Column Row: Upcoming Sessions + Attendance Summary -->
+                <section class="ud-two-col">
+                    <article class="page-card ud-card">
+                        <header class="ud-card-header">
+                            <h2 class="ud-card-title">
+                                <svg class="ud-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+                                <span data-i18n="openSessions">Upcoming sessions</span>
+                            </h2>
+                            <a class="ud-card-link" href="./check-in.html">Check in</a>
+                        </header>
+                        <div class="ud-sessions-list" id="ud-upcoming-sessions">
+                            <div class="ud-skeleton-row"><span class="skeleton skeleton-title"></span></div>
+                        </div>
+                    </article>
+
+                    <article class="page-card ud-card ud-summary-card">
+                        <header class="ud-card-header">
+                            <h2 class="ud-card-title">
+                                <svg class="ud-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>
+                                <span>Attendance summary</span>
+                            </h2>
+                        </header>
+                        <div class="ud-donut-wrap">
+                            <svg class="ud-donut-svg" viewBox="0 0 180 180" aria-hidden="true">
+                                <circle class="ud-donut-track" cx="90" cy="90" r="70"/>
+                                <circle class="ud-donut-seg ud-seg-present" id="ud-donut-present" cx="90" cy="90" r="70" stroke-dasharray="0 439.82" stroke-dashoffset="0"/>
+                                <circle class="ud-donut-seg ud-seg-late" id="ud-donut-late" cx="90" cy="90" r="70" stroke-dasharray="0 439.82" stroke-dashoffset="0"/>
+                                <circle class="ud-donut-seg ud-seg-absent" id="ud-donut-absent" cx="90" cy="90" r="70" stroke-dasharray="0 439.82" stroke-dashoffset="0"/>
+                            </svg>
+                            <div class="ud-donut-center">
+                                <strong id="ud-donut-rate">--%</strong>
+                                <span>Overall rate</span>
+                            </div>
+                        </div>
+                        <div class="ud-summary-pills">
+                            <span class="ud-pill ud-pill-present">✓ <span data-i18n="present">Present</span> <strong id="ud-pill-present-val">0</strong></span>
+                            <span class="ud-pill ud-pill-late">⏱ <span data-i18n="late">Late</span> <strong id="ud-pill-late-val">0</strong></span>
+                            <span class="ud-pill ud-pill-absent">✕ <span data-i18n="absent">Absent</span> <strong id="ud-pill-absent-val">0</strong></span>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Bottom 2-Column Row: Recent Attendance + My Classes -->
+                <section class="ud-two-col">
+                    <article class="page-card ud-card">
+                        <header class="ud-card-header">
+                            <h2 class="ud-card-title">
+                                <svg class="ud-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                <span>Recent attendance</span>
+                            </h2>
+                            <a class="ud-card-link" href="./student-dashboard.html">View all</a>
+                        </header>
+                        <div class="ud-recent-list" id="ud-recent-attendance">
+                            <div class="ud-skeleton-row"><span class="skeleton skeleton-line"></span></div>
+                        </div>
+                    </article>
+
+                    <article class="page-card ud-card">
+                        <header class="ud-card-header">
+                            <h2 class="ud-card-title">
+                                <svg class="ud-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="M7 9v6c2 2 8 2 10 0V9"/></svg>
+                                <span>My classes</span>
+                            </h2>
+                            <span class="ud-card-meta" id="ud-classes-count">0 enrolled</span>
+                        </header>
+                        <div class="ud-classes-list" id="ud-my-classes">
+                            <div class="ud-skeleton-row"><span class="skeleton skeleton-line"></span></div>
+                        </div>
+                    </article>
                 </section>
             </main>
         </div>

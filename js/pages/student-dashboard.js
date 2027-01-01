@@ -1,6 +1,7 @@
 // Show a student's attendance rate, daily history, subjects, and available sessions.
 import { apiRequest } from "../core/api.js";
 import { initPage } from "../core/page.js";
+import { initDarkChrome } from "../components/dark-chrome.js";
 import { setLocale, translate } from "../core/i18n.js";
 
 let dashboardData = null;
@@ -137,6 +138,13 @@ async function loadDashboard() {
 
 function init() {
     if (!initPage(["student"])) return;
+    initDarkChrome({
+        pageKey: "student-dashboard",
+        rootKey: "studentOverviewEyebrow",
+        rootFallback: "Your Attendance",
+        currentKey: "navStudentDashboard",
+        currentFallback: "My dashboard"
+    });
     document.getElementById("student-dashboard-retry").addEventListener("click", loadDashboard);
     document.addEventListener("localechange", renderDashboard);
     setLocale(localStorage.getItem("attendance_locale") || "en").catch((error) => console.error("Language setup failed:", error));

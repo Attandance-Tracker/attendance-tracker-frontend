@@ -1,0 +1,960 @@
+/* Scoped Classes page glassmorphic UI matching the design reference. */
+
+body[data-spa-page="classes"] {
+    --cl-bg: #080d1d;
+    --cl-sidebar-bg: linear-gradient(180deg, rgba(16, 25, 45, 0.97) 0%, rgba(11, 17, 32, 0.99) 100%);
+    --cl-topbar-bg: rgba(15, 23, 42, 0.78);
+    --cl-surface: rgba(24, 34, 54, 0.62);
+    --cl-surface-strong: rgba(29, 41, 64, 0.78);
+    --cl-surface-hover: rgba(38, 52, 79, 0.62);
+    --cl-header-strip: rgba(148, 163, 184, 0.12);
+    --cl-input-bg: rgba(255, 255, 255, 0.05);
+    --cl-control-bg: rgba(255, 255, 255, 0.06);
+    --cl-control-hover: rgba(255, 255, 255, 0.12);
+    --cl-border: rgba(148, 163, 184, 0.16);
+    --cl-border-strong: rgba(148, 163, 184, 0.28);
+    --cl-row-divider: rgba(148, 163, 184, 0.11);
+    --cl-divider: rgba(148, 163, 184, 0.14);
+    --cl-text: #f8fafc;
+    --cl-text-secondary: #cbd5e1;
+    --cl-text-muted: #93a4be;
+    --cl-text-subtle: #7c8ea9;
+    --cl-shadow-card: 0 20px 44px -20px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    --cl-shadow-glow-blue: 0 10px 26px -8px rgba(56, 139, 255, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    --cl-shadow-glow-red: 0 8px 20px -8px rgba(244, 63, 94, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    --cl-sidebar-width: 248px;
+    --cl-modal-bg: #10192b;
+    color-scheme: dark;
+    color: var(--cl-text);
+    background-color: var(--cl-bg);
+    background-image:
+        radial-gradient(60% 50% at 22% 16%, rgba(30, 64, 175, 0.28) 0%, transparent 65%),
+        radial-gradient(50% 48% at 78% 12%, rgba(79, 70, 229, 0.20) 0%, transparent 62%),
+        radial-gradient(56% 52% at 32% 84%, rgba(109, 40, 217, 0.19) 0%, transparent 64%),
+        radial-gradient(46% 42% at 84% 84%, rgba(16, 185, 129, 0.14) 0%, transparent 64%),
+        linear-gradient(145deg, #0b1428 0%, #091021 48%, #070b18 100%);
+    background-attachment: fixed;
+}
+
+/* Optional crisp light theme when toggled on Classes */
+body[data-spa-page="classes"][data-overview-theme="light"] {
+    --cl-bg: #f1f5fb;
+    --cl-sidebar-bg: linear-gradient(180deg, #0f1e3a 0%, #0b1730 100%);
+    --cl-topbar-bg: rgba(255, 255, 255, 0.86);
+    --cl-surface: rgba(255, 255, 255, 0.92);
+    --cl-surface-strong: #ffffff;
+    --cl-surface-hover: #f8fafc;
+    --cl-header-strip: #eef3f9;
+    --cl-input-bg: #ffffff;
+    --cl-control-bg: #f1f5f9;
+    --cl-control-hover: #e2e8f0;
+    --cl-border: rgba(15, 23, 42, 0.10);
+    --cl-border-strong: rgba(15, 23, 42, 0.18);
+    --cl-row-divider: rgba(15, 23, 42, 0.08);
+    --cl-divider: rgba(15, 23, 42, 0.09);
+    --cl-text: #0f172a;
+    --cl-text-secondary: #334155;
+    --cl-text-muted: #64748b;
+    --cl-text-subtle: #64748b;
+    --cl-shadow-card: 0 12px 30px -16px rgba(15, 23, 42, 0.18), 0 1px 2px rgba(15, 23, 42, 0.05);
+    --cl-shadow-glow-blue: 0 10px 22px -8px rgba(59, 130, 246, 0.50);
+    --cl-shadow-glow-red: 0 8px 18px -8px rgba(220, 38, 38, 0.45);
+    --cl-modal-bg: #ffffff;
+    color-scheme: light;
+    background-image:
+        radial-gradient(50% 45% at 15% 15%, rgba(56, 189, 248, 0.14) 0%, transparent 60%),
+        radial-gradient(45% 45% at 88% 12%, rgba(99, 102, 241, 0.10) 0%, transparent 60%),
+        linear-gradient(160deg, #f3f7fd 0%, #eef3fb 100%);
+}
+
+/* Sidebar styling scoped to Classes (matches Overview) */
+body[data-spa-page="classes"] .sidebar {
+    width: var(--cl-sidebar-width);
+    padding: 18px 14px 14px;
+    gap: 14px;
+    border-right: 1px solid rgba(148, 163, 184, 0.13);
+    background: var(--cl-sidebar-bg);
+    backdrop-filter: blur(18px);
+}
+
+body[data-spa-page="classes"] .sidebar-brand,
+body[data-spa-page="classes"] .brand.sidebar-brand {
+    padding: 4px 8px 16px;
+    gap: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+}
+
+body[data-spa-page="classes"] .sidebar-brand-mark {
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(165, 180, 252, 0.45);
+    border-radius: 10px;
+    background: linear-gradient(135deg, #60a5fa 0%, #4f46e5 100%);
+    box-shadow: 0 6px 20px -4px rgba(79, 124, 255, 0.65);
+}
+
+body[data-spa-page="classes"] .sidebar nav {
+    gap: 3px;
+}
+
+body[data-spa-page="classes"] .sidebar nav a,
+body[data-spa-page="classes"] .sidebar-menu-trigger {
+    min-height: 39px;
+    padding: 8px 12px;
+    gap: 11px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: rgba(226, 232, 240, 0.78);
+    transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+body[data-spa-page="classes"] .sidebar nav a:hover,
+body[data-spa-page="classes"] .sidebar nav a:focus-visible,
+body[data-spa-page="classes"] .sidebar-menu-trigger:hover,
+body[data-spa-page="classes"] .sidebar-menu-trigger:focus-visible {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    transform: none;
+}
+
+body[data-spa-page="classes"] .sidebar nav a[aria-current="page"] {
+    color: #ffffff;
+    font-weight: 600;
+    border-color: rgba(147, 197, 253, 0.45);
+    background: linear-gradient(90deg, #4b84ff 0%, #3aa3ff 62%, #55c4ff 100%);
+    box-shadow: 0 8px 22px -6px rgba(56, 139, 255, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+}
+
+body[data-spa-page="classes"] .sidebar-menu-group[open] > .sidebar-menu-trigger {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+body[data-spa-page="classes"] .sidebar-subnav {
+    margin: 4px 0 6px 18px;
+    padding: 4px 0 4px 12px;
+    border-left: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+body[data-spa-page="classes"] .sidebar nav .sidebar-subnav-link {
+    min-height: 32px;
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    color: rgba(203, 213, 225, 0.74);
+}
+
+
+body[data-spa-page="classes"] .sidebar-nav-icon {
+    width: 16px;
+    height: 16px;
+    opacity: 0.92;
+}
+
+body[data-spa-page="classes"] .sidebar-footer {
+    padding-top: 12px;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+body[data-spa-page="classes"] .sidebar-user-details strong {
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+body[data-spa-page="classes"] .sidebar-user-details small {
+    font-size: 0.72rem;
+    color: rgba(148, 163, 184, 0.88);
+}
+
+body[data-spa-page="classes"] .app-main {
+    margin-left: var(--cl-sidebar-width);
+    min-height: 100vh;
+    background: transparent;
+}
+
+/* Topbar styling scoped to Classes */
+body[data-spa-page="classes"] .topbar,
+:root[data-theme="dark"] body[data-spa-page="classes"] .topbar,
+[data-theme="dark"] body[data-spa-page="classes"] .topbar {
+    min-height: 64px;
+    padding: 10px clamp(20px, 3vw, 40px);
+    gap: 16px;
+    background: var(--cl-topbar-bg);
+    border-bottom: 1px solid var(--cl-divider);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+body[data-spa-page="classes"] .topbar-page-name,
+:root[data-theme="dark"] body[data-spa-page="classes"] .topbar-page-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--cl-text);
+}
+
+body[data-spa-page="classes"] .classes-crumb-root {
+    color: var(--cl-text-muted);
+    font-weight: 400;
+}
+
+body[data-spa-page="classes"] .classes-crumb-sep {
+    color: var(--cl-text-subtle);
+    opacity: 0.65;
+    font-weight: 400;
+}
+
+body[data-spa-page="classes"] .classes-crumb-current {
+    color: var(--cl-text);
+    font-weight: 600;
+}
+
+body[data-spa-page="classes"] .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+}
+
+body[data-spa-page="classes"] .classes-topbar-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: clamp(180px, 22vw, 310px);
+    margin-right: 12px;
+}
+
+body[data-spa-page="classes"] .classes-topbar-search svg {
+    position: absolute;
+    left: 12px;
+    width: 15px;
+    height: 15px;
+    color: var(--cl-text-subtle);
+    pointer-events: none;
+}
+
+body[data-spa-page="classes"] .classes-topbar-search input {
+    width: 100%;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 14px 0 36px;
+    border: 1px solid var(--cl-border);
+    border-radius: 10px;
+    color: var(--cl-text);
+    background: var(--cl-input-bg);
+    box-shadow: none;
+    font-size: 0.82rem;
+}
+
+body[data-spa-page="classes"] .classes-topbar-search input::placeholder {
+    color: var(--cl-text-subtle);
+}
+
+body[data-spa-page="classes"] .classes-topbar-search input:focus {
+    border-color: rgba(79, 134, 255, 0.55);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
+body[data-spa-page="classes"] .topbar .button-quiet,
+:root[data-theme="dark"] body[data-spa-page="classes"] .topbar .button-quiet {
+    --button-background: var(--cl-control-bg);
+    --button-foreground: var(--cl-text-secondary);
+    --button-border: var(--cl-border);
+    position: relative;
+    height: 36px;
+    min-height: 36px;
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+    border-radius: 10px;
+    color: var(--cl-text-secondary);
+    background: var(--cl-control-bg);
+    border: 1px solid var(--cl-border);
+    box-shadow: none;
+}
+
+body[data-spa-page="classes"] .topbar .button-quiet:hover,
+:root[data-theme="dark"] body[data-spa-page="classes"] .topbar .button-quiet:hover {
+    color: var(--cl-text);
+    background: var(--cl-control-hover);
+    border-color: var(--cl-border-strong);
+    box-shadow: none;
+}
+
+body[data-spa-page="classes"] .topbar-notifications::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fb7185;
+    box-shadow: 0 0 8px rgba(251, 113, 133, 0.85);
+}
+
+body[data-spa-page="classes"] .topbar-notifications.is-read::after {
+    display: none;
+}
+
+body[data-spa-page="classes"] .topbar-icon {
+    width: 17px;
+    height: 17px;
+}
+
+body[data-spa-page="classes"] .topbar .topbar-language {
+    width: auto;
+    min-width: 74px;
+    padding: 0 12px;
+    gap: 6px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+body[data-spa-page="classes"] .classes-lang-icon,
+body[data-spa-page="classes"] .classes-lang-chevron {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+    opacity: 0.85;
+}
+
+/* Main Content */
+body[data-spa-page="classes"] .page-content.classes-page {
+    width: min(1040px, 100%);
+    margin-inline: auto;
+    padding: clamp(32px, 5vw, 56px) clamp(20px, 3vw, 40px) 48px;
+}
+
+body[data-spa-page="classes"] .classes-heading {
+    margin-bottom: 22px;
+}
+
+body[data-spa-page="classes"] .classes-eyebrow {
+    margin: 0 0 6px;
+    color: var(--cl-text-muted);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+body[data-spa-page="classes"] .classes-heading h1 {
+    margin: 0;
+    color: var(--cl-text);
+    font-size: clamp(1.9rem, 2.8vw, 2.35rem);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+}
+
+body[data-spa-page="classes"] .classes-subtitle {
+    margin: 6px 0 0;
+    color: var(--cl-text-muted);
+    font-size: 0.86rem;
+    line-height: 1.45;
+}
+
+/* Toolbar */
+body[data-spa-page="classes"] .classes-directory {
+    display: grid;
+    gap: 14px;
+}
+
+body[data-spa-page="classes"] .classes-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 14px;
+}
+
+body[data-spa-page="classes"] .classes-filters {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 320px;
+    max-width: 460px;
+    min-width: 0;
+}
+
+body[data-spa-page="classes"] .classes-filters input[type="search"] {
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--cl-border-strong);
+    border-radius: 10px;
+    color: var(--cl-text);
+    background: var(--cl-input-bg);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    font-size: 0.84rem;
+}
+
+body[data-spa-page="classes"] .classes-filters .button {
+    flex: 0 0 auto;
+    height: 40px;
+    min-height: 40px;
+    white-space: nowrap;
+}
+
+body[data-spa-page="classes"] .classes-filters input[type="search"]::placeholder {
+    color: var(--cl-text-subtle);
+}
+
+body[data-spa-page="classes"] .classes-filters input[type="search"]:focus {
+    border-color: rgba(79, 134, 255, 0.6);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+}
+
+body[data-spa-page="classes"] .classes-toolbar-actions {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: nowrap;
+}
+
+/* Segmented Control (Table / Cards) */
+body[data-spa-page="classes"] .classes-segmented {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--cl-border);
+    border-radius: 11px;
+    background: var(--cl-control-bg);
+    backdrop-filter: blur(12px);
+}
+
+body[data-spa-page="classes"] .classes-segmented > button {
+    min-height: 32px;
+    height: 32px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--cl-text-muted);
+    background: transparent;
+    font-size: 0.8rem;
+    font-weight: 500;
+    box-shadow: none;
+    transition: background 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+body[data-spa-page="classes"] .classes-segmented > button:hover {
+    color: var(--cl-text);
+}
+
+body[data-spa-page="classes"] .classes-segmented > button[aria-pressed="true"],
+body[data-spa-page="classes"] .classes-segmented > button.is-active {
+    color: #ffffff;
+    font-weight: 600;
+    border-color: rgba(147, 197, 253, 0.45);
+    background: linear-gradient(135deg, rgba(75, 132, 255, 0.62) 0%, rgba(56, 189, 248, 0.45) 100%);
+    box-shadow: 0 4px 14px -4px rgba(59, 130, 246, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+/* Buttons */
+body[data-spa-page="classes"] .classes-btn-dark {
+    --button-background: var(--cl-surface-strong);
+    --button-foreground: var(--cl-text);
+    --button-border: var(--cl-border-strong);
+    min-height: 38px;
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid var(--cl-border-strong);
+    border-radius: 10px;
+    color: var(--cl-text);
+    background: var(--cl-surface-strong);
+    font-size: 0.82rem;
+    font-weight: 500;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+body[data-spa-page="classes"] .classes-btn-dark:hover:not(:disabled) {
+    color: var(--cl-text);
+    background: var(--cl-control-hover);
+    border-color: rgba(147, 197, 253, 0.42);
+    box-shadow: none;
+}
+
+body[data-spa-page="classes"] .classes-btn-dark:disabled {
+    opacity: 0.45;
+    border-color: var(--cl-border);
+    color: var(--cl-text-muted);
+    background: var(--cl-control-bg);
+}
+
+body[data-spa-page="classes"] .classes-btn-primary {
+    --button-background: linear-gradient(135deg, #4b84ff 0%, #3aa3ff 58%, #5ac8ff 100%);
+    --button-foreground: #ffffff;
+    --button-border: rgba(147, 197, 253, 0.55);
+    min-height: 38px;
+    height: 38px;
+    padding: 0 16px;
+    border: 1px solid rgba(147, 197, 253, 0.52);
+    border-radius: 10px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #4b84ff 0%, #3aa3ff 58%, #5ac8ff 100%);
+    font-size: 0.82rem;
+    font-weight: 600;
+    box-shadow: var(--cl-shadow-glow-blue);
+}
+
+body[data-spa-page="classes"] .classes-btn-primary:hover:not(:disabled) {
+    color: #ffffff;
+    border-color: rgba(186, 230, 253, 0.82);
+    background: linear-gradient(135deg, #5a90ff 0%, #48afff 58%, #6ed0ff 100%);
+    box-shadow: 0 12px 28px -8px rgba(56, 139, 255, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    transform: translateY(-1px);
+}
+
+body[data-spa-page="classes"] .classes-btn-icon {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+}
+
+body[data-spa-page="classes"] .classes-btn-danger,
+body[data-spa-page="classes"] .class-delete-button {
+    --button-background: linear-gradient(135deg, #f05a5a 0%, #ef4444 100%);
+    --button-foreground: #ffffff;
+    --button-border: rgba(252, 165, 165, 0.45);
+    min-height: 32px;
+    height: 32px;
+    padding: 0 12px;
+    gap: 6px;
+    border: 1px solid rgba(252, 165, 165, 0.38);
+    border-radius: 8px;
+    color: #ffffff;
+    background: linear-gradient(135deg, #f05a5a 0%, #e14141 100%);
+    font-size: 0.76rem;
+    font-weight: 600;
+    box-shadow: var(--cl-shadow-glow-red);
+}
+
+body[data-spa-page="classes"] .classes-btn-danger:hover:not(:disabled),
+body[data-spa-page="classes"] .class-delete-button:hover:not(:disabled) {
+    color: #ffffff;
+    border-color: rgba(254, 202, 202, 0.65);
+    background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+    box-shadow: 0 10px 22px -6px rgba(244, 63, 94, 0.75);
+}
+
+body[data-spa-page="classes"] .classes-trash-icon {
+    width: 13px;
+    height: 13px;
+    flex: 0 0 auto;
+}
+
+body[data-spa-page="classes"] .classes-meta {
+    margin: 2px 0 0;
+    color: var(--cl-text-muted);
+    font-size: 0.78rem;
+}
+
+/* Table Card */
+body[data-spa-page="classes"] .classes-table-card {
+    padding: 16px 18px 10px;
+    border: 1px solid var(--cl-border);
+    border-radius: 16px;
+    background: var(--cl-surface);
+    box-shadow: var(--cl-shadow-card);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+}
+
+body[data-spa-page="classes"] .classes-table-card:hover {
+    border-color: var(--cl-border);
+    transform: none;
+    box-shadow: var(--cl-shadow-card);
+}
+
+body[data-spa-page="classes"] .classes-table-wrap {
+    overflow-x: auto;
+    border: 0;
+    background: transparent;
+}
+
+body[data-spa-page="classes"] .classes-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: transparent;
+}
+
+body[data-spa-page="classes"] .classes-table thead tr {
+    background: var(--cl-header-strip);
+}
+
+body[data-spa-page="classes"] .classes-table thead th {
+    padding: 11px 14px;
+    border: 0;
+    color: var(--cl-text-muted);
+    background: transparent;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    white-space: nowrap;
+}
+
+body[data-spa-page="classes"] .classes-table thead th:first-child {
+    border-radius: 9px 0 0 9px;
+}
+
+body[data-spa-page="classes"] .classes-table thead th:last-child {
+    border-radius: 0 9px 9px 0;
+}
+
+body[data-spa-page="classes"] .classes-table tbody tr {
+    transition: background 150ms ease;
+}
+
+body[data-spa-page="classes"] .classes-table tbody tr:hover {
+    background: var(--cl-surface-hover);
+}
+
+body[data-spa-page="classes"] .classes-table tbody td {
+    padding: 14px;
+    border-top: 0;
+    border-bottom: 1px solid var(--cl-row-divider);
+    color: var(--cl-text-secondary);
+    font-size: 0.82rem;
+    vertical-align: middle;
+}
+
+body[data-spa-page="classes"] .classes-table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+body[data-spa-page="classes"] .classes-table .student-name-cell {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+}
+
+body[data-spa-page="classes"] .classes-table .student-name-cell strong {
+    color: var(--cl-text);
+    font-size: 0.84rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+body[data-spa-page="classes"] .classes-table .student-name-cell span {
+    color: var(--cl-text-muted);
+    font-size: 0.78rem;
+    font-variant-numeric: tabular-nums;
+}
+
+body[data-spa-page="classes"] .classes-table .table-actions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+}
+
+body[data-spa-page="classes"] .classes-icon-btn,
+body[data-spa-page="classes"] .classes-table .table-actions .classes-icon-btn {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+    padding: 0;
+    border-radius: 9px;
+    display: inline-grid;
+    place-items: center;
+    transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 140ms ease, box-shadow 150ms ease;
+}
+
+body[data-spa-page="classes"] .classes-action-icon {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 auto;
+}
+
+body[data-spa-page="classes"] .classes-icon-view,
+body[data-spa-page="classes"] .classes-table .table-actions .classes-icon-view {
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    background: rgba(56, 189, 248, 0.14);
+    color: #7dd3fc;
+    box-shadow: none;
+}
+
+body[data-spa-page="classes"] .classes-icon-view:hover:not(:disabled),
+body[data-spa-page="classes"] .classes-table .table-actions .classes-icon-view:hover:not(:disabled) {
+    border-color: rgba(125, 211, 252, 0.6);
+    background: rgba(56, 189, 248, 0.24);
+    color: #ffffff;
+    box-shadow: 0 8px 18px -6px rgba(56, 189, 248, 0.55);
+}
+
+body[data-spa-page="classes"] .classes-icon-edit,
+body[data-spa-page="classes"] .classes-table .table-actions .classes-icon-edit {
+    border: 1px solid rgba(96, 165, 250, 0.36);
+    background: rgba(59, 130, 246, 0.16);
+    color: #93c5fd;
+    box-shadow: none;
+}
+
+body[data-spa-page="classes"] .classes-icon-edit:hover:not(:disabled),
+body[data-spa-page="classes"] .classes-table .table-actions .classes-icon-edit:hover:not(:disabled) {
+    border-color: rgba(147, 197, 253, 0.62);
+    background: rgba(59, 130, 246, 0.28);
+    color: #ffffff;
+    box-shadow: 0 8px 18px -6px rgba(59, 130, 246, 0.58);
+}
+
+body[data-spa-page="classes"] .classes-icon-delete,
+body[data-spa-page="classes"] .classes-table .table-actions .classes-icon-delete {
+    border: 1px solid rgba(252, 165, 165, 0.42);
+    background: linear-gradient(135deg, #f05a5a 0%, #e14141 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 18px -6px rgba(244, 63, 94, 0.65);
+}
+
+body[data-spa-page="classes"] .classes-icon-delete:hover:not(:disabled),
+body[data-spa-page="classes"] .classes-table .table-actions .classes-icon-delete:hover:not(:disabled) {
+    border-color: rgba(254, 202, 202, 0.68);
+    background: linear-gradient(135deg, #f87171 0%, #dc2626 100%);
+    box-shadow: 0 10px 22px -6px rgba(244, 63, 94, 0.8);
+}
+
+body[data-spa-page="classes"][data-overview-theme="light"] .classes-icon-view {
+    color: #0284c7;
+    background: rgba(14, 165, 233, 0.12);
+}
+
+body[data-spa-page="classes"][data-overview-theme="light"] .classes-icon-edit {
+    color: #2563eb;
+    background: rgba(59, 130, 246, 0.12);
+}
+
+/* Card View Grid */
+body[data-spa-page="classes"] .classes-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 16px;
+}
+
+body[data-spa-page="classes"] .classes-card-grid .class-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--cl-border);
+    border-radius: 16px;
+    background: var(--cl-surface);
+    color: var(--cl-text);
+    box-shadow: var(--cl-shadow-card);
+    backdrop-filter: blur(22px);
+}
+
+body[data-spa-page="classes"] .classes-card-grid .class-card:hover {
+    border-color: rgba(147, 197, 253, 0.34);
+}
+
+body[data-spa-page="classes"] .classes-card-grid .class-card h2 {
+    margin: 0;
+    color: var(--cl-text);
+    font-size: 1.05rem;
+}
+
+body[data-spa-page="classes"] .classes-card-grid .class-card .badge {
+    border-color: rgba(96, 165, 250, 0.3);
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.14);
+}
+
+body[data-spa-page="classes"] .classes-card-grid .class-card-details dt {
+    color: var(--cl-text-muted);
+    font-size: 0.72rem;
+}
+
+body[data-spa-page="classes"] .classes-card-grid .class-card-details dd {
+    color: var(--cl-text-secondary);
+    font-size: 0.82rem;
+}
+
+/* Empty State inside Table/Card */
+body[data-spa-page="classes"] .empty-state {
+    color: var(--cl-text-muted);
+}
+
+body[data-spa-page="classes"] .empty-state-title {
+    color: var(--cl-text);
+}
+
+body[data-spa-page="classes"] .empty-state-description {
+    color: var(--cl-text-muted);
+}
+
+/* Pagination */
+body[data-spa-page="classes"] .classes-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 2px;
+    color: var(--cl-text-muted);
+    font-size: 0.78rem;
+}
+
+body[data-spa-page="classes"] .classes-pagination-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+body[data-spa-page="classes"] .classes-pagination-actions .button {
+    min-height: 34px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 9px;
+    font-size: 0.78rem;
+}
+
+/* Dark Glass Modals & Drawer */
+body[data-spa-page="classes"] .classes-modal {
+    border: 1px solid var(--cl-border-strong);
+    border-radius: 18px;
+    color: var(--cl-text);
+    background: var(--cl-modal-bg);
+    box-shadow: 0 28px 64px -18px rgba(0, 0, 0, 0.75);
+}
+
+body[data-spa-page="classes"] .classes-modal::backdrop {
+    background: rgba(4, 9, 20, 0.72);
+    backdrop-filter: blur(6px);
+}
+
+body[data-spa-page="classes"] .classes-modal .card-title,
+body[data-spa-page="classes"] .classes-modal h3,
+body[data-spa-page="classes"] .classes-modal .field-label {
+    color: var(--cl-text);
+}
+
+body[data-spa-page="classes"] .classes-modal .card-description,
+body[data-spa-page="classes"] .classes-modal .text-muted {
+    color: var(--cl-text-muted);
+}
+
+body[data-spa-page="classes"] .classes-modal input,
+body[data-spa-page="classes"] .classes-modal select,
+body[data-spa-page="classes"] .classes-modal textarea {
+    border-color: var(--cl-border-strong);
+    color: var(--cl-text);
+    background: var(--cl-input-bg);
+}
+
+body[data-spa-page="classes"] .classes-modal .schedule-days {
+    border-color: var(--cl-border);
+    border-radius: 12px;
+    padding: 12px;
+}
+
+body[data-spa-page="classes"] .classes-modal .detail-item {
+    border-color: var(--cl-border);
+    background: var(--cl-control-bg);
+}
+
+body[data-spa-page="classes"] .classes-modal .detail-item span {
+    color: var(--cl-text-muted);
+}
+
+body[data-spa-page="classes"] .classes-modal .detail-item strong {
+    color: var(--cl-text);
+}
+
+body[data-spa-page="classes"] .classes-modal-close {
+    color: var(--cl-text-secondary);
+    background: var(--cl-control-bg);
+    border: 1px solid var(--cl-border);
+}
+
+body[data-spa-page="classes"] .classes-modal-close:hover {
+    color: var(--cl-text);
+    background: var(--cl-control-hover);
+}
+
+body[data-spa-page="classes"] .classes-modal .modal-header {
+    border-bottom-color: var(--cl-divider);
+}
+
+body[data-spa-page="classes"] .classes-modal .modal-footer {
+    border-top-color: var(--cl-divider);
+}
+
+body[data-spa-page="classes"] .classes-modal .drawer-section {
+    border-top-color: var(--cl-divider);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 900px) {
+    body[data-spa-page="classes"] .classes-topbar-search {
+        display: none;
+    }
+
+    body[data-spa-page="classes"] .classes-toolbar {
+        flex-wrap: wrap;
+    }
+}
+
+@media (max-width: 760px) {
+    body[data-spa-page="classes"] .app-main {
+        margin-left: 0;
+    }
+
+    body[data-spa-page="classes"] .sidebar {
+        width: 100%;
+        background: transparent;
+        backdrop-filter: none;
+        border-right: 0;
+        padding: 0;
+    }
+
+    body[data-spa-page="classes"] .topbar,
+    :root[data-theme="dark"] body[data-spa-page="classes"] .topbar,
+    [data-theme="dark"] body[data-spa-page="classes"] .topbar {
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+    }
+
+    body[data-spa-page="classes"] .topbar-actions {
+        width: auto;
+        flex-wrap: nowrap;
+    }
+
+    body[data-spa-page="classes"] .classes-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    body[data-spa-page="classes"] .classes-filters {
+        max-width: none;
+    }
+
+    body[data-spa-page="classes"] .classes-toolbar-actions {
+        justify-content: space-between;
+    }
+
+    body[data-spa-page="classes"] .classes-pagination {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

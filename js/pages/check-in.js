@@ -2,6 +2,7 @@
 import { apiRequest } from "../core/api.js";
 import { normalizeCheckInCode } from "../core/check-in-code.mjs";
 import { initPage } from "../core/page.js";
+import { initDarkChrome } from "../components/dark-chrome.js";
 import { setLocale, translate } from "../core/i18n.js";
 import { showToast } from "../core/toast.js";
 import { getStudentInitials, hydrateStudentPhoto } from "../core/studentPhotos.js";
@@ -291,6 +292,13 @@ async function switchQrCamera(camera, { restart }) {
 
 function init() {
     if (!initPage(["student"])) return;
+    initDarkChrome({
+        pageKey: "check-in",
+        rootKey: "studentOverviewEyebrow",
+        rootFallback: "Your Attendance",
+        currentKey: "navCheckIn",
+        currentFallback: "Check in"
+    });
     qrCameraPanel = createCameraPanel({
         container: document.getElementById("class-qr-camera-picker"),
         activeNameTarget: document.getElementById("class-qr-camera-name"),

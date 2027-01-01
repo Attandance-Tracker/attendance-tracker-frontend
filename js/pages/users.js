@@ -1,4 +1,4 @@
-﻿// Admin account management with search, editing, disabling, and CSV import.
+// Admin account management with search, editing, disabling, and CSV import.
 import { apiRequest } from "../core/api.js";
 import { getProfile, getRole } from "../core/auth.js";
 import { initPage } from "../core/page.js";
@@ -38,6 +38,110 @@ let changingUserId = null;
 let targetActiveStatus = false;
 let latestRequest = 0;
 
+const OVERVIEW_THEME_KEY = "overview_theme";
+const CLEANUP_EVENT = "attendance:pagewillchange";
+const USER_ACTION_ICONS = {
+    edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>',
+    "user-minus": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 11h-6"/></svg>',
+    "user-check": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>'
+};
+let usersCleanupController = null;
+let usersTheme = "dark";
+
+function isDarkUsers() {
+    return usersTheme !== "light";
+}
+
+function updateUsersThemeIcon() {
+    const button = document.getElementById("theme-toggle");
+    if (!button) return;
+    const dark = isDarkUsers();
+    button.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    button.title = dark ? "Switch to light theme" : "Switch to dark theme";
+    button.innerHTML = dark
+        ? '<svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+        : '<svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+}
+
+function applyUsersTheme(theme) {
+    usersTheme = theme === "light" ? "light" : "dark";
+    if (document.body.dataset.spaPage === "users") {
+        document.body.dataset.overviewTheme = usersTheme;
+    }
+    sessionStorage.setItem(OVERVIEW_THEME_KEY, usersTheme);
+    updateUsersThemeIcon();
+}
+
+function updateUsersBreadcrumb() {
+    const pageName = document.querySelector(".topbar-page-name");
+    if (!pageName || document.body.dataset.spaPage !== "users") return;
+    const rootText = (translate("overviewEyebrow") || "School Overview")
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    const currentText = translate("usersTitle") || "Users";
+    pageName.innerHTML = "";
+    const root = document.createElement("span");
+    root.className = "users-crumb-root";
+    root.textContent = rootText;
+    const sep = document.createElement("span");
+    sep.className = "users-crumb-sep";
+    sep.setAttribute("aria-hidden", "true");
+    sep.textContent = "/";
+    const current = document.createElement("span");
+    current.className = "users-crumb-current";
+    current.textContent = currentText;
+    pageName.append(root, sep, current);
+}
+
+function enhanceUsersTopbar(signal) {
+    updateUsersBreadcrumb();
+
+    const bell = document.querySelector(".topbar-notifications");
+    if (bell) {
+        bell.innerHTML = '<svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+        apiRequest("/notifications")
+            .then((res) => {
+                const unread = res?.data?.unread_count ?? res?.data?.unread ?? (Array.isArray(res?.data?.items) ? res.data.items.filter((n) => !n.is_read).length : 0);
+                bell.classList.toggle("is-read", unread === 0);
+            })
+            .catch(() => {
+                bell.classList.add("is-read");
+            });
+    }
+
+    const langBtn = document.getElementById("language-toggle");
+    if (langBtn && langBtn.dataset.usersEnhanced !== "true") {
+        langBtn.dataset.usersEnhanced = "true";
+        const locale = localStorage.getItem("attendance_locale") || "en";
+        langBtn.innerHTML = `
+            <svg class="users-lang-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            <span class="topbar-language-label">${locale === "km" ? "Kh" : "Eng"}</span>
+            <svg class="users-lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        `;
+    }
+
+
+    const themeButton = document.getElementById("theme-toggle");
+    if (themeButton) {
+        themeButton.addEventListener("click", (event) => {
+            if (document.body.dataset.spaPage !== "users") return;
+            event.stopImmediatePropagation();
+            event.preventDefault();
+            applyUsersTheme(isDarkUsers() ? "light" : "dark");
+        }, { capture: true, signal });
+    }
+    updateUsersThemeIcon();
+}
+
+function cleanupUsersChrome() {
+    usersCleanupController?.abort();
+    usersCleanupController = null;
+    delete document.body.dataset.overviewTheme;
+    const langBtn = document.getElementById("language-toggle");
+    if (langBtn) delete langBtn.dataset.usersEnhanced;
+}
+
 function setButtonBusy(button, busy, label) {
     button.disabled = busy;
     button.classList.toggle("is-loading", busy);
@@ -70,7 +174,7 @@ function setTableMessage(message, { isError = false, retry = false } = {}) {
     state.append(icon, title, description);
     if (retry) {
         const button = document.createElement("button");
-        button.className = "button button-secondary";
+        button.className = "button users-btn-dark";
         button.type = "button";
         button.textContent = translate("usersTryAgain");
         button.addEventListener("click", () => loadUsers());
@@ -99,20 +203,14 @@ function setLoading() {
     feedback.textContent = translate("usersLoadingAccounts");
 }
 
-function makeAction(label, className, onClick, ariaLabel, iconName, iconColor) {
+function makeAction(label, className, onClick, ariaLabel, iconName) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = iconName ? `${className} button-icon` : className;
+    button.className = iconName ? `button user-action-btn ${className}` : className;
     button.setAttribute("aria-label", ariaLabel);
     button.title = ariaLabel;
-    if (iconName) {
-        const icon = document.createElement("box-icon");
-        icon.setAttribute("type", "solid");
-        icon.setAttribute("name", iconName);
-        icon.setAttribute("color", iconColor || "currentColor");
-        icon.setAttribute("size", "16px");
-        icon.setAttribute("aria-hidden", "true");
-        button.append(icon);
+    if (iconName && USER_ACTION_ICONS[iconName]) {
+        button.innerHTML = USER_ACTION_ICONS[iconName];
     } else {
         button.textContent = label;
     }
@@ -151,15 +249,15 @@ function renderUsers(users) {
         codeCell.textContent = user.student_code || translate("usersNotSet");
         const statusCell = document.createElement("td");
         const status = document.createElement("span");
-        status.className = user.is_active ? "badge status-approved" : "badge status-rejected";
+        status.className = `user-status-pill ${user.is_active ? "is-active" : "is-disabled"}`;
         status.textContent = translate(user.is_active ? "usersActive" : "usersDisabled");
         statusCell.append(status);
         const actionsCell = document.createElement("td");
         const actions = document.createElement("div");
         actions.className = "table-actions";
-        actions.append(makeAction(translate("usersEdit"), "button button-secondary", () => openEditDialog(user), `${translate("usersEdit")} ${user.full_name}`, "edit", "#075985"));
+        actions.append(makeAction(translate("usersEdit"), "user-action-edit", () => openEditDialog(user), `${translate("usersEdit")} ${user.full_name}`, "edit"));
         if (getRole() === "admin" && user.id !== getProfile()?.id) {
-            actions.append(makeAction(translate("usersDelete"), "button button-danger", async (event) => {
+            actions.append(makeAction(translate("usersDelete"), "user-action-delete", async (event) => {
                 if (!window.confirm(`${translate("usersConfirmDelete")} ${user.full_name || user.email}?`)) return;
                 const button = event.currentTarget;
                 button.disabled = true;
@@ -171,12 +269,12 @@ function renderUsers(users) {
                     showToast(error.message, "error");
                     button.disabled = false;
                 }
-            }, `${translate("usersDelete")} ${user.full_name || user.email}`, "trash", "#ffffff"));
+            }, `${translate("usersDelete")} ${user.full_name || user.email}`, "trash"));
         }
         if (user.id !== getProfile()?.id) {
             const actionLabel = translate(user.is_active ? "usersDisable" : "usersEnable");
-            const actionClass = user.is_active ? "button button-danger" : "button button-secondary";
-            actions.append(makeAction(actionLabel, actionClass, () => openStatusDialog(user, !user.is_active), `${actionLabel} ${user.full_name}`, user.is_active ? "user-minus" : "user-check", user.is_active ? "#ffffff" : "#075985"));
+            const actionClass = user.is_active ? "user-action-disable" : "user-action-enable";
+            actions.append(makeAction(actionLabel, actionClass, () => openStatusDialog(user, !user.is_active), `${actionLabel} ${user.full_name}`, user.is_active ? "user-minus" : "user-check"));
         }
         actionsCell.append(actions);
         row.append(nameCell, roleCell, codeCell, statusCell, actionsCell);
@@ -401,7 +499,7 @@ function openStatusDialog(user, shouldEnable) {
         ? `${user.full_name || user.email} ${translate("usersEnableCopy")}`
         : `${user.full_name || user.email} ${translate("usersDisableCopy")}`;
     confirmDisableButton.textContent = shouldEnable ? translate("usersEnableAccount") : translate("usersDisableAccount");
-    confirmDisableButton.className = shouldEnable ? "button" : "button button-danger";
+    confirmDisableButton.className = shouldEnable ? "button users-btn-primary" : "button users-btn-danger";
     showDialog(disableDialog);
 }
 
@@ -475,10 +573,28 @@ importForm.addEventListener("submit", async (event) => {
 
 function init() {
     if (!initPage(["admin", "owner"])) return;
+    usersCleanupController?.abort();
+    usersCleanupController = new AbortController();
+    const { signal } = usersCleanupController;
+
+    applyUsersTheme(sessionStorage.getItem(OVERVIEW_THEME_KEY) || "dark");
+    enhanceUsersTopbar(signal);
+    window.addEventListener(CLEANUP_EVENT, cleanupUsersChrome, { once: true, signal });
+
     document.addEventListener("localechange", () => {
+        if (document.body.dataset.spaPage !== "users") return;
+        queueMicrotask(() => {
+            if (document.body.dataset.spaPage !== "users") return;
+            updateUsersBreadcrumb();
+            const label = document.querySelector("#language-toggle .topbar-language-label");
+            if (label) {
+                const loc = localStorage.getItem("attendance_locale") || "en";
+                label.textContent = loc === "km" ? "Kh" : "Eng";
+            }
+        });
         renderUsers(currentUsers);
         if (currentUsers.length === 0 && tableBody.textContent.trim()) loadUsers();
-    });
+    }, { signal });
     document.getElementById("open-create-user").addEventListener("click", openCreateDialog);
     document.getElementById("open-import").addEventListener("click", () => {
         importForm.reset();

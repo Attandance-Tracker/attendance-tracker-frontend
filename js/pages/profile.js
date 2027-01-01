@@ -1,5 +1,6 @@
 // Profile screen actions and account data.
 import { initPage } from "../core/page.js";
+import { initDarkChrome } from "../components/dark-chrome.js";
 import { apiRequest } from "../core/api.js";
 import { logout, saveProfile } from "../core/auth.js";
 import { showToast } from "../core/toast.js";
@@ -126,6 +127,13 @@ function exportProfile() {
 
 function init() {
     if (!initPage(["admin", "teacher", "student"])) return;
+    initDarkChrome({
+        pageKey: "profile",
+        rootKey: "overviewEyebrow",
+        rootFallback: "School Overview",
+        currentKey: "navProfile",
+        currentFallback: "Profile"
+    });
 
     profileForm.addEventListener("submit", async (event) => {
         event.preventDefault();

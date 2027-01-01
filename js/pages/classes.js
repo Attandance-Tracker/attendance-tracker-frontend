@@ -56,21 +56,126 @@ function actionButton(label, className, handler, ariaLabel) {
     return button;
 }
 
+const OVERVIEW_THEME_KEY = "overview_theme";
+const CLEANUP_EVENT = "attendance:pagewillchange";
+let classesCleanupController = null;
+let classesTheme = "dark";
+
+function isDarkClasses() {
+    return classesTheme !== "light";
+}
+
+function updateClassesThemeIcon() {
+    const button = document.getElementById("theme-toggle");
+    if (!button) return;
+    const dark = isDarkClasses();
+    button.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    button.title = dark ? "Switch to light theme" : "Switch to dark theme";
+    button.innerHTML = dark
+        ? '<svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+        : '<svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+}
+
+function applyClassesTheme(theme) {
+    classesTheme = theme === "light" ? "light" : "dark";
+    if (document.body.dataset.spaPage === "classes") {
+        document.body.dataset.overviewTheme = classesTheme;
+    }
+    sessionStorage.setItem(OVERVIEW_THEME_KEY, classesTheme);
+    updateClassesThemeIcon();
+}
+
+function updateClassesBreadcrumb() {
+    const pageName = document.querySelector(".topbar-page-name");
+    if (!pageName || document.body.dataset.spaPage !== "classes") return;
+    const rootText = (translate("overviewEyebrow") || "School Overview")
+        .toLowerCase()
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    const currentText = translate("classesTitle") || "Classes";
+    pageName.innerHTML = "";
+    const root = document.createElement("span");
+    root.className = "classes-crumb-root";
+    root.textContent = rootText;
+    const sep = document.createElement("span");
+    sep.className = "classes-crumb-sep";
+    sep.setAttribute("aria-hidden", "true");
+    sep.textContent = "/";
+    const current = document.createElement("span");
+    current.className = "classes-crumb-current";
+    current.textContent = currentText;
+    pageName.append(root, sep, current);
+}
+
+function enhanceClassesTopbar(signal) {
+    updateClassesBreadcrumb();
+
+    const bell = document.querySelector(".topbar-notifications");
+    if (bell) {
+        bell.innerHTML = '<svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+        apiRequest("/notifications")
+            .then((res) => {
+                const unread = res?.data?.unread_count ?? res?.data?.unread ?? (Array.isArray(res?.data?.items) ? res.data.items.filter((n) => !n.is_read).length : 0);
+                bell.classList.toggle("is-read", unread === 0);
+            })
+            .catch(() => {
+                bell.classList.add("is-read");
+            });
+    }
+
+    const langBtn = document.getElementById("language-toggle");
+    if (langBtn && langBtn.dataset.classesEnhanced !== "true") {
+        langBtn.dataset.classesEnhanced = "true";
+        const locale = localStorage.getItem("attendance_locale") || "en";
+        langBtn.innerHTML = `
+            <svg class="classes-lang-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            <span class="topbar-language-label">${locale === "km" ? "Kh" : "Eng"}</span>
+            <svg class="classes-lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        `;
+    }
+
+
+    const themeButton = document.getElementById("theme-toggle");
+    if (themeButton) {
+        themeButton.addEventListener("click", (event) => {
+            if (document.body.dataset.spaPage !== "classes") return;
+            event.stopImmediatePropagation();
+            event.preventDefault();
+            applyClassesTheme(isDarkClasses() ? "light" : "dark");
+        }, { capture: true, signal });
+    }
+    updateClassesThemeIcon();
+}
+
+function cleanupClassesChrome() {
+    classesCleanupController?.abort();
+    classesCleanupController = null;
+    delete document.body.dataset.overviewTheme;
+    const langBtn = document.getElementById("language-toggle");
+    if (langBtn) delete langBtn.dataset.classesEnhanced;
+}
+
+function iconActionButton(svgMarkup, className, onClick, label) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.setAttribute("aria-label", label);
+    button.title = label;
+    button.innerHTML = svgMarkup;
+    button.addEventListener("click", onClick);
+    return button;
+}
+
+const EYE_ICON_SVG = '<svg class="classes-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EDIT_ICON_SVG = '<svg class="classes-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+const TRASH_ICON_SVG = '<svg class="classes-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>';
+
 function deleteClassButton(item) {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "button button-danger button-small class-delete-button";
+    button.className = "button button-danger button-small classes-icon-btn classes-icon-delete class-delete-button";
     button.setAttribute("aria-label", `${t("deleteClass")} ${item.name}`);
     button.title = `${t("deleteClass")} ${item.name}`;
-    const icon = document.createElement("box-icon");
-    icon.setAttribute("type", "solid");
-    icon.setAttribute("name", "trash");
-    icon.setAttribute("color", "#ffffff");
-    icon.setAttribute("size", "16px");
-    icon.setAttribute("aria-hidden", "true");
-    const label = document.createElement("span");
-    label.textContent = t("deleteClass");
-    button.append(icon, label);
+    button.innerHTML = TRASH_ICON_SVG;
     button.addEventListener("click", () => removeClass(item, button));
     return button;
 }
@@ -164,8 +269,8 @@ function renderClasses(items) {
         const actionWrap = document.createElement("div");
         actionWrap.className = "table-actions";
         actionWrap.append(
-            actionButton(t("details"), "button button-secondary button-small", () => openClass(item), `${t("details")} ${item.name}`),
-            actionButton(t("edit"), "button button-secondary button-small", () => openClassForm(item), `${t("edit")} ${item.name}`)
+            iconActionButton(EYE_ICON_SVG, "button button-secondary button-small classes-icon-btn classes-icon-view", () => openClass(item), `${t("details")} ${item.name}`),
+            iconActionButton(EDIT_ICON_SVG, "button button-secondary button-small classes-icon-btn classes-icon-edit", () => openClassForm(item), `${t("edit")} ${item.name}`)
         );
         if (getRole() === "admin") actionWrap.append(deleteClassButton(item));
         actions.append(actionWrap);
@@ -221,8 +326,8 @@ function makeClassCard(item) {
     const actions = document.createElement("div");
     actions.className = "class-card-actions";
     actions.append(
-        actionButton(t("details"), "button button-secondary", () => openClass(item), `${t("details")} ${item.name}`),
-        actionButton(t("edit"), "button button-secondary", () => openClassForm(item), `${t("edit")} ${item.name}`)
+        iconActionButton(EYE_ICON_SVG, "button classes-btn-dark button-small classes-icon-btn classes-icon-view", () => openClass(item), `${t("details")} ${item.name}`),
+        iconActionButton(EDIT_ICON_SVG, "button classes-btn-dark button-small classes-icon-btn classes-icon-edit", () => openClassForm(item), `${t("edit")} ${item.name}`)
     );
     if (getRole() === "admin") actions.append(deleteClassButton(item));
     card.append(heading, subject, details, actions);
@@ -633,12 +738,21 @@ function initEvents() {
     document.getElementById("classes-table-view").addEventListener("click", () => setView("table"));
     document.getElementById("classes-card-view").addEventListener("click", () => setView("cards"));
     document.addEventListener("localechange", () => {
-        if (!document.getElementById("classes-table-body")) return;
+        if (!document.getElementById("classes-table-body") || document.body.dataset.spaPage !== "classes") return;
+        queueMicrotask(() => {
+            if (document.body.dataset.spaPage !== "classes") return;
+            updateClassesBreadcrumb();
+            const label = document.querySelector("#language-toggle .topbar-language-label");
+            if (label) {
+                const loc = localStorage.getItem("attendance_locale") || "en";
+                label.textContent = loc === "km" ? "Kh" : "Eng";
+            }
+        });
         renderClasses(classes);
         if (selectedClass && classDrawer.open) {
             openClass(selectedClass);
         }
-    });
+    }, { signal: classesCleanupController?.signal });
 }
 
 function setView(view) {
@@ -653,6 +767,14 @@ function setView(view) {
 
 async function init() {
     if (!initPage(["admin", "owner", "teacher"])) return;
+    classesCleanupController?.abort();
+    classesCleanupController = new AbortController();
+    const { signal } = classesCleanupController;
+
+    applyClassesTheme(sessionStorage.getItem(OVERVIEW_THEME_KEY) || "dark");
+    enhanceClassesTopbar(signal);
+    window.addEventListener(CLEANUP_EVENT, cleanupClassesChrome, { once: true, signal });
+
     initEvents();
     try {
         await setLocale(localStorage.getItem("attendance_locale") || getProfile()?.language || "en");

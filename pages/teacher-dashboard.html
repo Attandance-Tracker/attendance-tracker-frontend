@@ -10,35 +10,135 @@
     <link rel="stylesheet" href="../css/layout.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/role-pages-dark.css">
+    <link rel="stylesheet" href="../css/teacher-dashboard.css">
+    <link rel="stylesheet" href="../css/responsive-glass.css">
     <title>Teacher Dashboard · Attendance Tracker</title>
 </head>
-<body>
+<body data-spa-page="teacher-dashboard">
     <div class="app-shell">
         <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
         <div class="app-main">
             <header class="topbar" id="topbar"></header>
-            <main class="page-content">
-                <div class="page-heading">
-                    <div><p class="text-caption">TEACHER OVERVIEW</p><h1>Teacher Dashboard</h1><p>Your assigned classes and today's attendance.</p></div>
-                    <div class="dashboard-actions"><a class="button" href="./take-attendance.html">Take attendance</a></div>
+            <main class="page-content td-page">
+                <div class="page-heading td-heading">
+                    <div>
+                        <p class="text-caption">TEACHER OVERVIEW</p>
+                        <h1>Teacher Dashboard</h1>
+                        <p>Your assigned classes and today's attendance.</p>
+                    </div>
+                    <div class="dashboard-actions">
+                        <a class="button td-primary-cta" href="./take-attendance.html">
+                            <svg class="td-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                            <span>Take attendance</span>
+                        </a>
+                    </div>
                 </div>
-                <section id="teacher-dashboard-loading" class="dashboard-stats" aria-label="Loading teacher summary">
-                    <article class="dashboard-stat"><span class="skeleton skeleton-line"></span><strong><span class="skeleton skeleton-title"></span></strong></article>
-                    <article class="dashboard-stat"><span class="skeleton skeleton-line"></span><strong><span class="skeleton skeleton-title"></span></strong></article>
-                    <article class="dashboard-stat"><span class="skeleton skeleton-line"></span><strong><span class="skeleton skeleton-title"></span></strong></article>
-                    <article class="dashboard-stat"><span class="skeleton skeleton-line"></span><strong><span class="skeleton skeleton-title"></span></strong></article>
+
+                <!-- Loading Skeleton -->
+                <section id="teacher-dashboard-loading" class="dashboard-stats td-kpi-grid" aria-label="Loading teacher summary">
+                    <article class="dashboard-stat td-kpi-card"><span class="skeleton skeleton-line"></span><strong><span class="skeleton skeleton-title"></span></strong></article>
+                    <article class="dashboard-stat td-kpi-card"><span class="skeleton skeleton-line"></span><strong><span class="skeleton skeleton-title"></span></strong></article>
+                    <article class="dashboard-stat td-kpi-card"><span class="skeleton skeleton-line"></span><strong><span class="skeleton skeleton-title"></span></strong></article>
+                    <article class="dashboard-stat td-kpi-card"><span class="skeleton skeleton-line"></span><strong><span class="skeleton skeleton-title"></span></strong></article>
                 </section>
-                <section id="teacher-dashboard-stats" class="dashboard-stats" aria-live="polite" hidden>
-                    <article class="dashboard-stat"><span>My classes</span><strong id="teacher-classes-count">0</strong><small>Assigned active classes</small></article>
-                    <article class="dashboard-stat"><span>Students</span><strong id="teacher-students-count">0</strong><small>Across assigned classes</small></article>
-                    <article class="dashboard-stat"><span>Today's attendance</span><strong id="teacher-attendance-rate">0%</strong><small id="teacher-dashboard-date"></small></article>
-                    <article class="dashboard-stat"><span>Sessions this week</span><strong id="teacher-sessions-count">0</strong><small>Scheduled or completed</small></article>
+
+                <!-- 4 KPI Cards -->
+                <section id="teacher-dashboard-stats" class="dashboard-stats td-kpi-grid" aria-live="polite" hidden>
+                    <article class="dashboard-stat td-kpi-card">
+                        <div class="td-kpi-top">
+                            <span>My classes</span>
+                            <span class="td-kpi-icon-box" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            </span>
+                        </div>
+                        <strong id="teacher-classes-count">0</strong>
+                        <div class="td-kpi-foot">
+                            <small>Assigned active classes</small>
+                            <svg class="td-trend-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>
+                        </div>
+                    </article>
+
+                    <article class="dashboard-stat td-kpi-card">
+                        <div class="td-kpi-top">
+                            <span>Students</span>
+                            <span class="td-kpi-icon-box" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            </span>
+                        </div>
+                        <strong id="teacher-students-count">0</strong>
+                        <div class="td-kpi-foot">
+                            <small>Across assigned classes</small>
+                            <span class="td-mini-count-pill" id="td-students-mini-pill">0</span>
+                        </div>
+                    </article>
+
+                    <article class="dashboard-stat td-kpi-card">
+                        <div class="td-kpi-top">
+                            <span>Today's attendance</span>
+                            <div class="td-kpi-ring" aria-hidden="true">
+                                <svg viewBox="0 0 44 44">
+                                    <circle class="td-ring-track" cx="22" cy="22" r="17"/>
+                                    <circle class="td-ring-fill" id="td-attendance-ring-arc" cx="22" cy="22" r="17" stroke-dasharray="106.81" stroke-dashoffset="106.81"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <strong id="teacher-attendance-rate">0%</strong>
+                        <div class="td-kpi-foot">
+                            <small id="teacher-dashboard-date"></small>
+                        </div>
+                    </article>
+
+                    <article class="dashboard-stat td-kpi-card">
+                        <div class="td-kpi-top">
+                            <span>Sessions this week</span>
+                            <span class="td-kpi-icon-box" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+                            </span>
+                        </div>
+                        <strong id="teacher-sessions-count">0</strong>
+                        <div class="td-kpi-foot">
+                            <small>Scheduled or completed</small>
+                            <svg class="td-check-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                        </div>
+                    </article>
                 </section>
-                <section class="page-card" id="teacher-dashboard-summary" aria-live="polite" hidden>
-                    <h2 class="card-title">Today's records</h2>
-                    <p>Recorded: <strong id="teacher-recorded-count">0</strong></p>
-                    <p>Waiting for attendance: <strong id="teacher-unrecorded-count">0</strong></p>
-                </section>
+
+                <!-- Main Dashboard Body (Full-Width Stack) -->
+                <div id="teacher-dashboard-summary" class="td-body-stack" aria-live="polite" hidden>
+                    <article class="page-card td-card">
+                        <header class="td-card-header">
+                            <h2 class="td-card-title">
+                                <svg class="td-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+                                <span>Today's sessions</span>
+                            </h2>
+                            <div class="td-header-pills">
+                                <span class="td-pill td-pill-recorded">Recorded: <strong id="teacher-recorded-count">0</strong></span>
+                                <span class="td-pill td-pill-waiting">Waiting for attendance: <strong id="teacher-unrecorded-count">0</strong></span>
+                            </div>
+                        </header>
+                        <div class="td-sessions-list" id="td-today-sessions">
+                            <p class="td-empty-copy">Loading sessions...</p>
+                        </div>
+                    </article>
+
+                    <article class="page-card td-card">
+                        <header class="td-card-header">
+                            <h2 class="td-card-title">
+                                <svg class="td-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg>
+                                <span>Weekly Attendance Trend</span>
+                            </h2>
+                            <div class="td-header-pills">
+                                <span class="td-pill td-pill-avg" id="td-weekly-avg">Average: —</span>
+                                <span class="td-pill td-pill-range">Mon – Fri</span>
+                            </div>
+                        </header>
+                        <div class="td-chart-wrap">
+                            <canvas id="td-weekly-chart" aria-label="Weekly attendance trend chart"></canvas>
+                        </div>
+                    </article>
+                </div>
+
                 <section class="empty-state" id="teacher-dashboard-empty" hidden>
                     <h2 class="empty-state-title">No classes assigned</h2>
                     <p class="empty-state-description">Ask an administrator to assign a class to your account.</p>
@@ -52,6 +152,7 @@
         </div>
     </div>
     <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <script type="module" src="../js/pages/teacher-dashboard.js"></script>
 </body>
 </html>

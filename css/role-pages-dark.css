@@ -1,0 +1,1170 @@
+/* Scoped dark glassmorphic UI for Profile, Teacher Dashboard, Student/User Dashboards, and Check-in. */
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) {
+    --dk-bg: #080d1d;
+    --dk-sidebar-bg: linear-gradient(180deg, rgba(16, 25, 45, 0.97) 0%, rgba(11, 17, 32, 0.99) 100%);
+    --dk-topbar-bg: rgba(15, 23, 42, 0.78);
+    --dk-surface: rgba(24, 34, 54, 0.62);
+    --dk-surface-strong: rgba(29, 41, 64, 0.78);
+    --dk-item-bg: rgba(255, 255, 255, 0.045);
+    --dk-item-hover: rgba(255, 255, 255, 0.08);
+    --dk-input-bg: rgba(255, 255, 255, 0.055);
+    --dk-control-bg: rgba(255, 255, 255, 0.06);
+    --dk-control-hover: rgba(255, 255, 255, 0.12);
+    --dk-border: rgba(148, 163, 184, 0.16);
+    --dk-border-strong: rgba(148, 163, 184, 0.28);
+    --dk-divider: rgba(148, 163, 184, 0.14);
+    --dk-text: #f8fafc;
+    --dk-text-secondary: #cbd5e1;
+    --dk-text-muted: #93a4be;
+    --dk-text-subtle: #7c8ea9;
+    --dk-shadow-card: 0 20px 44px -20px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    --dk-shadow-glow-blue: 0 10px 26px -8px rgba(56, 139, 255, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    --dk-sidebar-width: 248px;
+    color-scheme: dark;
+    color: var(--dk-text);
+    background-color: var(--dk-bg);
+    background-image:
+        radial-gradient(60% 50% at 22% 16%, rgba(30, 64, 175, 0.28) 0%, transparent 65%),
+        radial-gradient(50% 48% at 78% 12%, rgba(79, 70, 229, 0.22) 0%, transparent 62%),
+        radial-gradient(56% 52% at 30% 84%, rgba(109, 40, 217, 0.20) 0%, transparent 64%),
+        radial-gradient(46% 42% at 84% 84%, rgba(16, 185, 129, 0.16) 0%, transparent 64%),
+        linear-gradient(145deg, #0b1428 0%, #091021 48%, #070b18 100%);
+    background-attachment: fixed;
+}
+
+/* Crisp light theme when toggled */
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+)[data-overview-theme="light"] {
+    --dk-bg: #f1f5fb;
+    --dk-sidebar-bg: linear-gradient(180deg, #0f1e3a 0%, #0b1730 100%);
+    --dk-topbar-bg: rgba(255, 255, 255, 0.86);
+    --dk-surface: rgba(255, 255, 255, 0.92);
+    --dk-surface-strong: #ffffff;
+    --dk-item-bg: #f8fafc;
+    --dk-item-hover: #f1f5f9;
+    --dk-input-bg: #ffffff;
+    --dk-control-bg: #f1f5f9;
+    --dk-control-hover: #e2e8f0;
+    --dk-border: rgba(15, 23, 42, 0.10);
+    --dk-border-strong: rgba(15, 23, 42, 0.18);
+    --dk-divider: rgba(15, 23, 42, 0.09);
+    --dk-text: #0f172a;
+    --dk-text-secondary: #334155;
+    --dk-text-muted: #64748b;
+    --dk-text-subtle: #64748b;
+    --dk-shadow-card: 0 12px 30px -16px rgba(15, 23, 42, 0.18), 0 1px 2px rgba(15, 23, 42, 0.05);
+    --dk-shadow-glow-blue: 0 10px 22px -8px rgba(59, 130, 246, 0.50);
+    color-scheme: light;
+    background-image:
+        radial-gradient(50% 45% at 15% 15%, rgba(56, 189, 248, 0.14) 0%, transparent 60%),
+        radial-gradient(45% 45% at 88% 12%, rgba(99, 102, 241, 0.10) 0%, transparent 60%),
+        linear-gradient(160deg, #f3f7fd 0%, #eef3fb 100%);
+}
+
+/* Shared Sidebar */
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .sidebar {
+    width: var(--dk-sidebar-width);
+    padding: 18px 14px 14px;
+    gap: 14px;
+    border-right: 1px solid rgba(148, 163, 184, 0.13);
+    background: var(--dk-sidebar-bg);
+    backdrop-filter: blur(18px);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) :is(.sidebar-brand, .brand.sidebar-brand) {
+    padding: 4px 8px 16px;
+    gap: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .sidebar-brand-mark {
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(165, 180, 252, 0.45);
+    border-radius: 10px;
+    background: linear-gradient(135deg, #60a5fa 0%, #4f46e5 100%);
+    box-shadow: 0 6px 20px -4px rgba(79, 124, 255, 0.65);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .sidebar nav {
+    gap: 3px;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) :is(.sidebar nav a, .sidebar-menu-trigger) {
+    min-height: 39px;
+    padding: 8px 12px;
+    gap: 11px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: rgba(226, 232, 240, 0.78);
+    transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) :is(.sidebar nav a:hover, .sidebar nav a:focus-visible, .sidebar-menu-trigger:hover, .sidebar-menu-trigger:focus-visible) {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    transform: none;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .sidebar nav a[aria-current="page"] {
+    color: #ffffff;
+    font-weight: 600;
+    border-color: rgba(147, 197, 253, 0.45);
+    background: linear-gradient(90deg, #4b84ff 0%, #3aa3ff 62%, #55c4ff 100%);
+    box-shadow: 0 8px 22px -6px rgba(56, 139, 255, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .sidebar-menu-group[open] > .sidebar-menu-trigger {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .sidebar-subnav {
+    margin: 4px 0 6px 18px;
+    padding: 4px 0 4px 12px;
+    border-left: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .sidebar nav .sidebar-subnav-link {
+    min-height: 32px;
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    color: rgba(203, 213, 225, 0.74);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .sidebar-nav-icon {
+    width: 16px;
+    height: 16px;
+    opacity: 0.92;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .sidebar-footer {
+    padding-top: 12px;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .sidebar-user-details strong {
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .sidebar-user-details small {
+    font-size: 0.72rem;
+    color: rgba(148, 163, 184, 0.88);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .app-main {
+    margin-left: var(--dk-sidebar-width);
+    min-height: 100vh;
+    background: transparent;
+}
+
+/* Shared Topbar */
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .topbar {
+    min-height: 64px;
+    padding: 10px clamp(20px, 3vw, 40px);
+    gap: 16px;
+    background: var(--dk-topbar-bg);
+    border-bottom: 1px solid var(--dk-divider);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .topbar-page-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--dk-text);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .dk-crumb-root {
+    color: var(--dk-text-muted);
+    font-weight: 400;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .dk-crumb-sep {
+    color: var(--dk-text-subtle);
+    opacity: 0.65;
+    font-weight: 400;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .dk-crumb-current {
+    color: var(--dk-text);
+    font-weight: 600;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .dk-topbar-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: clamp(180px, 22vw, 310px);
+    margin-right: 12px;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .dk-topbar-search svg {
+    position: absolute;
+    left: 12px;
+    width: 15px;
+    height: 15px;
+    color: var(--dk-text-subtle);
+    pointer-events: none;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .dk-topbar-search input {
+    width: 100%;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 14px 0 36px;
+    border: 1px solid var(--dk-border);
+    border-radius: 10px;
+    color: var(--dk-text);
+    background: var(--dk-input-bg);
+    box-shadow: none;
+    font-size: 0.82rem;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .dk-topbar-search input::placeholder {
+    color: var(--dk-text-subtle);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .dk-topbar-search input:focus {
+    border-color: rgba(79, 134, 255, 0.55);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .topbar .button-quiet {
+    --button-background: var(--dk-control-bg);
+    --button-foreground: var(--dk-text-secondary);
+    --button-border: var(--dk-border);
+    position: relative;
+    height: 36px;
+    min-height: 36px;
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+    border-radius: 10px;
+    color: var(--dk-text-secondary);
+    background: var(--dk-control-bg);
+    border: 1px solid var(--dk-border);
+    box-shadow: none;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .topbar .button-quiet:hover {
+    color: var(--dk-text);
+    background: var(--dk-control-hover);
+    border-color: var(--dk-border-strong);
+    box-shadow: none;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .topbar-notifications::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fb7185;
+    box-shadow: 0 0 8px rgba(251, 113, 133, 0.85);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .topbar-notifications.is-read::after {
+    display: none;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .topbar-icon {
+    width: 17px;
+    height: 17px;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .topbar .topbar-language {
+    width: auto;
+    min-width: 74px;
+    padding: 0 12px;
+    gap: 6px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) :is(.dk-lang-icon, .dk-lang-chevron) {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+    opacity: 0.85;
+}
+
+/* Shared Main Content, Headings, Cards & Controls */
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .page-content {
+    width: min(1160px, 100%);
+    margin-inline: auto;
+    padding: clamp(26px, 3.8vw, 38px) clamp(20px, 3vw, 40px) 48px;
+    display: grid;
+    gap: 20px;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .page-heading {
+    margin: 0;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .page-heading .text-caption {
+    margin: 0 0 5px;
+    color: var(--dk-text-muted);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .page-heading h1 {
+    margin: 0 0 6px;
+    color: var(--dk-text);
+    font-size: clamp(1.65rem, 2.3vw, 2.05rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .page-heading p:not(.text-caption) {
+    margin: 0;
+    color: var(--dk-text-muted);
+    font-size: 0.87rem;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) :is(.page-card, .card, .dashboard-stat, .student-dashboard-hero) {
+    border-radius: 16px;
+    border: 1px solid var(--dk-border);
+    background: var(--dk-surface);
+    box-shadow: var(--dk-shadow-card);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    color: var(--dk-text);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) :is(.card-title, .empty-state-title) {
+    color: var(--dk-text);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) :is(.card-description, .empty-state-description, .field-hint, .text-muted) {
+    color: var(--dk-text-muted);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .field-label {
+    color: var(--dk-text-secondary);
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) :is(input[type="text"], input[type="email"], input[type="tel"], input[type="password"], input[type="number"], select) {
+    height: 40px;
+    min-height: 40px;
+    padding: 0 13px;
+    border: 1px solid var(--dk-border);
+    border-radius: 10px;
+    color: var(--dk-text);
+    background: var(--dk-input-bg);
+    box-shadow: none;
+    font-size: 0.84rem;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) :is(input[type="text"]:focus, input[type="email"]:focus, input[type="tel"]:focus, input[type="password"]:focus, input[type="number"]:focus, select:focus) {
+    outline: none;
+    border-color: rgba(79, 134, 255, 0.58);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) select option {
+    background: #0f172a;
+    color: #f8fafc;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+)[data-overview-theme="light"] select option {
+    background: #ffffff;
+    color: #0f172a;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .button:not(.button-secondary):not(.button-quiet):not(.button-danger) {
+    border: 1px solid rgba(147, 197, 253, 0.45);
+    border-radius: 10px;
+    background: linear-gradient(90deg, #4b84ff 0%, #3aa3ff 62%, #55c4ff 100%);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: var(--dk-shadow-glow-blue);
+    transition: filter 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .button:not(.button-secondary):not(.button-quiet):not(.button-danger):hover:not(:disabled) {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .page-content :is(.button-secondary, .button-quiet) {
+    border-radius: 10px;
+    border: 1px solid var(--dk-border);
+    background: var(--dk-control-bg);
+    color: var(--dk-text-secondary);
+    box-shadow: none;
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .page-content :is(.button-secondary, .button-quiet):hover:not(:disabled) {
+    color: var(--dk-text);
+    background: var(--dk-control-hover);
+    border-color: var(--dk-border-strong);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .empty-state {
+    border-radius: 16px;
+    border: 1px dashed var(--dk-border-strong);
+    background: var(--dk-surface);
+    color: var(--dk-text);
+}
+
+:is(
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .skeleton {
+    background: rgba(148, 163, 184, 0.18);
+}
+
+/* ==========================================================================
+   PROFILE PAGE (Admin, Teacher, Student)
+   ========================================================================== */
+body[data-spa-page="profile"] .profile-breadcrumb {
+    display: none;
+}
+
+body[data-spa-page="profile"] .profile-summary-card {
+    border-radius: 16px;
+    border: 1px solid var(--dk-border);
+    background: var(--dk-surface);
+    box-shadow: var(--dk-shadow-card);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    overflow: hidden;
+}
+
+body[data-spa-page="profile"] .profile-cover {
+    height: 118px;
+    background:
+        radial-gradient(60% 110% at 15% 20%, rgba(56, 189, 248, 0.35) 0%, transparent 65%),
+        radial-gradient(50% 100% at 85% 30%, rgba(99, 102, 241, 0.38) 0%, transparent 65%),
+        linear-gradient(125deg, rgba(30, 58, 138, 0.65) 0%, rgba(15, 23, 42, 0.85) 100%);
+    border-bottom: 1px solid var(--dk-divider);
+}
+
+body[data-spa-page="profile"] .profile-summary-body {
+    background: transparent;
+}
+
+body[data-spa-page="profile"] .profile-hero-avatar {
+    border: 3px solid rgba(56, 189, 248, 0.55);
+    background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+    color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.8), 0 0 24px rgba(56, 189, 248, 0.45);
+}
+
+body[data-spa-page="profile"] .profile-summary-identity h2 {
+    color: var(--dk-text);
+}
+
+body[data-spa-page="profile"] .profile-summary-identity p {
+    color: var(--dk-text-muted);
+}
+
+body[data-spa-page="profile"] .profile-role-badge {
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    background: rgba(56, 189, 248, 0.16);
+    color: #7dd3fc;
+}
+
+body[data-spa-page="profile"][data-overview-theme="light"] .profile-role-badge {
+    color: #0369a1;
+}
+
+body[data-spa-page="profile"] .profile-signout {
+    border-color: rgba(244, 63, 94, 0.35);
+    background: rgba(244, 63, 94, 0.14);
+    color: #fda4af;
+}
+
+body[data-spa-page="profile"] .profile-signout:hover {
+    border-color: rgba(244, 63, 94, 0.55);
+    background: rgba(244, 63, 94, 0.24);
+    color: #ffffff;
+}
+
+body[data-spa-page="profile"] .card-header {
+    border-bottom: 1px solid var(--dk-divider);
+}
+
+body[data-spa-page="profile"] input[readonly] {
+    opacity: 0.72;
+    cursor: default;
+}
+
+body[data-spa-page="profile"] .password-field-wrap input {
+    padding-right: 42px;
+}
+
+body[data-spa-page="profile"] .password-visibility-toggle,
+body[data-spa-page="profile"] .password-visibility-toggle:hover,
+body[data-spa-page="profile"] .password-visibility-toggle:focus,
+body[data-spa-page="profile"] .password-visibility-toggle:focus-visible {
+    min-width: 38px !important;
+    min-height: 38px !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: var(--dk-text-muted);
+}
+
+body[data-spa-page="profile"] .password-visibility-toggle:hover {
+    color: var(--dk-text);
+}
+
+body[data-spa-page="profile"] .profile-security-list > div {
+    border-bottom-color: var(--dk-divider);
+}
+
+body[data-spa-page="profile"] .profile-security-list dt {
+    color: var(--dk-text-muted);
+}
+
+body[data-spa-page="profile"] .profile-security-list dd {
+    color: var(--dk-text);
+}
+
+body[data-spa-page="profile"] .profile-active-status {
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.36);
+    color: #6ee7b7;
+}
+
+body[data-spa-page="profile"][data-overview-theme="light"] .profile-active-status {
+    color: #047857;
+}
+
+body[data-spa-page="profile"] .profile-security-note {
+    border: 1px solid var(--dk-border);
+    background: var(--dk-item-bg);
+    color: var(--dk-text-muted);
+}
+
+/* ==========================================================================
+   TEACHER DASHBOARD & USER DASHBOARD
+   ========================================================================== */
+:is(body[data-spa-page="teacher-dashboard"], body[data-spa-page="user-dashboard"]) .page-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+:is(body[data-spa-page="teacher-dashboard"], body[data-spa-page="user-dashboard"]) .dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+:is(body[data-spa-page="teacher-dashboard"], body[data-spa-page="user-dashboard"]) .dashboard-stat {
+    padding: 20px 22px;
+    display: grid;
+    gap: 8px;
+}
+
+:is(body[data-spa-page="teacher-dashboard"], body[data-spa-page="user-dashboard"]) .dashboard-stat span {
+    color: var(--dk-text-muted);
+    font-size: 0.78rem;
+    font-weight: 500;
+}
+
+:is(body[data-spa-page="teacher-dashboard"], body[data-spa-page="user-dashboard"]) .dashboard-stat strong {
+    color: var(--dk-text);
+    font-size: clamp(1.65rem, 2.2vw, 2.1rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+}
+
+:is(body[data-spa-page="teacher-dashboard"], body[data-spa-page="user-dashboard"]) .dashboard-stat small {
+    color: var(--dk-text-subtle);
+    font-size: 0.76rem;
+}
+
+body[data-spa-page="teacher-dashboard"] #teacher-dashboard-summary {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+/* ==========================================================================
+   STUDENT DASHBOARD
+   ========================================================================== */
+body[data-spa-page="student-dashboard"] .student-dashboard-hero {
+    padding: 24px 26px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 28px;
+    align-items: center;
+}
+
+body[data-spa-page="student-dashboard"] .attendance-ring {
+    background: conic-gradient(#38bdf8 0 var(--attendance-rate, 0%), rgba(148, 163, 184, 0.18) 0);
+    box-shadow: 0 0 28px -6px rgba(56, 189, 248, 0.45);
+}
+
+body[data-spa-page="student-dashboard"] .attendance-ring::before {
+    background: #0f172a;
+}
+
+body[data-spa-page="student-dashboard"][data-overview-theme="light"] .attendance-ring::before {
+    background: #ffffff;
+}
+
+body[data-spa-page="student-dashboard"] .attendance-ring span {
+    color: var(--dk-text);
+}
+
+body[data-spa-page="student-dashboard"] .student-checkin-cta h2 {
+    margin: 0 0 6px;
+    color: var(--dk-text);
+}
+
+body[data-spa-page="student-dashboard"] .student-checkin-cta p {
+    margin: 0 0 16px;
+    color: var(--dk-text-muted);
+}
+
+body[data-spa-page="student-dashboard"] .student-warning {
+    border-color: rgba(245, 158, 11, 0.38);
+    background: rgba(245, 158, 11, 0.12);
+    color: #fde68a;
+}
+
+body[data-spa-page="student-dashboard"][data-overview-theme="light"] .student-warning {
+    color: #92400e;
+}
+
+body[data-spa-page="student-dashboard"] .heatmap-cell {
+    background: rgba(148, 163, 184, 0.14);
+    border-radius: 4px;
+}
+
+body[data-spa-page="student-dashboard"] .heatmap-cell.status-P {
+    background: #10b981;
+}
+
+body[data-spa-page="student-dashboard"] .heatmap-cell.status-T {
+    background: #f59e0b;
+}
+
+body[data-spa-page="student-dashboard"] .heatmap-cell.status-U {
+    background: #f43f5e;
+}
+
+body[data-spa-page="student-dashboard"] .heatmap-cell.status-E {
+    background: #6366f1;
+}
+
+body[data-spa-page="student-dashboard"] .heatmap-legend-item {
+    color: var(--dk-text-muted);
+}
+
+body[data-spa-page="student-dashboard"] .subject-card {
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px solid var(--dk-border);
+    background: var(--dk-item-bg);
+}
+
+body[data-spa-page="student-dashboard"] .subject-card h3 {
+    color: var(--dk-text);
+}
+
+body[data-spa-page="student-dashboard"] .subject-card p,
+body[data-spa-page="student-dashboard"] .subject-card small {
+    color: var(--dk-text-muted);
+}
+
+body[data-spa-page="student-dashboard"] .subject-card strong {
+    color: #38bdf8;
+}
+
+body[data-spa-page="student-dashboard"] .dashboard-list-row {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--dk-border);
+    background: var(--dk-item-bg);
+}
+
+body[data-spa-page="student-dashboard"] .dashboard-list-row strong {
+    color: var(--dk-text);
+}
+
+body[data-spa-page="student-dashboard"] .dashboard-list-row small {
+    color: var(--dk-text-muted);
+}
+
+/* ==========================================================================
+   STUDENT CHECK-IN PAGE
+   ========================================================================== */
+body[data-spa-page="check-in"] .student-checkin-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+    gap: 20px;
+    align-items: start;
+}
+
+body[data-spa-page="check-in"] .page-card {
+    padding: 24px;
+    display: grid;
+    gap: 16px;
+}
+
+body[data-spa-page="check-in"] .student-qr-scanner {
+    padding-top: 14px;
+    border-top: 1px solid var(--dk-divider);
+    display: grid;
+    gap: 12px;
+}
+
+body[data-spa-page="check-in"] .camera-picker {
+    border: 1px solid var(--dk-border);
+    border-radius: 12px;
+    background: var(--dk-item-bg);
+    color: var(--dk-text-secondary);
+}
+
+body[data-spa-page="check-in"] .qr-reader {
+    border-radius: 12px;
+    overflow: hidden;
+    background: rgba(8, 13, 29, 0.72);
+    border: 1px solid var(--dk-border);
+}
+
+body[data-spa-page="check-in"] .check-in-result {
+    border-radius: 14px;
+    border: 1px solid var(--dk-border);
+    background: var(--dk-item-bg);
+    color: var(--dk-text);
+}
+
+body[data-spa-page="check-in"] .check-in-result.is-success {
+    border-color: rgba(16, 185, 129, 0.4);
+    background: rgba(16, 185, 129, 0.12);
+}
+
+body[data-spa-page="check-in"] .check-in-result.is-already {
+    border-color: rgba(56, 189, 248, 0.4);
+    background: rgba(56, 189, 248, 0.12);
+}
+
+body[data-spa-page="check-in"] .student-qr-card-preview {
+    padding: 22px;
+    border-radius: 14px;
+    border: 1px solid var(--dk-border);
+    background: var(--dk-item-bg);
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    text-align: center;
+}
+
+body[data-spa-page="check-in"] #student-id-qr {
+    padding: 14px;
+    border-radius: 12px;
+    background: #ffffff;
+    box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.55);
+}
+
+body[data-spa-page="check-in"] #student-id-name {
+    color: var(--dk-text);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+body[data-spa-page="check-in"] #student-id-code {
+    color: #7dd3fc;
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+    :is(
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .app-main {
+        margin-left: 0;
+    }
+
+    :is(
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .dk-topbar-search {
+        display: none;
+    }
+
+    :is(body[data-spa-page="teacher-dashboard"], body[data-spa-page="user-dashboard"]) .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body[data-spa-page="check-in"] .student-checkin-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    :is(body[data-spa-page="teacher-dashboard"], body[data-spa-page="user-dashboard"]) .dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+
+    body[data-spa-page="student-dashboard"] .student-dashboard-hero {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+    }
+}

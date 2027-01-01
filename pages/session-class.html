@@ -10,78 +10,94 @@
     <link rel="stylesheet" href="../css/layout.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/session-class.css">
+    <link rel="stylesheet" href="../css/responsive-glass.css">
     <title>Session Class · Attendance Tracker</title>
 </head>
-<body>
+<body data-spa-page="session-class">
     <div class="app-shell">
         <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
         <div class="app-main">
             <header class="topbar" id="topbar"></header>
-            <main class="page-content session-class-page">
-                <div class="page-heading">
-                    <p class="text-caption" data-i18n="attendanceEyebrow">CLASSROOM</p>
+            <main class="page-content session-class-page sc-page">
+                <div class="page-heading sc-heading">
+                    <p class="text-caption sc-eyebrow" data-i18n="attendanceEyebrow">CLASSROOM</p>
                     <h1 data-i18n="sessionClassTitle">Session Class</h1>
-                    <p data-i18n="sessionClassIntro">Create class sessions and choose the attendance methods students can use.</p>
+                    <p class="sc-subtitle" data-i18n="sessionClassIntro">Create class sessions and choose the attendance methods students can use.</p>
                 </div>
 
-                <section class="page-card session-class-form-card">
-                    <header class="attendance-setup-header">
+                <section class="page-card session-class-form-card sc-glass-card sc-form-card">
+                    <header class="attendance-setup-header sc-card-header">
                         <div>
-                            <h2 class="card-title" id="session-class-form-title" data-i18n="newSession">New session</h2>
-                            <p class="card-description" data-i18n="sessionClassFormHelp">QR check-in is enabled by default. You can also enable face or code attendance.</p>
+                            <h2 class="card-title" id="session-class-form-title" data-i18n="newSession">New session...</h2>
+                            <p class="card-description" data-i18n="sessionClassFormHelp">New sessions start immediately. QR check-in is enabled by default; you can also enable face or code attendance.</p>
                         </div>
                     </header>
-                    <form id="session-class-form" class="attendance-new-session">
-                        <label class="field-label" for="session-class-select"><span data-i18n="className">Class</span>
-                            <select id="session-class-select" required>
-                                <option value="" data-i18n="selectClass">Select a class</option>
-                            </select>
-                        </label>
-                        <label class="field-label" for="session-class-start"><span data-i18n="startDateTime">Start date and time</span>
-                            <input id="session-class-start" name="start_time" type="datetime-local" required>
-                        </label>
-                        <label class="field-label" for="session-class-end"><span data-i18n="endDateTime">End date and time</span>
-                            <input id="session-class-end" name="end_time" type="datetime-local" required>
-                        </label>
-                        <label class="field-label" for="session-class-late-minutes"><span data-i18n="lateAfterMinutes">Late after (minutes)</span>
-                            <input id="session-class-late-minutes" name="late_after_minutes" type="number" min="0" max="240" value="10" required>
-                        </label>
-                        <fieldset class="method-options session-class-methods">
+                    <form id="session-class-form" class="sc-form">
+                        <div class="sc-form-grid">
+                            <label class="field-label sc-field-label" for="session-class-select"><span data-i18n="className">Class name</span>
+                                <select id="session-class-select" required>
+                                    <option value="" data-i18n="selectClass">Select a class</option>
+                                </select>
+                            </label>
+                            <label class="field-label sc-field-label" for="session-class-start"><span data-i18n="startDateTime">Start date and time</span>
+                                <input id="session-class-start" name="start_time" type="datetime-local" required>
+                            </label>
+                            <label class="field-label sc-field-label" for="session-class-end"><span data-i18n="endDateTime">End date and time</span>
+                                <input id="session-class-end" name="end_time" type="datetime-local" required>
+                            </label>
+                            <label class="field-label sc-field-label" for="session-class-late-minutes"><span data-i18n="lateAfterMinutes">Late after (minutes)</span>
+                                <input id="session-class-late-minutes" name="late_after_minutes" type="number" min="0" max="240" value="10" required>
+                            </label>
+                        </div>
+
+                        <fieldset class="method-options session-class-methods sc-methods">
                             <legend data-i18n="enabledMethods">Enabled methods</legend>
-                            <label><input type="checkbox" name="session-method" value="manual" checked> <span data-i18n="manual">Manual</span></label>
-                            <label><input type="checkbox" name="session-method" value="code"> <span data-i18n="code">Code</span></label>
-                            <label><input type="checkbox" name="session-method" value="qr" checked> <span data-i18n="qr">QR</span></label>
-                            <label><input type="checkbox" name="session-method" value="face"> <span data-i18n="faceMethod">Face</span></label>
+                            <div class="sc-method-list">
+                                <label class="sc-check"><input type="checkbox" name="session-method" value="manual" checked> <span data-i18n="manual">Manual</span></label>
+                                <label class="sc-check"><input type="checkbox" name="session-method" value="code"> <span data-i18n="code">Code</span></label>
+                                <label class="sc-check"><input type="checkbox" name="session-method" value="qr" checked> <span data-i18n="qr">QR</span></label>
+                                <label class="sc-check"><input type="checkbox" name="session-method" value="face"> <span data-i18n="faceMethod">Face</span></label>
+                            </div>
                         </fieldset>
-                        <label class="choice geofence-choice"><input id="session-class-geofence" type="checkbox"> <span data-i18n="requireGeofence">Require school location</span></label>
-                        <p id="session-class-blocker" class="field-hint session-class-blocker" hidden></p>
-                        <div class="session-class-submit-row">
-                            <a class="button button-secondary" href="./take-attendance.html" data-i18n="backToAttendance">Back to attendance</a>
-                            <button class="button attendance-create-button" id="session-class-submit" type="submit" data-i18n="createStartSession">Create and start session</button>
+
+                        <p id="session-class-blocker" class="field-hint session-class-blocker sc-blocker" hidden></p>
+
+                        <div class="sc-form-footer">
+                            <label class="choice geofence-choice sc-check"><input id="session-class-geofence" type="checkbox"> <span data-i18n="requireGeofence">Require school location</span></label>
+                            <div class="session-class-submit-row sc-submit-row">
+                                <a class="button sc-btn-dark" href="./take-attendance.html" data-i18n="backToAttendance">Back to attendance</a>
+                                <button class="button sc-btn-primary" id="session-class-submit" type="submit" data-i18n="createStartSession">Create and start session</button>
+                            </div>
                         </div>
                     </form>
                 </section>
 
-                <section class="page-card session-class-list-card">
-                    <header class="attendance-setup-header">
-                        <div>
-                            <h2 class="card-title" data-i18n="sessionClassOpenSessions">Open sessions</h2>
-                            <p class="card-description" data-i18n="sessionClassOpenSessionsHelp">An open session must be closed before you can create another session for the same class.</p>
-                        </div>
-                        <button class="button button-secondary" id="session-class-refresh" type="button" data-i18n="refresh">Refresh</button>
-                    </header>
-                    <div class="session-class-list" id="session-class-open-list" aria-live="polite"></div>
-                </section>
+                <div class="sc-sessions-grid">
+                    <section class="page-card session-class-list-card sc-glass-card sc-list-card">
+                        <header class="attendance-setup-header sc-list-header">
+                            <div>
+                                <h2 class="card-title" data-i18n="sessionClassOpenSessions">Open sessions</h2>
+                                <p class="card-description" data-i18n="sessionClassOpenSessionsHelp">An open session must be closed before you can create another session for the same class.</p>
+                            </div>
+                            <button class="button sc-btn-dark" id="session-class-refresh" type="button">
+                                <svg class="sc-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                                <span data-i18n="refresh">Refresh</span>
+                            </button>
+                        </header>
+                        <div class="session-class-list sc-list" id="session-class-open-list" aria-live="polite"></div>
+                    </section>
 
-                <section class="page-card session-class-list-card">
-                    <header class="attendance-setup-header">
-                        <div>
-                            <h2 class="card-title" data-i18n="sessionClassScheduledSessions">Scheduled sessions</h2>
-                            <p class="card-description" data-i18n="sessionClassScheduledHelp">Edit a scheduled session or open it in Take attendance to start it.</p>
-                        </div>
-                    </header>
-                    <div class="session-class-list" id="session-class-scheduled-list" aria-live="polite"></div>
-                </section>
+                    <section class="page-card session-class-list-card sc-glass-card sc-list-card">
+                        <header class="attendance-setup-header sc-list-header">
+                            <div>
+                                <h2 class="card-title" data-i18n="sessionClassScheduledSessions">Scheduled sessions</h2>
+                                <p class="card-description" data-i18n="sessionClassScheduledHelp">Edit a scheduled session or open it in Take attendance to start it.</p>
+                            </div>
+                        </header>
+                        <div class="session-class-list sc-list" id="session-class-scheduled-list" aria-live="polite"></div>
+                    </section>
+                </div>
             </main>
         </div>
     </div>

@@ -11,55 +11,61 @@
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/workflows.css">
     <link rel="stylesheet" href="../css/admin-tools.css">
+    <link rel="stylesheet" href="../css/audit-log.css">
+    <link rel="stylesheet" href="../css/responsive-glass.css">
     <title>Audit Log · Attendance Tracker</title>
 </head>
-<body>
+<body data-spa-page="audit-log">
     <div class="app-shell">
         <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
         <div class="app-main">
             <header class="topbar" id="topbar"></header>
-            <main class="page-content admin-tool-page">
-                <div class="page-heading">
-                    <p class="text-caption" data-i18n="auditEyebrow">ADMINISTRATION</p>
+            <main class="page-content admin-tool-page al-page">
+                <div class="page-heading al-heading">
+                    <p class="text-caption al-eyebrow" data-i18n="auditEyebrow">ADMINISTRATION</p>
                     <h1 data-i18n="navAuditLog">Audit log</h1>
-                    <p data-i18n="auditIntro">Review changes made across attendance records and school settings.</p>
+                    <p class="al-subtitle" data-i18n="auditIntro">Review changes made across attendance records and school settings.</p>
                 </div>
-                <section class="page-card">
-                    <form id="audit-filters" class="workflow-form admin-filters">
-                        <label class="field-label" for="audit-actor"><span data-i18n="auditActor">Actor (name, email, or ID)</span>
+                <section class="page-card al-glass-card al-filter-card">
+                    <form id="audit-filters" class="workflow-form admin-filters al-filters">
+                        <label class="field-label al-field-label" for="audit-actor"><span data-i18n="auditActor">Actor (name, email, or ID)</span>
                             <input id="audit-actor" type="search" maxlength="160" autocomplete="off">
                         </label>
-                        <label class="field-label" for="audit-action"><span data-i18n="auditAction">Action</span>
+                        <label class="field-label al-field-label" for="audit-action"><span data-i18n="auditAction">Action</span>
                             <input id="audit-action" type="search" maxlength="120">
                         </label>
-                        <label class="field-label" for="audit-entity"><span data-i18n="auditEntity">Entity</span>
+                        <label class="field-label al-field-label" for="audit-entity"><span data-i18n="auditEntity">Entity</span>
                             <input id="audit-entity" type="search" maxlength="120">
                         </label>
-                        <label class="field-label" for="audit-from"><span data-i18n="fromDate">From</span>
+                        <label class="field-label al-field-label" for="audit-from"><span data-i18n="fromDate">From</span>
                             <input id="audit-from" type="date">
                         </label>
-                        <label class="field-label" for="audit-to"><span data-i18n="toDate">To</span>
+                        <label class="field-label al-field-label" for="audit-to"><span data-i18n="toDate">To</span>
                             <input id="audit-to" type="date">
                         </label>
-                        <button class="button workflow-wide admin-filter-button" type="submit" data-i18n="applyFilter">Apply</button>
+                        <div class="al-filter-submit">
+                            <button class="button al-btn-primary" type="submit" data-i18n="applyFilter">Apply</button>
+                        </div>
                     </form>
+                </section>
+                <section class="page-card al-glass-card al-list-card">
                     <section class="empty-state" id="audit-loading" aria-live="polite">
                         <span class="skeleton skeleton-title"></span><span class="skeleton skeleton-line"></span>
                     </section>
                     <section class="empty-state error-state" id="audit-error" hidden>
                         <h2 class="empty-state-title" data-i18n="auditUnavailable">Audit log is unavailable</h2>
                         <p id="audit-error-message" class="empty-state-description"></p>
-                        <button class="button button-secondary" id="audit-retry" type="button" data-i18n="tryAgain">Try again</button>
+                        <button class="button al-btn-dark" id="audit-retry" type="button" data-i18n="tryAgain">Try again</button>
                     </section>
                     <section class="empty-state" id="audit-empty" hidden>
                         <h2 class="empty-state-title" data-i18n="auditEmpty">No matching events</h2>
                         <p class="empty-state-description" data-i18n="auditEmptyHelp">Try a different actor, action, entity, or date range.</p>
                     </section>
-                    <div class="audit-event-list" id="audit-event-list" aria-live="polite"></div>
-                    <nav class="workflow-pagination" id="audit-pagination" data-i18n-aria-label="auditPages" aria-label="Audit pages" hidden>
-                        <button class="button button-secondary" id="audit-previous" type="button" data-i18n="previous">Previous</button>
+                    <div class="audit-event-list al-event-list" id="audit-event-list" aria-live="polite"></div>
+                    <nav class="workflow-pagination al-pagination" id="audit-pagination" data-i18n-aria-label="auditPages" aria-label="Audit pages" hidden>
+                        <button class="button al-btn-dark" id="audit-previous" type="button" data-i18n="previous">Previous</button>
                         <span id="audit-page-label"></span>
-                        <button class="button button-secondary" id="audit-next" type="button" data-i18n="next">Next</button>
+                        <button class="button al-btn-dark" id="audit-next" type="button" data-i18n="next">Next</button>
                     </nav>
                 </section>
             </main>

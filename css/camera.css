@@ -139,16 +139,6 @@
     background: var(--color-surface-subtle);
 }
 
-.kiosk-roster {
-    display: grid;
-    gap: var(--space-3);
-}
-
-.kiosk-roster progress {
-    width: 100%;
-    accent-color: var(--attendance-present);
-}
-
 .face-warning-list {
     display: grid;
     gap: var(--space-2);
@@ -185,16 +175,6 @@
     color: var(--color-danger);
 }
 
-.kiosk-roster .table-wrap {
-    overflow: auto;
-}
-
-.kiosk-roster td:first-child {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-}
-
 .face-data-yes {
     color: var(--color-success);
     font-weight: var(--font-weight-bold);
@@ -228,22 +208,6 @@
     border-color: var(--color-primary);
     color: var(--color-primary-strong);
     background: var(--color-primary-soft);
-}
-
-.kiosk-camera-picker {
-    position: relative;
-    z-index: 1;
-    padding: var(--space-3);
-    color: var(--color-text);
-    background: var(--color-surface);
-}
-
-.kiosk-camera-card > .camera-active-name {
-    position: relative;
-    z-index: 1;
-    padding: 0 var(--space-3) var(--space-3);
-    color: #fff;
-    background: #101820;
 }
 
 @media (max-width: 700px) {

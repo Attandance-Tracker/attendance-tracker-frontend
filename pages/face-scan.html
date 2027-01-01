@@ -11,114 +11,122 @@
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/workflows.css">
     <link rel="stylesheet" href="../css/camera.css">
+    <link rel="stylesheet" href="../css/face-scan.css">
+    <link rel="stylesheet" href="../css/responsive-glass.css">
     <title>Face Data | Attendance Tracker</title>
 </head>
-<body>
+<body data-spa-page="face-scan">
     <div class="app-shell">
         <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
         <div class="app-main">
             <header class="topbar" id="topbar"></header>
-            <main class="page-content face-directory-page">
+            <main class="page-content face-directory-page fd-page">
                 <section id="face-admin-view" class="face-admin-view" hidden>
-                    <header class="page-heading face-directory-heading">
+                    <header class="page-heading face-directory-heading fd-heading">
                         <div>
-                            <p class="text-caption">BIOMETRIC ADMINISTRATION</p>
-                            <h1>Face Data</h1>
-                            <p>Review student face enrollment, consent, and recognition samples.</p>
+                            <p class="text-caption fd-eyebrow" data-i18n="fdEyebrow">BIOMETRIC ADMINISTRATION</p>
+                            <h1 data-i18n="fdTitle">Face Data</h1>
+                            <p class="fd-subtitle" data-i18n="fdIntro">Review student face enrollment, consent, and recognition samples.</p>
                         </div>
                         <div class="face-directory-header-actions">
-                            <button class="button" id="face-register-selected" type="button" disabled>+ Register selected face</button>
+                            <button class="button fd-btn-primary" id="face-register-selected" type="button" disabled data-i18n="fdRegisterSelected">+ Register selected face</button>
                         </div>
                     </header>
 
-                    <section id="face-roster-summary" class="face-directory-stats" aria-label="Face data summary">
-                        <article class="face-directory-stat"><strong id="face-total-count">0</strong><span>Students</span></article>
-                        <article class="face-directory-stat"><strong id="face-active-count">0</strong><span>Active accounts</span></article>
-                        <article class="face-directory-stat"><strong id="face-consent-count">0</strong><span>Consent granted</span></article>
-                        <article class="face-directory-stat"><strong id="face-registered-count">0</strong><span>Face enrolled</span></article>
-                        <article class="face-directory-stat"><strong id="face-pending-count">0</strong><span>Pending enrollment</span></article>
-                        <article class="face-directory-stat"><strong id="face-re-enroll-count">0</strong><span>Re-enroll required</span></article>
+                    <section id="face-roster-summary" class="face-directory-stats fd-stats" aria-label="Face data summary">
+                        <article class="face-directory-stat"><strong id="face-total-count">0</strong><span data-i18n="fdStatStudents">Students</span></article>
+                        <article class="face-directory-stat"><strong id="face-active-count">0</strong><span data-i18n="fdStatActive">Active accounts</span></article>
+                        <article class="face-directory-stat"><strong id="face-consent-count">0</strong><span data-i18n="fdStatConsent">Consent granted</span></article>
+                        <article class="face-directory-stat"><strong id="face-registered-count">0</strong><span data-i18n="fdStatEnrolled">Face enrolled</span></article>
+                        <article class="face-directory-stat"><strong id="face-pending-count">0</strong><span data-i18n="fdStatPending">Pending enrollment</span></article>
+                        <article class="face-directory-stat"><strong id="face-re-enroll-count">0</strong><span data-i18n="fdStatReEnroll">Re-enroll required</span></article>
                     </section>
 
-                    <form id="face-roster-filter-form" class="face-roster-filters" role="search">
-                        <label class="sr-only" for="face-search">Search students</label>
-                        <input id="face-search" name="search" type="search" maxlength="120" placeholder="Search student ID or name">
-                        <label class="sr-only" for="face-class-filter">Filter by class</label>
-                        <select id="face-class-filter" name="class_id"><option value="">All classes</option></select>
-                        <label class="sr-only" for="face-account-filter">Filter by account status</label>
-                        <select id="face-account-filter" name="is_active">
-                            <option value="">All statuses</option>
-                            <option value="true">Active</option>
-                            <option value="false">Inactive</option>
-                        </select>
-                        <label class="sr-only" for="face-enrollment-filter">Filter by face enrollment</label>
-                        <select id="face-enrollment-filter" name="face_status">
-                            <option value="all">Any face status</option>
-                            <option value="registered">Face enrolled</option>
-                            <option value="pending">Pending enrollment</option>
-                        </select>
-                        <button class="button button-secondary" id="face-clear-filters" type="button">Clear</button>
-                    </form>
-
-                    <p class="face-roster-feedback" id="face-roster-feedback" role="status" aria-live="polite">Loading students...</p>
-                    <section class="face-directory-layout" aria-label="Student face data">
-                        <div class="face-roster-card">
-                            <div class="table-wrap face-roster-table-wrap">
-                                <table class="data-table face-roster-table">
-                                    <thead><tr>
-                                        <th scope="col">Student</th>
-                                        <th scope="col">Gender</th>
-                                        <th scope="col">Class</th>
-                                        <th scope="col">Consent</th>
-                                        <th scope="col">Face data</th>
-                                        <th scope="col">Status</th>
-                                    </tr></thead>
-                                    <tbody id="face-roster-body">
-                                        <tr><td colspan="6"><span class="skeleton skeleton-title"></span></td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <footer class="face-roster-pagination">
-                                <span id="face-pagination-label">Loading...</span>
-                                <div>
-                                    <button class="button button-secondary button-small" id="face-previous-page" type="button" disabled>Previous</button>
-                                    <button class="button button-secondary button-small" id="face-next-page" type="button" disabled>Next</button>
+                    <section class="face-directory-layout fd-layout" aria-label="Student face data">
+                        <div class="fd-left-col">
+                            <form id="face-roster-filter-form" class="face-roster-filters fd-filters" role="search">
+                                <label class="sr-only" for="face-search">Search students</label>
+                                <div class="fd-search-wrap">
+                                    <svg class="fd-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                                    <input id="face-search" name="search" type="search" maxlength="120" placeholder="Search student ID or name" data-i18n-placeholder="fdSearchPlaceholder">
                                 </div>
-                            </footer>
+                                <label class="sr-only" for="face-class-filter">Filter by class</label>
+                                <select id="face-class-filter" name="class_id"><option value="" data-i18n="fdAllClasses">All classes</option></select>
+                                <label class="sr-only" for="face-account-filter">Filter by account status</label>
+                                <select id="face-account-filter" name="is_active">
+                                    <option value="" data-i18n="fdAllStatuses">All statuses</option>
+                                    <option value="true" data-i18n="usersActive">Active</option>
+                                    <option value="false" data-i18n="usersDisabled">Inactive</option>
+                                </select>
+                                <label class="sr-only" for="face-enrollment-filter">Filter by face enrollment</label>
+                                <select id="face-enrollment-filter" name="face_status">
+                                    <option value="all" data-i18n="fdAnyFaceStatus">Any face status</option>
+                                    <option value="registered" data-i18n="fdStatEnrolled">Face enrolled</option>
+                                    <option value="pending" data-i18n="fdStatPending">Pending enrollment</option>
+                                </select>
+                                <button class="button fd-btn-dark" id="face-clear-filters" type="button" data-i18n="fdClear">Clear</button>
+                            </form>
+
+                            <p class="face-roster-feedback fd-meta" id="face-roster-feedback" role="status" aria-live="polite">Loading students...</p>
+
+                            <div class="face-roster-card fd-roster-card">
+                                <div class="table-wrap face-roster-table-wrap fd-table-wrap">
+                                    <table class="data-table face-roster-table fd-table">
+                                        <thead><tr>
+                                            <th scope="col" data-i18n="fdColStudent">Student</th>
+                                            <th scope="col" data-i18n="fdColGender">Gender</th>
+                                            <th scope="col" data-i18n="fdColClass">Class</th>
+                                            <th scope="col" data-i18n="fdColConsent">Consent</th>
+                                            <th scope="col" data-i18n="fdColFaceData">Face data</th>
+                                            <th scope="col" data-i18n="fdColStatus">Status</th>
+                                        </tr></thead>
+                                        <tbody id="face-roster-body">
+                                            <tr><td colspan="6"><span class="skeleton skeleton-title"></span></td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <footer class="face-roster-pagination fd-pagination">
+                                    <span id="face-pagination-label">Loading...</span>
+                                    <div class="fd-pagination-actions">
+                                        <button class="button fd-btn-dark button-small" id="face-previous-page" type="button" disabled data-i18n="previous">Previous</button>
+                                        <button class="button fd-btn-dark button-small" id="face-next-page" type="button" disabled data-i18n="next">Next</button>
+                                    </div>
+                                </footer>
+                            </div>
                         </div>
 
-                        <aside class="face-selected-panel" id="face-selected-panel" aria-live="polite">
+                        <aside class="face-selected-panel fd-selected-panel" id="face-selected-panel" aria-live="polite">
                             <div class="face-selected-empty" id="face-selected-empty">
                                 <span class="face-selected-empty-icon" aria-hidden="true">◎</span>
-                                <strong>Select a student</strong>
-                                <p>Student face enrollment details will appear here.</p>
+                                <strong data-i18n="fdSelectStudentTitle">Select a student</strong>
+                                <p data-i18n="fdSelectStudentHint">Student face enrollment details will appear here.</p>
                             </div>
                             <div class="face-selected-content" id="face-selected-content" hidden>
                                 <div class="face-selected-profile">
                                     <span class="face-selected-avatar" id="face-selected-avatar" aria-hidden="true">?</span>
                                     <h2 id="face-selected-name"></h2>
-                                    <p>Student ID <strong id="face-selected-code"></strong></p>
+                                    <p><span data-i18n="fdStudentId">Student ID</span> <strong id="face-selected-code"></strong></p>
                                     <div class="face-selected-badges" id="face-selected-badges"></div>
                                 </div>
                                 <dl class="face-selected-details">
-                                    <div><dt>Gender</dt><dd id="face-selected-gender">Not set</dd></div>
-                                    <div><dt>Class</dt><dd id="face-selected-classes">Not enrolled</dd></div>
-                                    <div><dt>Email</dt><dd id="face-selected-email">Not set</dd></div>
-                                    <div><dt>Account created</dt><dd id="face-selected-created">Not set</dd></div>
+                                    <div><dt data-i18n="fdColGender">Gender</dt><dd id="face-selected-gender">Not set</dd></div>
+                                    <div><dt data-i18n="fdColClass">Class</dt><dd id="face-selected-classes">Not enrolled</dd></div>
+                                    <div><dt data-i18n="fdEmail">Email</dt><dd id="face-selected-email">Not set</dd></div>
+                                    <div><dt data-i18n="fdAccountCreated">Account created</dt><dd id="face-selected-created">Not set</dd></div>
                                 </dl>
                                 <section class="face-selected-enrollment">
-                                    <div class="face-selected-section-heading"><h3>Face data</h3><span id="face-selected-state"></span></div>
+                                    <div class="face-selected-section-heading"><h3 data-i18n="fdColFaceData">Face data</h3><span id="face-selected-state"></span></div>
                                     <div class="face-selected-face-summary">
-                                        <div><span>Samples</span><strong id="face-selected-samples">0</strong></div>
-                                        <div><span>Consent recorded</span><strong id="face-selected-consent">Not recorded</strong></div>
+                                        <div><span data-i18n="fdSamples">Samples</span><strong id="face-selected-samples">0</strong></div>
+                                        <div><span data-i18n="fdConsentRecorded">Consent recorded</span><strong id="face-selected-consent">Not recorded</strong></div>
                                     </div>
-                                    <p class="face-selected-privacy">Face embeddings are used for attendance matching. With separate photo consent, the system stores a small JPEG display photo (up to 256 by 256 pixels and 50 KB); full-size originals and camera frames are not retained.</p>
-                                    <p id="face-selected-quality" class="face-quality-good" role="status">Run a face check to see quality details.</p>
-                                    <div class="face-selected-actions">
-                                        <button class="button" id="face-manage-selected" type="button">Register face data</button>
-                                        <button class="button button-secondary" id="face-update-photo" type="button">Update photo</button>
-                                        <button class="button button-secondary" id="face-remove-stored-photo" type="button" hidden>Remove photo</button>
-                                        <button class="button button-danger" id="face-delete-selected" type="button" hidden>Delete face data</button>
+                                    <p class="face-selected-privacy" data-i18n="fdPrivacyNote">Face embeddings are used for attendance matching. With separate photo consent, the system stores a small JPEG display photo (up to 256 by 256 pixels and 50 KB); full-size originals and camera frames are not retained.</p>
+                                    <p id="face-selected-quality" class="face-quality-good" role="status" data-i18n="fdQualityPlaceholder">Run a face check to see quality details.</p>
+                                    <div class="face-selected-actions fd-selected-actions">
+                                        <button class="button fd-btn-primary fd-action-full" id="face-manage-selected" type="button" data-i18n="fdRegisterFaceData">Register face data</button>
+                                        <button class="button fd-btn-dark" id="face-update-photo" type="button" data-i18n="fdUpdatePhoto">Update photo</button>
+                                        <button class="button fd-btn-dark" id="face-remove-stored-photo" type="button" hidden data-i18n="fdRemovePhoto">Remove photo</button>
+                                        <button class="button fd-btn-danger fd-action-full" id="face-delete-selected" type="button" hidden data-i18n="fdDeleteFaceData">Delete face data</button>
                                     </div>
                                 </section>
                             </div>
@@ -127,15 +135,17 @@
                 </section>
 
                 <section id="face-student-view" class="face-student-view" hidden>
-                    <header class="page-heading">
-                        <p class="text-caption">BIOMETRIC PRIVACY</p>
-                        <h1>My Face Data</h1>
-                        <p>Register or remove face embeddings for optional attendance check-in.</p>
+                    <header class="page-heading fd-heading">
+                        <div>
+                            <p class="text-caption fd-eyebrow" data-i18n="fdMyEyebrow">BIOMETRIC PRIVACY</p>
+                            <h1 data-i18n="fdMyTitle">My Face Data</h1>
+                            <p class="fd-subtitle" data-i18n="fdMyIntro">Register or remove face embeddings for optional attendance check-in.</p>
+                        </div>
                     </header>
-                    <section class="face-student-status-card">
+                    <section class="face-student-status-card fd-student-card">
                         <span class="face-student-status-icon" aria-hidden="true">◎</span>
-                        <div><h2>Face registration</h2><p id="face-self-status" role="status" aria-live="polite">Checking your face registration...</p></div>
-                        <button class="button" id="face-open-self-editor" type="button">Manage my face data</button>
+                        <div><h2 data-i18n="fdFaceRegistration">Face registration</h2><p id="face-self-status" role="status" aria-live="polite">Checking your face registration...</p></div>
+                        <button class="button fd-btn-primary" id="face-open-self-editor" type="button" data-i18n="fdManageMyFace">Manage my face data</button>
                     </section>
                     <p class="face-student-privacy">Face check-in is optional. Face embeddings are biometric data. If you separately allow photo storage, the system keeps only a small JPEG display photo (up to 256 by 256 pixels and 50 KB). Full-size originals and camera frames are never retained. Face data and display photos can be removed separately.</p>
                 </section>
@@ -143,10 +153,10 @@
         </div>
     </div>
 
-    <dialog class="modal face-registration-dialog" id="face-registration-dialog" aria-labelledby="face-registration-title">
+    <dialog class="modal face-registration-dialog fd-modal" id="face-registration-dialog" aria-labelledby="face-registration-title">
         <header class="face-dialog-heading">
-            <div><p class="text-caption">FACE ENROLLMENT</p><h2 id="face-registration-title">Register Face</h2><p>Upload a student photo or capture samples with a camera.</p></div>
-            <button class="button button-icon button-quiet" id="face-close-editor" type="button" aria-label="Close face enrollment">×</button>
+            <div><p class="text-caption" data-i18n="fdDialogEyebrow">FACE ENROLLMENT</p><h2 id="face-registration-title" data-i18n="fdDialogTitle">Register Face</h2><p data-i18n="fdDialogIntro">Upload a student photo or capture samples with a camera.</p></div>
+            <button class="button button-icon button-quiet fd-modal-close" id="face-close-editor" type="button" aria-label="Close face enrollment">×</button>
         </header>
         <form id="face-registration-form" class="face-registration-layout">
             <section class="face-data-card face-student-card" id="face-student-card">
@@ -167,11 +177,11 @@
                     <input id="face-photo-input" type="file" accept="image/jpeg,image/png" hidden>
                     <div id="face-photo-dropzone" class="face-photo-dropzone" role="group" aria-label="Student photo upload" tabindex="0">
                         <div class="face-photo-placeholder" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="48" height="48" rx="5"/><circle cx="23" cy="23" r="5"/><path d="m10 46 14-14 9 9 7-7 14 13"/></svg></div>
-                        <div class="face-photo-drop-copy"><strong>Drag and drop your photo here</strong><span>or</span><button id="face-choose-photo" class="button face-choose-button" type="button">Choose Photo</button></div>
+                        <div class="face-photo-drop-copy"><strong>Drag and drop your photo here</strong><span>or</span><button id="face-choose-photo" class="button fd-btn-primary face-choose-button" type="button">Choose Photo</button></div>
                     </div>
                     <div id="face-photo-preview" class="face-photo-preview" hidden>
                         <div class="face-photo-preview-image"><img id="face-photo-image" alt="Selected student photo"><span class="face-photo-success" id="face-photo-success" aria-hidden="true" hidden>✓</span></div>
-                        <div class="face-photo-preview-details"><strong id="face-photo-ready-label">Photo selected</strong><p id="face-photo-meta"></p><div class="face-photo-actions"><button id="face-replace-photo" class="button button-secondary" type="button">Replace</button><button id="face-clear-selected-photo" class="button button-danger" type="button">Remove</button></div></div>
+                        <div class="face-photo-preview-details"><strong id="face-photo-ready-label">Photo selected</strong><p id="face-photo-meta"></p><div class="face-photo-actions"><button id="face-replace-photo" class="button fd-btn-dark" type="button">Replace</button><button id="face-clear-selected-photo" class="button fd-btn-danger" type="button">Remove</button></div></div>
                     </div>
                     <p id="face-photo-status" class="field-hint" role="status" aria-live="polite"></p>
                 </section>
@@ -181,7 +191,7 @@
                     <div id="face-camera-picker" class="face-camera-picker"></div>
                     <div class="face-video-wrap"><video id="face-registration-video" class="face-video" autoplay muted playsinline aria-label="Camera preview"></video><div class="face-video-placeholder" id="face-video-placeholder" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="16" width="50" height="36" rx="6"/><circle cx="32" cy="34" r="10"/><path d="m16 16 3-6h12l3 6M46 25h1"/></svg><span>Camera preview</span></div></div>
                     <p id="face-capture-guidance" class="field-hint" aria-live="polite" data-i18n="faceCameraHelp">Use a bright, private location. Keep one face centered in the camera.</p>
-                    <div class="face-camera-actions"><button class="button button-secondary" id="face-start-camera" type="button" data-i18n="faceStartCamera" disabled>Start Camera</button><button class="button" id="face-capture-sample" type="button" disabled data-i18n="faceCaptureSample">Capture Sample</button></div>
+                    <div class="face-camera-actions"><button class="button fd-btn-dark" id="face-start-camera" type="button" data-i18n="faceStartCamera" disabled>Start Camera</button><button class="button fd-btn-primary" id="face-capture-sample" type="button" disabled data-i18n="faceCaptureSample">Capture Sample</button></div>
                 </section>
             </div>
 
@@ -191,10 +201,10 @@
                 <p class="face-student-privacy face-photo-only-note">Only a resized JPEG thumbnail (maximum 256 pixels and 50 KB) is stored. The original photo stays on this device and is discarded after processing.</p>
                 <label class="choice face-consent" id="face-consent-control"><input id="face-consent" type="checkbox" required><span data-i18n="faceConsentCheckbox">I have read the notice and freely consent to storing my face embeddings for attendance.</span></label>
                 <label class="choice face-photo-consent"><input id="face-photo-consent" type="checkbox"><span>Allow storing my photo to show in the system.</span></label>
-                <div class="face-save-row"><div class="face-save-copy"><p id="face-registration-status" class="field-hint" role="status" aria-live="polite">Select a student before registering.</p><p id="face-save-guidance" class="face-save-guidance" role="status" aria-live="polite">Add a face sample to enable saving.</p></div><div class="face-save-actions"><button class="button button-danger" id="face-delete-data" type="button" hidden data-i18n="faceDeleteData">Delete face data</button><button class="button face-save-button" id="face-save-samples" type="submit" disabled data-i18n="faceSaveSamples">Save Face Data</button></div></div>
+                <div class="face-save-row"><div class="face-save-copy"><p id="face-registration-status" class="field-hint" role="status" aria-live="polite">Select a student before registering.</p><p id="face-save-guidance" class="face-save-guidance" role="status" aria-live="polite">Add a face sample to enable saving.</p></div><div class="face-save-actions"><button class="button fd-btn-danger" id="face-delete-data" type="button" hidden data-i18n="faceDeleteData">Delete face data</button><button class="button fd-btn-primary face-save-button" id="face-save-samples" type="submit" disabled data-i18n="faceSaveSamples">Save Face Data</button></div></div>
             </div>
             <section id="face-registration-debug" class="face-debug-panel" hidden aria-label="Face registration diagnostics"><h3>Face registration diagnostics</h3><ol data-face-debug-list></ol></section>
-            <section class="empty-state error-state" id="face-error-state" hidden><h2 class="empty-state-title" data-i18n="faceUnavailable">Face registration is unavailable</h2><p id="face-error-message" class="empty-state-description"></p><button class="button button-secondary" id="face-retry" type="button" data-i18n="tryAgain">Try again</button></section>
+            <section class="empty-state error-state" id="face-error-state" hidden><h2 class="empty-state-title" data-i18n="faceUnavailable">Face registration is unavailable</h2><p id="face-error-message" class="empty-state-description"></p><button class="button fd-btn-dark" id="face-retry" type="button" data-i18n="tryAgain">Try again</button></section>
         </form>
     </dialog>
     <div id="toast-region" class="toast-region" aria-live="polite"></div>

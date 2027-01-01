@@ -1,5 +1,5 @@
 // Cache static same-origin files network-first; never intercept authenticated API traffic.
-const staticCacheName = "attendance-static-v18";
+const staticCacheName = "attendance-static-v21";
 
 self.addEventListener("install", (event) => {
     event.waitUntil(self.skipWaiting());
@@ -17,7 +17,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
     const request = event.request;
-    if (request.method !== "GET" || request.headers.has("Authorization")) return;
+    if (request.method !== "GET" || request.mode === "navigate" || request.headers.has("Authorization")) return;
     const url = new URL(request.url);
     if (url.origin !== self.location.origin || /(^|\/)api(?:\/|$)/i.test(url.pathname)) return;
 

@@ -11,53 +11,66 @@
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/dashboard.css">
     <link rel="stylesheet" href="../css/camera.css">
+    <link rel="stylesheet" href="../css/take-attendance.css">
+    <link rel="stylesheet" href="../css/responsive-glass.css">
     <title>Take Attendance · Attendance Tracker</title>
 </head>
-<body>
+<body data-spa-page="take-attendance">
     <div class="app-shell">
         <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
         <div class="app-main">
             <header class="topbar" id="topbar"></header>
             <main class="page-content take-attendance-page">
-                <div class="page-heading">
-                    <p class="text-caption" data-i18n="attendanceEyebrow">CLASSROOM</p>
+                <div class="page-heading ta-heading">
                     <h1 data-i18n="liveAttendanceTitle">Live Attendance</h1>
-                    <p data-i18n="liveAttendanceIntro">Students are recognized by the camera and checked in automatically.</p>
+                    <p class="ta-subtitle" data-i18n="liveAttendanceIntro">Students are recognized by the camera and checked in automatically.</p>
                 </div>
-                <section class="page-card attendance-setup">
-                    <div class="attendance-setup-header">
-                        <div>
+                <section class="page-card attendance-setup ta-setup-card">
+                    <div class="attendance-setup-header ta-setup-header">
+                        <div class="ta-setup-title-wrap">
+                            <svg class="ta-setup-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
                             <h2 class="card-title" data-i18n="sessionSetup">Session setup</h2>
-                            <p class="card-description" data-i18n="sessionSetupHelp">Choose a session to take attendance.</p>
                         </div>
-                        <div class="attendance-setup-actions">
-                            <a class="button button-secondary" href="./session-class.html" data-i18n="navAttendanceSessionClass">Session Class</a>
-                            <button class="button button-secondary" id="reload-sessions" type="button" data-i18n="refresh">Refresh</button>
+                        <div class="attendance-setup-actions ta-setup-actions">
+                            <a class="button ta-btn-dark" href="./session-class.html" data-i18n="navAttendanceSessionClass">Session Class</a>
+                            <button class="button ta-btn-dark" id="reload-sessions" type="button">
+                                <svg class="ta-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                                <span data-i18n="refresh">Refresh</span>
+                            </button>
                         </div>
                     </div>
-                    <div class="attendance-setup-grid">
-                        <label class="field-label" for="class-select"><span data-i18n="className">Class</span>
-                            <select id="class-select" required><option value="" data-i18n="selectClass">Select a class</option></select>
-                        </label>
-                        <label class="field-label" for="session-select"><span data-i18n="existingSession">Existing session</span>
-                            <select id="session-select"><option value="" data-i18n="selectSession">Select a session</option></select>
-                        </label>
+                    <div class="attendance-setup-grid ta-setup-grid">
+                        <div class="ta-field-group">
+                            <label class="field-label ta-field-label" for="class-select">
+                                <span data-i18n="className">Class name</span>
+                                <select id="class-select" required><option value="" data-i18n="selectClass">Select a class</option></select>
+                            </label>
+                            <p class="ta-camera-hint">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>
+                                <span>Ensure camera is connected and positioned at eye level.</span>
+                            </p>
+                        </div>
+                        <div class="ta-field-group">
+                            <label class="field-label ta-field-label" for="session-select">
+                                <span data-i18n="existingSession">Existing session</span>
+                                <select id="session-select"><option value="" data-i18n="selectSession">Select a session</option></select>
+                            </label>
+                        </div>
                     </div>
                     <div class="attendance-active-session" id="active-session-summary" hidden></div>
-                    <a class="button button-secondary" href="./kiosk.html" data-i18n="openFaceKiosk">Open face kiosk</a>
                 </section>
 
                 <div class="attendance-session-content" id="session-content" hidden>
                     <section class="live-attendance-console" id="live-attendance-console" hidden aria-label="Live face attendance">
-                        <section class="page-card live-camera-card">
+                        <section class="page-card live-camera-card ta-glass-card">
                             <header class="live-camera-heading">
                                 <div>
                                     <h2 class="card-title" data-i18n="liveFaceScan">Live face scan</h2>
                                     <p class="card-description" id="live-camera-status" role="status" aria-live="polite" data-i18n="attendanceScanIdle">Start attendance to scan enrolled students.</p>
                                 </div>
                                 <div class="live-camera-actions">
-                                    <button class="button" id="live-start-attendance" type="button" data-i18n="startAttendanceScan">Start attendance</button>
-                                    <button class="button button-danger" id="live-stop-attendance" type="button" hidden data-i18n="stopAttendanceScan">Stop</button>
+                                    <button class="button ta-btn-primary" id="live-start-attendance" type="button" data-i18n="startAttendanceScan">Start attendance</button>
+                                    <button class="button ta-btn-danger" id="live-stop-attendance" type="button" hidden data-i18n="stopAttendanceScan">Stop</button>
                                 </div>
                             </header>
                             <div class="live-camera-picker" id="attendance-face-camera-picker"></div>
@@ -69,7 +82,7 @@
                             </div>
                         </section>
                         <aside class="live-attendance-sidebar">
-                            <section class="page-card live-last-result" id="attendance-last-result" aria-live="polite">
+                            <section class="page-card live-last-result ta-glass-card" id="attendance-last-result" aria-live="polite">
                                 <span class="live-last-avatar" id="attendance-last-avatar" aria-hidden="true">?</span>
                                 <img class="live-last-photo" id="attendance-last-photo" alt="" hidden>
                                 <div class="live-last-copy">
@@ -88,7 +101,7 @@
                                 <article class="is-unknown"><strong id="live-count-no-face">0</strong><span data-i18n="noFaceData">No face data</span></article>
                                 <article class="is-rate"><strong id="live-attendance-rate">0%</strong><span data-i18n="attendanceRate">Attendance</span></article>
                             </section>
-                            <section class="page-card live-recent-card">
+                            <section class="page-card live-recent-card ta-glass-card">
                                 <h2 class="card-title" data-i18n="recentlyRecorded">Recently recorded</h2>
                                 <div class="table-wrap live-recent-table-wrap">
                                     <table class="data-table live-recent-table">
@@ -98,99 +111,99 @@
                                 </div>
                             </section>
                             <div class="live-attendance-actions">
-                                <button class="button button-secondary" id="live-manual-attendance" type="button" data-i18n="manualAttendance">Manual attendance...</button>
-                                <a class="button button-secondary" href="./face-scan.html" data-i18n="manageFaceData">Manage face data</a>
+                                <button class="button ta-btn-dark" id="live-manual-attendance" type="button" data-i18n="manualAttendance">Manual attendance...</button>
+                                <a class="button ta-btn-dark" href="./face-scan.html" data-i18n="manageFaceData">Manage face data</a>
                             </div>
-                            <button class="button button-danger live-close-session" id="live-close-session" type="button" data-i18n="closeSession">Close session</button>
+                            <button class="button ta-btn-danger live-close-session" id="live-close-session" type="button" data-i18n="closeSession">Close session</button>
                         </aside>
                     </section>
-                    <details class="attendance-legacy-methods">
+                    <details class="attendance-legacy-methods ta-legacy-methods">
                         <summary data-i18n="otherAttendanceMethods">Manual, code, and QR attendance</summary>
-                    <section class="attendance-counters" aria-label="Live attendance counts">
-                        <article class="attendance-counter"><span data-i18n="present">Present</span><strong id="count-present">0</strong></article>
-                        <article class="attendance-counter"><span data-i18n="late">Late</span><strong id="count-late">0</strong></article>
-                        <article class="attendance-counter"><span data-i18n="absent">Absent</span><strong id="count-absent">0</strong></article>
-                        <article class="attendance-counter"><span data-i18n="remaining">Remaining</span><strong id="count-remaining">0</strong></article>
-                    </section>
-                    <section class="page-card">
-                        <div class="attendance-method-header">
-                            <div>
-                                <h2 class="card-title" id="selected-session-title">Attendance</h2>
-                                <p class="card-description" id="selected-session-meta"></p>
-                            </div>
-                            <button class="button button-danger" id="close-session" type="button" data-i18n="closeSession">Close session</button>
-                        </div>
-                        <div class="segmented-control attendance-tabs" role="tablist" aria-label="Attendance methods">
-                            <button class="segment-button" type="button" role="tab" data-method="manual" data-i18n="manual">Manual</button>
-                            <button class="segment-button" type="button" role="tab" data-method="code" data-i18n="code">Code</button>
-                            <button class="segment-button" type="button" role="tab" data-method="qr" data-i18n="qr">QR</button>
-                            <button class="segment-button" type="button" role="tab" data-method="scan" data-i18n="scanStudentQr">Scan student QR</button>
-                        </div>
-                        <section class="attendance-panel" id="manual-panel" role="tabpanel">
-                            <div class="directory-toolbar">
-                                <label class="field-label attendance-search" for="attendance-search"><span data-i18n="searchStudents">Search students</span>
-                                    <input id="attendance-search" type="search" maxlength="100" placeholder="Search name or student ID">
-                                </label>
-                                <button class="button button-secondary" id="mark-all-present" type="button" data-i18n="markAllPresent">Mark all present</button>
-                            </div>
-                            <p class="directory-meta" id="attendance-feedback" aria-live="polite"></p>
-                            <div class="table-wrap">
-                                <table class="data-table">
-                                    <thead><tr>
-                                        <th scope="col" data-i18n="student">Student</th>
-                                        <th scope="col" data-i18n="attendanceStatus">Attendance</th>
-                                        <th scope="col" data-i18n="note">Note</th>
-                                    </tr></thead>
-                                    <tbody id="attendance-students"><tr><td colspan="3"><span class="skeleton skeleton-title"></span></td></tr></tbody>
-                                </table>
-                            </div>
-                            <div class="sticky-save-bar">
-                                <span id="unsaved-count" data-i18n="noChanges">No unsaved changes</span>
-                                <button class="button" id="save-attendance" type="button" disabled data-i18n="saveAttendance">Save attendance</button>
-                            </div>
+                        <section class="attendance-counters" aria-label="Live attendance counts">
+                            <article class="attendance-counter"><span data-i18n="present">Present</span><strong id="count-present">0</strong></article>
+                            <article class="attendance-counter"><span data-i18n="late">Late</span><strong id="count-late">0</strong></article>
+                            <article class="attendance-counter"><span data-i18n="absent">Absent</span><strong id="count-absent">0</strong></article>
+                            <article class="attendance-counter"><span data-i18n="remaining">Remaining</span><strong id="count-remaining">0</strong></article>
                         </section>
-                        <section class="attendance-panel" id="code-panel" role="tabpanel" hidden>
-                            <div class="code-display">
-                                <p data-i18n="shareCheckInCode">Share this code with your students</p>
-                                <strong id="check-in-code">------</strong>
-                                <p><span data-i18n="expiresIn">Expires in</span> <span id="code-countdown">--:--</span></p>
-                                <div class="attendance-actions">
-                                    <button class="button" id="generate-code" type="button" data-i18n="generateCode">Generate code</button>
-                                    <button class="button button-secondary" id="copy-code" type="button" data-i18n="copyCode">Copy code</button>
+                        <section class="page-card ta-glass-card">
+                            <div class="attendance-method-header">
+                                <div>
+                                    <h2 class="card-title" id="selected-session-title">Attendance</h2>
+                                    <p class="card-description" id="selected-session-meta"></p>
                                 </div>
+                                <button class="button ta-btn-danger" id="close-session" type="button" data-i18n="closeSession">Close session</button>
                             </div>
-                        </section>
-                        <section class="attendance-panel" id="qr-panel" role="tabpanel" hidden>
-                            <div class="qr-display">
-                                <div id="session-qr" aria-label="Rotating session QR code"></div>
-                                <p data-i18n="scanSessionQr">Students can scan this rotating QR code to check in.</p>
-                                <p><span data-i18n="refreshesIn">Refreshes in</span> <span id="qr-countdown">--</span>s</p>
+                            <div class="segmented-control attendance-tabs" role="tablist" aria-label="Attendance methods">
+                                <button class="segment-button" type="button" role="tab" data-method="manual" data-i18n="manual">Manual</button>
+                                <button class="segment-button" type="button" role="tab" data-method="code" data-i18n="code">Code</button>
+                                <button class="segment-button" type="button" role="tab" data-method="qr" data-i18n="qr">QR</button>
+                                <button class="segment-button" type="button" role="tab" data-method="scan" data-i18n="scanStudentQr">Scan student QR</button>
                             </div>
+                            <section class="attendance-panel" id="manual-panel" role="tabpanel">
+                                <div class="directory-toolbar">
+                                    <label class="field-label attendance-search" for="attendance-search"><span data-i18n="searchStudents">Search students</span>
+                                        <input id="attendance-search" type="search" maxlength="100" placeholder="Search name or student ID">
+                                    </label>
+                                    <button class="button ta-btn-dark" id="mark-all-present" type="button" data-i18n="markAllPresent">Mark all present</button>
+                                </div>
+                                <p class="directory-meta" id="attendance-feedback" aria-live="polite"></p>
+                                <div class="table-wrap">
+                                    <table class="data-table">
+                                        <thead><tr>
+                                            <th scope="col" data-i18n="student">Student</th>
+                                            <th scope="col" data-i18n="attendanceStatus">Attendance</th>
+                                            <th scope="col" data-i18n="note">Note</th>
+                                        </tr></thead>
+                                        <tbody id="attendance-students"><tr><td colspan="3"><span class="skeleton skeleton-title"></span></td></tr></tbody>
+                                    </table>
+                                </div>
+                                <div class="sticky-save-bar">
+                                    <span id="unsaved-count" data-i18n="noChanges">No unsaved changes</span>
+                                    <button class="button ta-btn-primary" id="save-attendance" type="button" disabled data-i18n="saveAttendance">Save attendance</button>
+                                </div>
+                            </section>
+                            <section class="attendance-panel" id="code-panel" role="tabpanel" hidden>
+                                <div class="code-display">
+                                    <p data-i18n="shareCheckInCode">Share this code with your students</p>
+                                    <strong id="check-in-code">------</strong>
+                                    <p><span data-i18n="expiresIn">Expires in</span> <span id="code-countdown">--:--</span></p>
+                                    <div class="attendance-actions">
+                                        <button class="button ta-btn-primary" id="generate-code" type="button" data-i18n="generateCode">Generate code</button>
+                                        <button class="button ta-btn-dark" id="copy-code" type="button" data-i18n="copyCode">Copy code</button>
+                                    </div>
+                                </div>
+                            </section>
+                            <section class="attendance-panel" id="qr-panel" role="tabpanel" hidden>
+                                <div class="qr-display">
+                                    <div id="session-qr" aria-label="Rotating session QR code"></div>
+                                    <p data-i18n="scanSessionQr">Students can scan this rotating QR code to check in.</p>
+                                    <p><span data-i18n="refreshesIn">Refreshes in</span> <span id="qr-countdown">--</span>s</p>
+                                </div>
+                            </section>
+                            <section class="attendance-panel" id="scan-panel" role="tabpanel" hidden>
+                                <p class="card-description" data-i18n="scanStudentQrHelp">Scan a student's signed QR card to record their attendance.</p>
+                                <button class="button ta-btn-primary" id="start-student-scanner" type="button" data-i18n="startScanner">Start camera scanner</button>
+                                <div id="student-qr-camera-picker"></div>
+                                <div id="student-qr-reader" class="qr-reader" aria-live="polite"></div>
+                                <div id="student-qr-camera-name"></div>
+                                <p id="scanner-message" class="field-hint" aria-live="polite"></p>
+                            </section>
                         </section>
-                        <section class="attendance-panel" id="scan-panel" role="tabpanel" hidden>
-                            <p class="card-description" data-i18n="scanStudentQrHelp">Scan a student's signed QR card to record their attendance.</p>
-                            <button class="button" id="start-student-scanner" type="button" data-i18n="startScanner">Start camera scanner</button>
-                            <div id="student-qr-camera-picker"></div>
-                            <div id="student-qr-reader" class="qr-reader" aria-live="polite"></div>
-                            <div id="student-qr-camera-name"></div>
-                            <p id="scanner-message" class="field-hint" aria-live="polite"></p>
-                        </section>
-                    </section>
                     </details>
                 </div>
-                <section class="page-card empty-state" id="attendance-page-state" aria-live="polite">
+                <section class="page-card empty-state ta-glass-card" id="attendance-page-state" aria-live="polite">
                     <span class="spinner" aria-hidden="true"></span>
                     <h2 class="empty-state-title" data-i18n="loadingSessions">Loading sessions...</h2>
                 </section>
-                <section class="page-card error-state" id="attendance-error-state" hidden>
+                <section class="page-card error-state ta-glass-card" id="attendance-error-state" hidden>
                     <h2 class="empty-state-title" data-i18n="attendanceUnavailable">Attendance is unavailable</h2>
                     <p class="empty-state-description" id="attendance-error-message"></p>
-                    <button class="button button-secondary" id="retry-attendance" type="button" data-i18n="tryAgain">Try again</button>
+                    <button class="button ta-btn-dark" id="retry-attendance" type="button" data-i18n="tryAgain">Try again</button>
                 </section>
             </main>
         </div>
     </div>
-    <dialog class="modal" id="edit-reason-dialog" aria-labelledby="edit-reason-title">
+    <dialog class="modal ta-modal" id="edit-reason-dialog" aria-labelledby="edit-reason-title">
         <form method="dialog" class="form-stack" id="edit-reason-form">
             <h2 class="card-title" id="edit-reason-title" data-i18n="attendanceEditReason">Reason for attendance changes</h2>
             <label class="field-label" for="edit-reason"><span data-i18n="reason">Reason</span>
@@ -198,8 +211,8 @@
             </label>
             <p class="field-error" id="edit-reason-error" hidden></p>
             <div class="dialog-actions">
-                <button class="button button-secondary" id="cancel-edit-reason" type="button" data-i18n="cancel">Cancel</button>
-                <button class="button" type="submit" data-i18n="saveChanges">Save changes</button>
+                <button class="button ta-btn-dark" id="cancel-edit-reason" type="button" data-i18n="cancel">Cancel</button>
+                <button class="button ta-btn-primary" type="submit" data-i18n="saveChanges">Save changes</button>
             </div>
         </form>
     </dialog>

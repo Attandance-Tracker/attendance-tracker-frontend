@@ -1,0 +1,596 @@
+/* Scoped Notifications glassmorphic UI matching the design reference. */
+
+body[data-spa-page="notifications"] {
+    --nt-bg: #080d1d;
+    --nt-sidebar-bg: linear-gradient(180deg, rgba(16, 25, 45, 0.97) 0%, rgba(11, 17, 32, 0.99) 100%);
+    --nt-topbar-bg: rgba(15, 23, 42, 0.78);
+    --nt-surface: rgba(24, 34, 54, 0.62);
+    --nt-surface-strong: rgba(29, 41, 64, 0.78);
+    --nt-item-bg: rgba(255, 255, 255, 0.042);
+    --nt-item-hover: rgba(255, 255, 255, 0.072);
+    --nt-input-bg: rgba(255, 255, 255, 0.055);
+    --nt-control-bg: rgba(255, 255, 255, 0.06);
+    --nt-control-hover: rgba(255, 255, 255, 0.12);
+    --nt-border: rgba(148, 163, 184, 0.16);
+    --nt-border-strong: rgba(148, 163, 184, 0.28);
+    --nt-divider: rgba(148, 163, 184, 0.14);
+    --nt-text: #f8fafc;
+    --nt-text-secondary: #cbd5e1;
+    --nt-text-muted: #93a4be;
+    --nt-text-subtle: #7c8ea9;
+    --nt-shadow-card: 0 20px 44px -20px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    --nt-sidebar-width: 248px;
+    color-scheme: dark;
+    color: var(--nt-text);
+    background-color: var(--nt-bg);
+    background-image:
+        radial-gradient(60% 50% at 22% 16%, rgba(30, 64, 175, 0.28) 0%, transparent 65%),
+        radial-gradient(50% 48% at 78% 12%, rgba(79, 70, 229, 0.22) 0%, transparent 62%),
+        radial-gradient(56% 52% at 30% 84%, rgba(109, 40, 217, 0.20) 0%, transparent 64%),
+        radial-gradient(46% 42% at 84% 84%, rgba(16, 185, 129, 0.16) 0%, transparent 64%),
+        linear-gradient(145deg, #0b1428 0%, #091021 48%, #070b18 100%);
+    background-attachment: fixed;
+}
+
+/* Optional crisp light theme when toggled */
+body[data-spa-page="notifications"][data-overview-theme="light"] {
+    --nt-bg: #f1f5fb;
+    --nt-sidebar-bg: linear-gradient(180deg, #0f1e3a 0%, #0b1730 100%);
+    --nt-topbar-bg: rgba(255, 255, 255, 0.86);
+    --nt-surface: rgba(255, 255, 255, 0.92);
+    --nt-surface-strong: #ffffff;
+    --nt-item-bg: #f8fafc;
+    --nt-item-hover: #f1f5f9;
+    --nt-input-bg: #ffffff;
+    --nt-control-bg: #f1f5f9;
+    --nt-control-hover: #e2e8f0;
+    --nt-border: rgba(15, 23, 42, 0.10);
+    --nt-border-strong: rgba(15, 23, 42, 0.18);
+    --nt-divider: rgba(15, 23, 42, 0.09);
+    --nt-text: #0f172a;
+    --nt-text-secondary: #334155;
+    --nt-text-muted: #64748b;
+    --nt-text-subtle: #64748b;
+    --nt-shadow-card: 0 12px 30px -16px rgba(15, 23, 42, 0.18), 0 1px 2px rgba(15, 23, 42, 0.05);
+    color-scheme: light;
+    background-image:
+        radial-gradient(50% 45% at 15% 15%, rgba(56, 189, 248, 0.14) 0%, transparent 60%),
+        radial-gradient(45% 45% at 88% 12%, rgba(99, 102, 241, 0.10) 0%, transparent 60%),
+        linear-gradient(160deg, #f3f7fd 0%, #eef3fb 100%);
+}
+
+/* Sidebar styling scoped to Notifications */
+body[data-spa-page="notifications"] .sidebar {
+    width: var(--nt-sidebar-width);
+    padding: 18px 14px 14px;
+    gap: 14px;
+    border-right: 1px solid rgba(148, 163, 184, 0.13);
+    background: var(--nt-sidebar-bg);
+    backdrop-filter: blur(18px);
+}
+
+body[data-spa-page="notifications"] .sidebar-brand,
+body[data-spa-page="notifications"] .brand.sidebar-brand {
+    padding: 4px 8px 16px;
+    gap: 12px;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+}
+
+body[data-spa-page="notifications"] .sidebar-brand-mark {
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(165, 180, 252, 0.45);
+    border-radius: 10px;
+    background: linear-gradient(135deg, #60a5fa 0%, #4f46e5 100%);
+    box-shadow: 0 6px 20px -4px rgba(79, 124, 255, 0.65);
+}
+
+body[data-spa-page="notifications"] .sidebar nav {
+    gap: 3px;
+}
+
+body[data-spa-page="notifications"] .sidebar nav a,
+body[data-spa-page="notifications"] .sidebar-menu-trigger {
+    min-height: 39px;
+    padding: 8px 12px;
+    gap: 11px;
+    border-radius: 10px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: rgba(226, 232, 240, 0.78);
+    transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+body[data-spa-page="notifications"] .sidebar nav a:hover,
+body[data-spa-page="notifications"] .sidebar nav a:focus-visible,
+body[data-spa-page="notifications"] .sidebar-menu-trigger:hover,
+body[data-spa-page="notifications"] .sidebar-menu-trigger:focus-visible {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    transform: none;
+}
+
+body[data-spa-page="notifications"] .sidebar nav a[aria-current="page"] {
+    color: #ffffff;
+    font-weight: 600;
+    border-color: rgba(147, 197, 253, 0.45);
+    background: linear-gradient(90deg, #4b84ff 0%, #3aa3ff 62%, #55c4ff 100%);
+    box-shadow: 0 8px 22px -6px rgba(56, 139, 255, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+}
+
+body[data-spa-page="notifications"] .sidebar-menu-group[open] > .sidebar-menu-trigger {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+body[data-spa-page="notifications"] .sidebar-subnav {
+    margin: 4px 0 6px 18px;
+    padding: 4px 0 4px 12px;
+    border-left: 1px solid rgba(148, 163, 184, 0.22);
+}
+
+body[data-spa-page="notifications"] .sidebar nav .sidebar-subnav-link {
+    min-height: 32px;
+    padding: 5px 10px;
+    font-size: 0.8rem;
+    color: rgba(203, 213, 225, 0.74);
+}
+
+
+body[data-spa-page="notifications"] .sidebar-nav-icon {
+    width: 16px;
+    height: 16px;
+    opacity: 0.92;
+}
+
+body[data-spa-page="notifications"] .sidebar-footer {
+    padding-top: 12px;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+body[data-spa-page="notifications"] .sidebar-user-details strong {
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+
+body[data-spa-page="notifications"] .sidebar-user-details small {
+    font-size: 0.72rem;
+    color: rgba(148, 163, 184, 0.88);
+}
+
+body[data-spa-page="notifications"] .app-main {
+    margin-left: var(--nt-sidebar-width);
+    min-height: 100vh;
+    background: transparent;
+}
+
+/* Topbar styling scoped to Notifications */
+body[data-spa-page="notifications"] .topbar,
+:root[data-theme="dark"] body[data-spa-page="notifications"] .topbar,
+[data-theme="dark"] body[data-spa-page="notifications"] .topbar {
+    min-height: 64px;
+    padding: 10px clamp(20px, 3vw, 40px);
+    gap: 16px;
+    background: var(--nt-topbar-bg);
+    border-bottom: 1px solid var(--nt-divider);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+body[data-spa-page="notifications"] .topbar-page-name,
+:root[data-theme="dark"] body[data-spa-page="notifications"] .topbar-page-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--nt-text);
+}
+
+body[data-spa-page="notifications"] .nt-crumb-root {
+    color: var(--nt-text-muted);
+    font-weight: 400;
+}
+
+body[data-spa-page="notifications"] .nt-crumb-sep {
+    color: var(--nt-text-subtle);
+    opacity: 0.65;
+    font-weight: 400;
+}
+
+body[data-spa-page="notifications"] .nt-crumb-current {
+    color: var(--nt-text);
+    font-weight: 600;
+}
+
+body[data-spa-page="notifications"] .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: nowrap;
+}
+
+body[data-spa-page="notifications"] .nt-topbar-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: clamp(180px, 22vw, 310px);
+    margin-right: 12px;
+}
+
+body[data-spa-page="notifications"] .nt-topbar-search svg {
+    position: absolute;
+    left: 12px;
+    width: 15px;
+    height: 15px;
+    color: var(--nt-text-subtle);
+    pointer-events: none;
+}
+
+body[data-spa-page="notifications"] .nt-topbar-search input {
+    width: 100%;
+    height: 36px;
+    min-height: 36px;
+    padding: 0 14px 0 36px;
+    border: 1px solid var(--nt-border);
+    border-radius: 10px;
+    color: var(--nt-text);
+    background: var(--nt-input-bg);
+    box-shadow: none;
+    font-size: 0.82rem;
+}
+
+body[data-spa-page="notifications"] .nt-topbar-search input::placeholder {
+    color: var(--nt-text-subtle);
+}
+
+body[data-spa-page="notifications"] .nt-topbar-search input:focus {
+    border-color: rgba(79, 134, 255, 0.55);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
+body[data-spa-page="notifications"] .topbar .button-quiet,
+:root[data-theme="dark"] body[data-spa-page="notifications"] .topbar .button-quiet {
+    --button-background: var(--nt-control-bg);
+    --button-foreground: var(--nt-text-secondary);
+    --button-border: var(--nt-border);
+    position: relative;
+    height: 36px;
+    min-height: 36px;
+    width: 36px;
+    min-width: 36px;
+    padding: 0;
+    border-radius: 10px;
+    color: var(--nt-text-secondary);
+    background: var(--nt-control-bg);
+    border: 1px solid var(--nt-border);
+    box-shadow: none;
+}
+
+body[data-spa-page="notifications"] .topbar .button-quiet:hover,
+:root[data-theme="dark"] body[data-spa-page="notifications"] .topbar .button-quiet:hover {
+    color: var(--nt-text);
+    background: var(--nt-control-hover);
+    border-color: var(--nt-border-strong);
+    box-shadow: none;
+}
+
+body[data-spa-page="notifications"] .topbar-notifications::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #fb7185;
+    box-shadow: 0 0 8px rgba(251, 113, 133, 0.85);
+}
+
+body[data-spa-page="notifications"] .topbar-notifications.is-read::after {
+    display: none;
+}
+
+body[data-spa-page="notifications"] .topbar-icon {
+    width: 17px;
+    height: 17px;
+}
+
+body[data-spa-page="notifications"] .topbar .topbar-language {
+    width: auto;
+    min-width: 74px;
+    padding: 0 12px;
+    gap: 6px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+body[data-spa-page="notifications"] .nt-lang-icon,
+body[data-spa-page="notifications"] .nt-lang-chevron {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+    opacity: 0.85;
+}
+
+/* Main Content */
+body[data-spa-page="notifications"] .page-content.nt-page {
+    width: min(1060px, 100%);
+    margin-inline: auto;
+    padding: clamp(28px, 4vw, 44px) clamp(20px, 3vw, 40px) 48px;
+    display: grid;
+    gap: 20px;
+}
+
+body[data-spa-page="notifications"] .nt-heading {
+    margin: 0;
+}
+
+body[data-spa-page="notifications"] .nt-eyebrow {
+    margin: 0 0 5px;
+    color: var(--nt-text-muted);
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+body[data-spa-page="notifications"] .nt-heading h1 {
+    margin: 0;
+    color: var(--nt-text);
+    font-size: clamp(1.85rem, 2.7vw, 2.25rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+}
+
+body[data-spa-page="notifications"] .nt-subtitle {
+    margin: 6px 0 0;
+    color: var(--nt-text-muted);
+    font-size: 0.86rem;
+    line-height: 1.45;
+}
+
+/* Inbox Glass Card */
+body[data-spa-page="notifications"] .nt-glass-card {
+    padding: 22px 24px 24px;
+    border: 1px solid var(--nt-border);
+    border-radius: 16px;
+    background: var(--nt-surface);
+    color: var(--nt-text);
+    box-shadow: var(--nt-shadow-card);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+}
+
+body[data-spa-page="notifications"] .nt-glass-card:hover {
+    border-color: var(--nt-border);
+    transform: none;
+    box-shadow: var(--nt-shadow-card);
+}
+
+body[data-spa-page="notifications"] .nt-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+body[data-spa-page="notifications"] .nt-glass-card .card-title {
+    margin: 0;
+    color: var(--nt-text);
+    font-size: 0.98rem;
+    font-weight: 600;
+}
+
+body[data-spa-page="notifications"] .nt-glass-card .card-description {
+    margin: 3px 0 0;
+    color: var(--nt-text-muted);
+    font-size: 0.78rem;
+}
+
+/* Buttons */
+body[data-spa-page="notifications"] .nt-btn-dark {
+    --button-background: var(--nt-surface-strong);
+    --button-foreground: var(--nt-text);
+    --button-border: var(--nt-border-strong);
+    min-height: 36px;
+    height: 36px;
+    padding: 0 15px;
+    border: 1px solid var(--nt-border-strong);
+    border-radius: 9px;
+    color: var(--nt-text);
+    background: var(--nt-surface-strong);
+    font-size: 0.8rem;
+    font-weight: 500;
+    white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+body[data-spa-page="notifications"] .nt-btn-dark:hover:not(:disabled) {
+    color: var(--nt-text);
+    background: var(--nt-control-hover);
+    border-color: rgba(147, 197, 253, 0.42);
+    box-shadow: none;
+}
+
+body[data-spa-page="notifications"] .nt-btn-dark:disabled {
+    opacity: 0.55;
+    border-color: var(--nt-border);
+    color: var(--nt-text-muted);
+    background: var(--nt-control-bg);
+}
+
+/* Empty State Dashed Box */
+body[data-spa-page="notifications"] .nt-empty-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 240px;
+    padding: 36px 24px;
+    gap: 8px;
+    border: 1px dashed rgba(148, 163, 184, 0.24);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.015);
+    text-align: center;
+}
+
+body[data-spa-page="notifications"] .nt-caught-up-icon {
+    display: grid;
+    width: 52px;
+    height: 52px;
+    place-items: center;
+    margin-bottom: 6px;
+    filter: drop-shadow(0 0 14px rgba(96, 165, 250, 0.45));
+}
+
+body[data-spa-page="notifications"] .nt-caught-up-icon svg {
+    width: 48px;
+    height: 48px;
+}
+
+body[data-spa-page="notifications"] .nt-empty-box .empty-state-title {
+    margin: 0;
+    color: var(--nt-text);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+body[data-spa-page="notifications"] .nt-empty-box .empty-state-description {
+    margin: 0;
+    color: var(--nt-text-muted);
+    font-size: 0.82rem;
+}
+
+/* Notification Groups & Cards */
+body[data-spa-page="notifications"] .nt-groups {
+    display: grid;
+    gap: 18px;
+}
+
+body[data-spa-page="notifications"] .notification-day {
+    display: grid;
+    gap: 10px;
+}
+
+body[data-spa-page="notifications"] .notification-day-heading {
+    margin: 0;
+    color: var(--nt-text-muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+body[data-spa-page="notifications"] .notification-record {
+    padding: 15px 18px;
+    border: 1px solid var(--nt-border);
+    border-radius: 12px;
+    background: var(--nt-item-bg);
+    transition: background 150ms ease, border-color 150ms ease;
+}
+
+body[data-spa-page="notifications"] .notification-record:hover {
+    background: var(--nt-item-hover);
+    border-color: var(--nt-border-strong);
+}
+
+body[data-spa-page="notifications"] .notification-record.is-unread {
+    border-color: rgba(96, 165, 250, 0.36);
+    background: rgba(59, 130, 246, 0.10);
+}
+
+body[data-spa-page="notifications"] .notification-details h4 {
+    margin: 0 0 4px;
+    color: var(--nt-text);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+body[data-spa-page="notifications"] .notification-details p {
+    margin: 0 0 8px;
+    color: var(--nt-text-secondary);
+    font-size: 0.82rem;
+}
+
+body[data-spa-page="notifications"] .notification-details time {
+    color: var(--nt-text-muted);
+    font-size: 0.72rem;
+}
+
+body[data-spa-page="notifications"] .notification-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+body[data-spa-page="notifications"] .notification-actions .button {
+    --button-background: var(--nt-control-bg);
+    --button-foreground: var(--nt-text-secondary);
+    --button-border: var(--nt-border);
+    min-height: 30px;
+    height: 30px;
+    padding: 0 11px;
+    border: 1px solid var(--nt-border);
+    border-radius: 7px;
+    color: var(--nt-text-secondary);
+    background: var(--nt-control-bg);
+    font-size: 0.74rem;
+    box-shadow: none;
+}
+
+body[data-spa-page="notifications"] .notification-actions .button:hover {
+    color: var(--nt-text);
+    background: var(--nt-control-hover);
+    border-color: var(--nt-border-strong);
+    box-shadow: none;
+}
+
+body[data-spa-page="notifications"] .nt-pagination {
+    margin-top: 14px;
+    color: var(--nt-text-muted);
+    font-size: 0.78rem;
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 900px) {
+    body[data-spa-page="notifications"] .nt-topbar-search {
+        display: none;
+    }
+}
+
+@media (max-width: 760px) {
+    body[data-spa-page="notifications"] .app-main {
+        margin-left: 0;
+    }
+
+    body[data-spa-page="notifications"] .sidebar {
+        width: 100%;
+        background: transparent;
+        backdrop-filter: none;
+        border-right: 0;
+        padding: 0;
+    }
+
+    body[data-spa-page="notifications"] .topbar,
+    :root[data-theme="dark"] body[data-spa-page="notifications"] .topbar,
+    [data-theme="dark"] body[data-spa-page="notifications"] .topbar {
+        position: static;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+    }
+
+    body[data-spa-page="notifications"] .topbar-actions {
+        width: auto;
+        flex-wrap: nowrap;
+    }
+}

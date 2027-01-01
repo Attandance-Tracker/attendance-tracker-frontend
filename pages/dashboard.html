@@ -10,46 +10,168 @@
     <link rel="stylesheet" href="../css/layout.css">
     <link rel="stylesheet" href="../css/components.css">
     <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/overview.css">
+    <link rel="stylesheet" href="../css/responsive-glass.css">
     <title>Dashboard · Attendance Tracker</title>
 </head>
-<body>
+<body data-spa-page="dashboard">
     <div class="app-shell">
         <aside class="sidebar" id="sidebar" aria-label="Sidebar"></aside>
         <div class="app-main">
             <header class="topbar" id="topbar"></header>
-            <main class="page-content">
-                <div class="page-heading dashboard-heading">
-                    <div><p class="text-caption" data-i18n="overviewEyebrow">SCHOOL OVERVIEW</p><h1 data-i18n="dashboard">Dashboard</h1><p data-i18n="dashboardIntro">Daily attendance status for the selected date.</p></div>
-                    <div class="dashboard-actions"><a class="button button-secondary" id="add-student-link" href="./students.html" data-i18n="navStudents">Students</a><a class="button" href="./reports.html" data-i18n="navReports">Reports</a></div>
+            <main class="page-content overview-page">
+                <div class="page-heading dashboard-heading overview-heading">
+                    <div class="overview-heading-copy">
+                        <p class="text-caption overview-eyebrow" data-i18n="overviewEyebrow">SCHOOL OVERVIEW</p>
+                        <h1 data-i18n="dashboard">Dashboard</h1>
+                        <p class="overview-subtitle" data-i18n="dashboardIntro">Daily attendance status for the selected date.</p>
+                    </div>
+                    <div class="dashboard-actions overview-actions">
+                        <a class="button overview-btn-ghost" id="add-student-link" href="./students.html">
+                            <svg class="overview-btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                            <span data-i18n="navStudents">Student Management</span>
+                        </a>
+                        <a class="button overview-btn-primary" href="./reports.html" data-i18n="navReports">Reports</a>
+                    </div>
                 </div>
-                <form class="dashboard-range" id="dashboard-range-form">
-                    <label class="field-label" for="range-to"><span data-i18n="date">Date</span><input id="range-to" type="date" required></label>
-                    <button class="button button-secondary" type="submit" data-i18n="applyFilter">Apply</button>
+
+                <form class="dashboard-range overview-filter" id="dashboard-range-form">
+                    <label class="field-label overview-date-field" for="range-to">
+                        <span data-i18n="date">Date</span>
+                        <span class="overview-date-wrap">
+                            <input id="range-to" type="date" required>
+                        </span>
+                    </label>
+                    <button class="button overview-btn-primary overview-apply-btn" type="submit" data-i18n="applyFilter">Apply</button>
                 </form>
-                <section class="dashboard-stats" id="dashboard-stats" aria-label="Attendance summary" aria-live="polite">
-                    <article class="dashboard-stat"><span data-i18n="attendanceRate">Attendance rate</span><strong id="stat-rate"><span class="skeleton skeleton-title"></span></strong><small id="stat-rate-note"></small></article>
-                    <article class="dashboard-stat"><span data-i18n="present">Present</span><strong id="stat-present"><span class="skeleton skeleton-title"></span></strong><small id="stat-present-note" data-i18n="today">Today</small></article>
-                    <article class="dashboard-stat"><span data-i18n="late">Late</span><strong id="stat-late"><span class="skeleton skeleton-title"></span></strong><small id="stat-late-note" data-i18n="today">Today</small></article>
-                    <article class="dashboard-stat"><span data-i18n="absent">Absent</span><strong id="stat-absent"><span class="skeleton skeleton-title"></span></strong><small id="stat-absent-note" data-i18n="today">Today</small></article>
-                </section>
-                <section class="dashboard-chart-grid">
-                    <p class="chart-unavailable" id="chart-unavailable" hidden></p>
-                    <article class="page-card dashboard-chart-card dashboard-donut-card">
-                        <h2 class="card-title" data-i18n="statusSplit">Daily status split</h2>
-                        <p class="card-description" data-i18n="selectedDate">Selected date</p>
-                        <div class="dashboard-chart-wrap dashboard-donut-wrap"><canvas id="status-chart" aria-label="Attendance status split"></canvas></div>
+
+                <section class="dashboard-stats overview-kpi-grid" id="dashboard-stats" aria-label="Attendance summary" aria-live="polite">
+                    <article class="dashboard-stat overview-kpi-card" data-tone="blue" id="kpi-total-card">
+                        <div class="overview-kpi-top">
+                            <span class="overview-kpi-label" data-i18n="totalStudents">Total Students</span>
+                            <span class="overview-kpi-badge overview-badge-blue" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            </span>
+                        </div>
+                        <strong class="overview-kpi-value" id="stat-total"><span class="skeleton skeleton-title"></span></strong>
+                        <div class="overview-kpi-track" aria-hidden="true">
+                            <div class="overview-kpi-bar overview-bar-blue" id="stat-total-bar" style="width: 0%"></div>
+                        </div>
+                        <small class="overview-kpi-date" id="stat-total-note">—</small>
+                    </article>
+
+                    <article class="dashboard-stat overview-kpi-card" data-tone="cyan" id="kpi-rate-card">
+                        <div class="overview-kpi-top">
+                            <span class="overview-kpi-label" data-i18n="attendanceRate">Attendance rate</span>
+                            <span class="overview-kpi-ring" aria-hidden="true">
+                                <svg viewBox="0 0 36 36">
+                                    <circle class="overview-ring-track" cx="18" cy="18" r="14"></circle>
+                                    <circle class="overview-ring-progress" id="stat-rate-ring" cx="18" cy="18" r="14" stroke-dasharray="87.96" stroke-dashoffset="87.96"></circle>
+                                </svg>
+                            </span>
+                        </div>
+                        <div class="overview-rate-body">
+                            <strong class="overview-kpi-value" id="stat-rate"><span class="skeleton skeleton-title"></span></strong>
+                            <span class="overview-rate-pill" id="stat-rate-pill">—</span>
+                        </div>
+                        <small class="overview-kpi-date" id="stat-rate-note">—</small>
+                    </article>
+
+                    <article class="dashboard-stat overview-kpi-card" data-tone="green">
+                        <div class="overview-kpi-top">
+                            <span class="overview-kpi-label" data-i18n="present">Present</span>
+                            <span class="overview-kpi-badge overview-badge-green" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.8-5"/></svg>
+                            </span>
+                        </div>
+                        <strong class="overview-kpi-value" id="stat-present"><span class="skeleton skeleton-title"></span></strong>
+                        <div class="overview-kpi-track" aria-hidden="true">
+                            <div class="overview-kpi-bar overview-bar-green" id="stat-present-bar" style="width: 0%"></div>
+                        </div>
+                        <small class="overview-kpi-date" id="stat-present-note">—</small>
+                    </article>
+
+                    <article class="dashboard-stat overview-kpi-card" data-tone="amber">
+                        <div class="overview-kpi-top">
+                            <span class="overview-kpi-label" data-i18n="late">Late</span>
+                            <span class="overview-kpi-badge overview-badge-amber" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg>
+                            </span>
+                        </div>
+                        <strong class="overview-kpi-value" id="stat-late"><span class="skeleton skeleton-title"></span></strong>
+                        <div class="overview-kpi-track" aria-hidden="true">
+                            <div class="overview-kpi-bar overview-bar-amber" id="stat-late-bar" style="width: 0%"></div>
+                        </div>
+                        <small class="overview-kpi-date" id="stat-late-note">—</small>
+                    </article>
+
+                    <article class="dashboard-stat overview-kpi-card" data-tone="red">
+                        <div class="overview-kpi-top">
+                            <span class="overview-kpi-label" data-i18n="absent">Absent</span>
+                            <span class="overview-kpi-badge overview-badge-red" aria-hidden="true">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m7.5 16.5 9-9"/></svg>
+                            </span>
+                        </div>
+                        <strong class="overview-kpi-value" id="stat-absent"><span class="skeleton skeleton-title"></span></strong>
+                        <div class="overview-kpi-track" aria-hidden="true">
+                            <div class="overview-kpi-bar overview-bar-red" id="stat-absent-bar" style="width: 0%"></div>
+                        </div>
+                        <small class="overview-kpi-date" id="stat-absent-note">—</small>
                     </article>
                 </section>
-                <section class="page-card dashboard-list-grid" id="daily-summary-card">
-                    <h2 class="card-title" data-i18n="dailySummary">Daily summary</h2>
-                    <div id="daily-summary" class="dashboard-list" aria-live="polite">
-                        <span class="skeleton skeleton-title"></span>
-                    </div>
+
+                <section class="dashboard-chart-grid overview-chart-grid">
+                    <article class="page-card dashboard-chart-card overview-chart-card">
+                        <div class="overview-card-head">
+                            <h2 class="card-title" data-i18n="statusSplit">Daily status split</h2>
+                            <p class="card-description overview-card-sub">
+                                <span data-i18n="selectedDate">Selected date</span>
+                                <span aria-hidden="true"> · </span>
+                                <span id="status-selected-date">—</span>
+                            </p>
+                        </div>
+                        <p class="chart-unavailable overview-chart-empty" id="chart-unavailable" hidden></p>
+                        <div class="overview-donut-stage" id="donut-stage">
+                            <div class="dashboard-chart-wrap overview-donut-wrap">
+                                <canvas id="status-chart" aria-label="Attendance status split"></canvas>
+                                <div class="overview-donut-center" id="donut-center" aria-hidden="true">
+                                    <strong id="donut-center-total">—</strong>
+                                    <span id="donut-center-rate">—</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="overview-donut-legend" aria-label="Status legend">
+                            <div class="overview-legend-pill">
+                                <span class="overview-legend-head"><span class="overview-dot overview-dot-green"></span><span data-i18n="present">Present</span></span>
+                                <small id="legend-present">—</small>
+                            </div>
+                            <div class="overview-legend-pill">
+                                <span class="overview-legend-head"><span class="overview-dot overview-dot-amber"></span><span data-i18n="late">Late</span></span>
+                                <small id="legend-late">—</small>
+                            </div>
+                            <div class="overview-legend-pill">
+                                <span class="overview-legend-head"><span class="overview-dot overview-dot-red"></span><span data-i18n="absent">Absent</span></span>
+                                <small id="legend-absent">—</small>
+                            </div>
+                        </div>
+                    </article>
+
+                    <article class="page-card dashboard-chart-card overview-chart-card">
+                        <div class="overview-card-head">
+                            <h2 class="card-title">Weekly Attendance Trend</h2>
+                            <p class="card-description overview-card-sub">Weekly attendance trends</p>
+                        </div>
+                        <p class="chart-unavailable overview-chart-empty" id="weekly-chart-unavailable" hidden></p>
+                        <div class="dashboard-chart-wrap overview-bar-wrap">
+                            <canvas id="weekly-trend-chart" aria-label="Weekly attendance trend"></canvas>
+                        </div>
+                    </article>
                 </section>
-                <section class="page-card error-state" id="dashboard-error" hidden>
+
+                <section class="page-card error-state overview-error-card" id="dashboard-error" hidden>
                     <h2 class="empty-state-title" data-i18n="dashboardUnavailable">Dashboard could not be loaded</h2>
                     <p class="empty-state-description" id="dashboard-error-message"></p>
-                    <button class="button button-secondary" id="dashboard-retry" type="button" data-i18n="tryAgain">Try again</button>
+                    <button class="button overview-btn-ghost" id="dashboard-retry" type="button" data-i18n="tryAgain">Try again</button>
                 </section>
             </main>
         </div>

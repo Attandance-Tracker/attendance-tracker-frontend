@@ -993,8 +993,110 @@ async function closeCurrentSession() {
     }
 }
 
+const OVERVIEW_THEME_KEY = "overview_theme";
+let taCleanupController = null;
+let taTheme = "dark";
+
+function isDarkTa() {
+    return taTheme !== "light";
+}
+
+function updateTaThemeIcon() {
+    const button = document.getElementById("theme-toggle");
+    if (!button) return;
+    const dark = isDarkTa();
+    button.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    button.title = dark ? "Switch to light theme" : "Switch to dark theme";
+    button.innerHTML = dark
+        ? '<svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+        : '<svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+}
+
+function applyTaTheme(theme) {
+    taTheme = theme === "light" ? "light" : "dark";
+    if (document.body.dataset.spaPage === "take-attendance") {
+        document.body.dataset.overviewTheme = taTheme;
+    }
+    sessionStorage.setItem(OVERVIEW_THEME_KEY, taTheme);
+    updateTaThemeIcon();
+}
+
+function updateTaBreadcrumb() {
+    const pageName = document.querySelector(".topbar-page-name");
+    if (!pageName || document.body.dataset.spaPage !== "take-attendance") return;
+    const rootText = (translate("navTakeAttendance") || "Take Attendance")
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+    const currentText = translate("liveAttendanceTitle") || "Live Attendance";
+    pageName.innerHTML = "";
+    const root = document.createElement("span");
+    root.className = "ta-crumb-root";
+    root.textContent = rootText;
+    const sep = document.createElement("span");
+    sep.className = "ta-crumb-sep";
+    sep.setAttribute("aria-hidden", "true");
+    sep.textContent = "/";
+    const current = document.createElement("span");
+    current.className = "ta-crumb-current";
+    current.textContent = currentText;
+    pageName.append(root, sep, current);
+}
+
+function enhanceTaTopbar(signal) {
+    updateTaBreadcrumb();
+
+    const bell = document.querySelector(".topbar-notifications");
+    if (bell) {
+        bell.innerHTML = '<svg class="topbar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>';
+        apiRequest("/notifications")
+            .then((res) => {
+                const unread = res?.data?.unread_count ?? res?.data?.unread ?? (Array.isArray(res?.data?.items) ? res.data.items.filter((n) => !n.is_read).length : 0);
+                bell.classList.toggle("is-read", unread === 0);
+            })
+            .catch(() => {
+                bell.classList.add("is-read");
+            });
+    }
+
+    const langBtn = document.getElementById("language-toggle");
+    if (langBtn && langBtn.dataset.taEnhanced !== "true") {
+        langBtn.dataset.taEnhanced = "true";
+        const locale = localStorage.getItem("attendance_locale") || "en";
+        langBtn.innerHTML = `
+            <svg class="ta-lang-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+            <span class="topbar-language-label">${locale === "km" ? "Kh" : "Eng"}</span>
+            <svg class="ta-lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        `;
+    }
+
+
+    const themeButton = document.getElementById("theme-toggle");
+    if (themeButton) {
+        themeButton.addEventListener("click", (event) => {
+            if (document.body.dataset.spaPage !== "take-attendance") return;
+            event.stopImmediatePropagation();
+            event.preventDefault();
+            applyTaTheme(isDarkTa() ? "light" : "dark");
+        }, { capture: true, signal });
+    }
+    updateTaThemeIcon();
+}
+
+function cleanupTaChrome() {
+    taCleanupController?.abort();
+    taCleanupController = null;
+    delete document.body.dataset.overviewTheme;
+    const langBtn = document.getElementById("language-toggle");
+    if (langBtn) delete langBtn.dataset.taEnhanced;
+}
+
 function init() {
     if (!initPage(["admin", "teacher"])) return;
+    taCleanupController?.abort();
+    taCleanupController = new AbortController();
+    const { signal } = taCleanupController;
+
+    applyTaTheme(sessionStorage.getItem(OVERVIEW_THEME_KEY) || "dark");
+    enhanceTaTopbar(signal);
     studentQrCameraPanel = createCameraPanel({
         container: document.getElementById("student-qr-camera-picker"),
         activeNameTarget: document.getElementById("student-qr-camera-name"),
@@ -1089,11 +1191,22 @@ function init() {
         button.addEventListener("click", () => activateTab(button.dataset.method));
     });
     document.addEventListener("localechange", () => {
+        if (document.body.dataset.spaPage !== "take-attendance") return;
+        queueMicrotask(() => {
+            if (document.body.dataset.spaPage !== "take-attendance") return;
+            updateTaBreadcrumb();
+            const label = document.querySelector("#language-toggle .topbar-language-label");
+            if (label) {
+                const loc = localStorage.getItem("attendance_locale") || "en";
+                label.textContent = loc === "km" ? "Kh" : "Eng";
+            }
+        });
         renderClasses();
         renderSessionOptions();
         renderCurrentSession();
-    });
+    }, { signal });
     const cleanupTakeAttendance = () => {
+        cleanupTaChrome();
         window.clearInterval(refreshTimer);
         window.clearInterval(codeTimer);
         window.clearInterval(qrTimer);

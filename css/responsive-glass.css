@@ -1,0 +1,2562 @@
+/* ==========================================================================
+   Unified Responsive Glassmorphism Layer (Desktop >=1024px, Tablet 768-1023px, Mobile <768px)
+   Strictly scoped to all restyled dark/light glassmorphic pages.
+   ========================================================================== */
+
+:is(
+    body[data-spa-page="dashboard"],
+    body[data-spa-page="classes"],
+    body[data-spa-page="students"],
+    body[data-spa-page="users"],
+    body[data-spa-page="take-attendance"],
+    body[data-spa-page="session-class"],
+    body[data-spa-page="reports"],
+    body[data-spa-page="leave-requests"],
+    body[data-spa-page="face-scan"],
+    body[data-spa-page="notifications"],
+    body[data-spa-page="audit-log"],
+    body[data-spa-page="settings"],
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) {
+    --rg-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    overflow-x: hidden;
+}
+
+/* Desktop defaults (>= 1024px): keep topbar left group clean & hide mobile/tablet-only controls */
+:is(
+    body[data-spa-page="dashboard"],
+    body[data-spa-page="classes"],
+    body[data-spa-page="students"],
+    body[data-spa-page="users"],
+    body[data-spa-page="take-attendance"],
+    body[data-spa-page="session-class"],
+    body[data-spa-page="reports"],
+    body[data-spa-page="leave-requests"],
+    body[data-spa-page="face-scan"],
+    body[data-spa-page="notifications"],
+    body[data-spa-page="audit-log"],
+    body[data-spa-page="settings"],
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+:is(
+    body[data-spa-page="dashboard"],
+    body[data-spa-page="classes"],
+    body[data-spa-page="students"],
+    body[data-spa-page="users"],
+    body[data-spa-page="take-attendance"],
+    body[data-spa-page="session-class"],
+    body[data-spa-page="reports"],
+    body[data-spa-page="leave-requests"],
+    body[data-spa-page="face-scan"],
+    body[data-spa-page="notifications"],
+    body[data-spa-page="audit-log"],
+    body[data-spa-page="settings"],
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) :is(.topbar-tablet-menu, .topbar-mobile-brand, .topbar-mobile-avatar, .mobile-primary-nav, .mobile-overflow-backdrop, .mobile-overflow-menu) {
+    display: none;
+}
+
+/* Smooth tap micro-animation */
+:is(
+    body[data-spa-page="dashboard"],
+    body[data-spa-page="classes"],
+    body[data-spa-page="students"],
+    body[data-spa-page="users"],
+    body[data-spa-page="take-attendance"],
+    body[data-spa-page="session-class"],
+    body[data-spa-page="reports"],
+    body[data-spa-page="leave-requests"],
+    body[data-spa-page="face-scan"],
+    body[data-spa-page="notifications"],
+    body[data-spa-page="audit-log"],
+    body[data-spa-page="settings"],
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+) :is(.button, button, .mobile-primary-nav a, .mobile-sheet-grid a):active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+/* Global dark glass empty/loading/skeleton states so no white loading boxes ever flash in dark mode */
+:is(
+    body[data-spa-page="dashboard"],
+    body[data-spa-page="classes"],
+    body[data-spa-page="students"],
+    body[data-spa-page="users"],
+    body[data-spa-page="take-attendance"],
+    body[data-spa-page="session-class"],
+    body[data-spa-page="reports"],
+    body[data-spa-page="leave-requests"],
+    body[data-spa-page="face-scan"],
+    body[data-spa-page="notifications"],
+    body[data-spa-page="audit-log"],
+    body[data-spa-page="settings"],
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+):not([data-overview-theme="light"]) .empty-state {
+    border: 1px dashed rgba(148, 163, 184, 0.22);
+    border-radius: 14px;
+    background: rgba(15, 23, 42, 0.42);
+    color: #93a4be;
+    box-shadow: none;
+}
+
+:is(
+    body[data-spa-page="dashboard"],
+    body[data-spa-page="classes"],
+    body[data-spa-page="students"],
+    body[data-spa-page="users"],
+    body[data-spa-page="take-attendance"],
+    body[data-spa-page="session-class"],
+    body[data-spa-page="reports"],
+    body[data-spa-page="leave-requests"],
+    body[data-spa-page="face-scan"],
+    body[data-spa-page="notifications"],
+    body[data-spa-page="audit-log"],
+    body[data-spa-page="settings"],
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+):not([data-overview-theme="light"]) .empty-state.error-state {
+    border-color: rgba(244, 63, 94, 0.36);
+    background: rgba(244, 63, 94, 0.09);
+}
+
+:is(
+    body[data-spa-page="dashboard"],
+    body[data-spa-page="classes"],
+    body[data-spa-page="students"],
+    body[data-spa-page="users"],
+    body[data-spa-page="take-attendance"],
+    body[data-spa-page="session-class"],
+    body[data-spa-page="reports"],
+    body[data-spa-page="leave-requests"],
+    body[data-spa-page="face-scan"],
+    body[data-spa-page="notifications"],
+    body[data-spa-page="audit-log"],
+    body[data-spa-page="settings"],
+    body[data-spa-page="profile"],
+    body[data-spa-page="teacher-dashboard"],
+    body[data-spa-page="user-dashboard"],
+    body[data-spa-page="student-dashboard"],
+    body[data-spa-page="check-in"]
+):not([data-overview-theme="light"]) .skeleton {
+    background: linear-gradient(90deg, rgba(148, 163, 184, 0.14) 25%, rgba(148, 163, 184, 0.26) 50%, rgba(148, 163, 184, 0.14) 75%);
+    background-size: 200% 100%;
+}
+
+/* ==========================================================================
+   TABLET (768px – 1023px): Slim Icon-Only Rail + Expandable Drawer, 2-3 Col Grids
+   ========================================================================== */
+@media (min-width: 768px) and (max-width: 1023px) {
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 40;
+        width: 76px;
+        padding: 16px 10px 14px;
+        overflow-x: hidden;
+        transition: width 260ms var(--rg-ease), box-shadow 260ms var(--rg-ease);
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .app-main {
+        margin-left: 76px;
+        transition: margin-left 260ms var(--rg-ease);
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .topbar-tablet-menu {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Collapse text labels in slim rail mode */
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ):not(.tablet-nav-open) :is(.sidebar-brand > span:not(.sidebar-brand-mark), .sidebar nav a > span, .sidebar-menu-title, .sidebar-menu-chevron, .sidebar-subnav, .sidebar-user-details, .sidebar-account-signout) {
+        display: none;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ):not(.tablet-nav-open) :is(.sidebar-brand, .sidebar nav a, .sidebar-menu-trigger, .sidebar-account-row) {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    /* Expanded slide-over drawer when hamburger is tapped on tablet */
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ).tablet-nav-open .sidebar {
+        width: 248px;
+        padding: 18px 14px 14px;
+        box-shadow: 24px 0 60px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Tablet KPI grids -> 2 or 3 columns */
+    body[data-spa-page="dashboard"] .overview-kpi-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    body[data-spa-page="face-scan"] .fd-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    body[data-spa-page="reports"] .rp-summary-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    :is(body[data-spa-page="teacher-dashboard"], body[data-spa-page="user-dashboard"]) .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Stack 2-column content sections on tablet */
+    body[data-spa-page="dashboard"] .overview-charts-grid,
+    body[data-spa-page="face-scan"] .fd-layout,
+    body[data-spa-page="session-class"] .sc-sessions-grid,
+    body[data-spa-page="check-in"] .student-checkin-layout,
+    body[data-spa-page="profile"] .profile-dashboard-grid,
+    body[data-spa-page="take-attendance"] .live-attendance-layout {
+        grid-template-columns: 1fr;
+    }
+
+    /* Filter toolbars wrap cleanly into 2 balanced rows */
+    body[data-spa-page="students"] .students-toolbar,
+    body[data-spa-page="users"] .users-toolbar-row,
+    body[data-spa-page="classes"] .classes-toolbar,
+    body[data-spa-page="face-scan"] .fd-filters {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    body[data-spa-page="students"] .students-filters-row,
+    body[data-spa-page="users"] .users-filters-row {
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    body[data-spa-page="students"] .students-filters-row > *,
+    body[data-spa-page="users"] .users-filters-row > * {
+        flex: 1 1 calc(50% - 10px);
+        min-width: 160px;
+    }
+
+    body[data-spa-page="users"] .users-filters-row > label.sr-only {
+        width: 1px;
+        min-width: 1px;
+        max-width: 1px;
+    }
+}
+
+/* ==========================================================================
+   MOBILE (< 768px): Native App Top Bar, Frosted Bottom Nav, More Sheet,
+   Glass List Cards Instead of Tables, Slide-up Modal Sheets, Top-Center Toasts
+   ========================================================================== */
+@media (max-width: 767px) {
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) {
+        overflow-x: hidden;
+    }
+
+    /* Hide desktop sidebar completely; keep container pointer-events:none so fixed bottom nav/sheet work */
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .sidebar {
+        position: fixed;
+        inset: auto 0 0 0;
+        width: 100%;
+        height: 0;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        backdrop-filter: none;
+        pointer-events: none;
+        z-index: 60;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) :is(.sidebar-brand, .sidebar > nav:not(.mobile-primary-nav):not(.mobile-overflow-menu), .sidebar-footer) {
+        display: none !important;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .app-main {
+        margin-left: 0;
+        padding-top: 0;
+        min-height: 100dvh;
+    }
+
+    /* Sticky Native App Top Bar */
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 45;
+        display: flex;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between;
+        min-height: 60px;
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 14px 8px;
+        gap: 8px;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .topbar-mobile-brand {
+        display: inline-flex;
+        align-items: center;
+        flex: 0 0 auto;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .topbar-mobile-brand .sidebar-brand-mark {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+        border: 1px solid rgba(165, 180, 252, 0.45);
+        background: linear-gradient(135deg, #60a5fa 0%, #4f46e5 100%);
+        box-shadow: 0 4px 14px -4px rgba(79, 124, 255, 0.65);
+        display: grid;
+        place-items: center;
+        color: #ffffff;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .topbar-mobile-brand .sidebar-brand-mark svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    /* Show only current page title in topbar on mobile (hide root breadcrumb to save space) */
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) :is(.overview-crumb-root, .overview-crumb-sep, .classes-crumb-root, .classes-crumb-sep, .students-crumb-root, .students-crumb-sep, .users-crumb-root, .users-crumb-sep, .ta-crumb-root, .ta-crumb-sep, .sc-crumb-root, .sc-crumb-sep, .rp-crumb-root, .rp-crumb-sep, .lr-crumb-root, .lr-crumb-sep, .fd-crumb-root, .fd-crumb-sep, .nt-crumb-root, .nt-crumb-sep, .al-crumb-root, .al-crumb-sep, .st-crumb-root, .st-crumb-sep, .dk-crumb-root, .dk-crumb-sep) {
+        display: none;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .topbar-page-name {
+        font-size: 0.92rem;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .topbar-actions {
+        width: auto;
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .topbar .button-quiet {
+        min-width: 40px;
+        min-height: 40px;
+        width: 40px;
+        height: 40px;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .topbar .topbar-language {
+        width: auto;
+        min-width: 58px;
+        padding: 0 9px;
+        font-size: 0.76rem;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .topbar-mobile-avatar {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 1.5px solid rgba(147, 197, 253, 0.55);
+        background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%);
+        color: #ffffff;
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-decoration: none;
+        flex: 0 0 auto;
+    }
+
+    body[data-spa-page] .topbar-mobile-avatar-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    body[data-spa-page] .topbar-mobile-avatar-img[hidden] {
+        display: none;
+    }
+
+    body[data-spa-page="profile"] .profile-actions .profile-signout {
+        border-color: rgba(244, 63, 94, 0.42) !important;
+        background: rgba(244, 63, 94, 0.16) !important;
+        color: #fda4af !important;
+    }
+
+    /* Main Content spacing so bottom nav never overlaps */
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .page-content {
+        padding: 16px 14px calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+        gap: 16px;
+    }
+
+    /* Touch targets >= 44px on mobile */
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .page-content :is(.button, input:not([type="checkbox"]):not([type="radio"]), select) {
+        min-height: 44px;
+    }
+
+    /* ======================================================================
+       Fixed Frosted Glass Bottom Navigation Bar (5 Tabs + Highlighted Center)
+       ====================================================================== */
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .sidebar .mobile-primary-nav {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 65;
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        align-items: center;
+        gap: 2px;
+        padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid rgba(148, 163, 184, 0.18);
+        background: rgba(11, 18, 35, 0.88);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.55);
+        pointer-events: auto;
+        overflow: visible;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    )[data-overview-theme="light"] .sidebar .mobile-primary-nav {
+        background: rgba(255, 255, 255, 0.92);
+        border-top-color: rgba(15, 23, 42, 0.10);
+        box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.12);
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .sidebar :is(.mobile-primary-nav a, .mobile-more-button) {
+        display: flex;
+        flex-direction: column !important;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 52px;
+        padding: 5px 2px;
+        border: 0;
+        border-radius: 12px;
+        color: rgba(148, 163, 184, 0.88);
+        background: transparent;
+        font-size: 0.66rem;
+        font-weight: 500;
+        line-height: 1.1;
+        text-decoration: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: color 180ms var(--rg-ease), background 180ms var(--rg-ease), transform 140ms var(--rg-ease);
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    )[data-overview-theme="light"] .sidebar :is(.mobile-primary-nav a, .mobile-more-button) {
+        color: #64748b;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .sidebar .mobile-primary-nav .sidebar-nav-icon {
+        width: 21px;
+        height: 21px;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .sidebar .mobile-primary-nav a[aria-current="page"]:not(.mobile-nav-center) {
+        color: #7dd3fc;
+        background: rgba(56, 189, 248, 0.14);
+        box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.25);
+        font-weight: 600;
+    }
+
+    /* Highlighted Center Attendance Action Button */
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .sidebar .mobile-primary-nav a.mobile-nav-center {
+        margin-top: -14px;
+        min-height: 56px;
+        padding: 7px 4px;
+        border-radius: 16px;
+        border: 1px solid rgba(147, 197, 253, 0.55);
+        color: #ffffff !important;
+        font-weight: 600;
+        background: linear-gradient(135deg, #4b84ff 0%, #3aa3ff 62%, #55c4ff 100%) !important;
+        box-shadow: 0 10px 26px -6px rgba(56, 139, 255, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    /* ======================================================================
+       Slide-Up "More" Bottom Sheet
+       ====================================================================== */
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .mobile-overflow-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 66;
+        background: rgba(4, 8, 18, 0.68);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        opacity: 0;
+        pointer-events: auto;
+        transition: opacity 240ms var(--rg-ease);
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .mobile-overflow-backdrop.is-open {
+        opacity: 1;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .mobile-overflow-backdrop[hidden] {
+        display: none !important;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .sidebar .mobile-overflow-menu {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 70;
+        width: 100%;
+        max-height: 80dvh;
+        display: flex !important;
+        flex-direction: column;
+        gap: 14px;
+        padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+        border-top: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 22px 22px 0 0;
+        background: rgba(15, 23, 42, 0.94);
+        backdrop-filter: blur(26px);
+        -webkit-backdrop-filter: blur(26px);
+        box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.72);
+        pointer-events: auto;
+        overflow-y: auto;
+        transform: translateY(105%);
+        transition: transform 280ms var(--rg-ease);
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    )[data-overview-theme="light"] .sidebar .mobile-overflow-menu {
+        background: rgba(255, 255, 255, 0.96);
+        border-top-color: rgba(15, 23, 42, 0.12);
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .sidebar .mobile-overflow-menu.is-open {
+        transform: translateY(0);
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .sidebar .mobile-overflow-menu[hidden] {
+        display: none !important;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .mobile-sheet-handle {
+        width: 40px;
+        height: 4px;
+        margin: 0 auto 2px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.42);
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .mobile-sheet-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .mobile-sheet-header strong {
+        font-size: 0.96rem;
+        font-weight: 600;
+        color: #f8fafc;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    )[data-overview-theme="light"] .mobile-sheet-header strong {
+        color: #0f172a;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .mobile-sheet-close {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: rgba(255, 255, 255, 0.07);
+        color: #cbd5e1;
+        font-size: 1.25rem;
+        line-height: 1;
+        display: grid;
+        place-items: center;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .mobile-sheet-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .mobile-sheet-grid a {
+        min-height: 50px;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        background: rgba(255, 255, 255, 0.05);
+        color: #e2e8f0;
+        font-size: 0.82rem;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    )[data-overview-theme="light"] .mobile-sheet-grid a {
+        background: #f8fafc;
+        border-color: rgba(15, 23, 42, 0.10);
+        color: #0f172a;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .mobile-sheet-grid a[aria-current="page"] {
+        border-color: rgba(147, 197, 253, 0.5);
+        background: linear-gradient(90deg, #4b84ff 0%, #3aa3ff 62%, #55c4ff 100%);
+        color: #ffffff;
+        font-weight: 600;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .mobile-sheet-logout {
+        width: 100%;
+        min-height: 46px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border-radius: 12px;
+        border: 1px solid rgba(244, 63, 94, 0.42);
+        background: rgba(244, 63, 94, 0.16);
+        color: #fda4af;
+        font-size: 0.86rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    /* ======================================================================
+       Mobile KPI & Content Grid Stacking
+       ====================================================================== */
+    body[data-spa-page="dashboard"] .overview-kpi-grid,
+    body[data-spa-page="face-scan"] .fd-stats,
+    body[data-spa-page="reports"] .rp-summary-stats,
+    :is(body[data-spa-page="teacher-dashboard"], body[data-spa-page="user-dashboard"]) .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    body[data-spa-page="dashboard"] .overview-charts-grid,
+    body[data-spa-page="face-scan"] .fd-layout,
+    body[data-spa-page="session-class"] .sc-sessions-grid,
+    body[data-spa-page="check-in"] .student-checkin-layout,
+    body[data-spa-page="profile"] .profile-dashboard-grid,
+    body[data-spa-page="take-attendance"] .live-attendance-layout {
+        grid-template-columns: 1fr;
+    }
+
+    /* Toolbars stack cleanly on mobile */
+    body[data-spa-page="classes"] .classes-toolbar,
+    body[data-spa-page="students"] .students-toolbar,
+    body[data-spa-page="users"] .users-toolbar-row,
+    body[data-spa-page="face-scan"] .fd-filters {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+
+    body[data-spa-page="classes"] .classes-search-form,
+    body[data-spa-page="students"] .students-filters-row,
+    body[data-spa-page="users"] .users-filters-row {
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    /* ======================================================================
+       Mobile-First Glass List Cards Instead of Data Tables (Zero H-Scroll)
+       ====================================================================== */
+    :is(
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="settings"]
+    ) :is(.classes-table-wrap, .students-table-wrap, .users-table-wrap, .fd-table-wrap, .rp-table-wrap, .st-table-wrap) {
+        overflow: visible;
+        border: 0;
+        background: transparent;
+    }
+
+    :is(
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="settings"]
+    ) :is(.classes-table, .students-table, .users-table, .fd-table, .rp-table, .st-table) {
+        display: block;
+        width: 100%;
+        min-width: 0 !important;
+    }
+
+    :is(
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="settings"]
+    ) :is(.classes-table, .students-table, .users-table, .fd-table, .rp-table, .st-table) thead {
+        display: none;
+    }
+
+    :is(
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="settings"]
+    ) :is(.classes-table, .students-table, .users-table, .fd-table, .rp-table, .st-table) tbody {
+        display: grid;
+        gap: 12px;
+    }
+
+    :is(
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="settings"]
+    ) :is(.classes-table, .students-table, .users-table, .fd-table, .rp-table, .st-table) tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 12px;
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        background: rgba(24, 34, 54, 0.68);
+        box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    :is(
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="settings"]
+    )[data-overview-theme="light"] :is(.classes-table, .students-table, .users-table, .fd-table, .rp-table, .st-table) tbody tr {
+        background: rgba(255, 255, 255, 0.94);
+        border-color: rgba(15, 23, 42, 0.10);
+        box-shadow: 0 8px 20px -12px rgba(15, 23, 42, 0.14);
+    }
+
+    :is(
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="settings"]
+    ) :is(.classes-table, .students-table, .users-table, .fd-table, .rp-table, .st-table) tbody td {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        padding: 0 !important;
+        border: 0 !important;
+        min-height: 0;
+        text-align: left !important;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    :is(
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="settings"]
+    ) :is(.classes-table, .students-table, .users-table, .fd-table, .rp-table, .st-table) tbody td[colspan] {
+        grid-column: 1 / -1;
+    }
+
+    /* Primary identity cell spans top row */
+    :is(
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="settings"]
+    ) :is(.classes-table, .students-table, .users-table, .fd-table, .st-table) tbody td:first-child {
+        grid-column: 1 / -1;
+        padding-bottom: 10px !important;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+    }
+
+    /* Actions cell spans full width at bottom */
+    :is(
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="settings"]
+    ) :is(.classes-table, .students-table, .users-table, .rp-table, .st-table) tbody td:last-child:not(:first-child) {
+        grid-column: 1 / -1;
+        padding-top: 10px !important;
+        border-top: 1px solid rgba(148, 163, 184, 0.14) !important;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+
+    /* Micro-labels from data-label attribute */
+    :is(
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="settings"]
+    ) :is(.classes-table, .students-table, .users-table, .fd-table, .rp-table, .st-table) tbody td:not(:first-child)[data-label]::before {
+        content: attr(data-label);
+        font-size: 0.64rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #93a4be;
+    }
+
+    :is(
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="settings"]
+    ) :is(.classes-table, .students-table, .users-table, .rp-table, .st-table) tbody td:last-child[data-label]::before {
+        display: none;
+    }
+
+    /* ======================================================================
+       Slide-Up Bottom Sheet Modals & Student Details Drawer on Mobile
+       ====================================================================== */
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"]
+    ) dialog.modal {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 88dvh;
+        margin: auto 0 0 !important;
+        border-radius: 22px 22px 0 0 !important;
+        border-bottom: 0 !important;
+        padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+        animation: rgSheetSlideUp 280ms var(--rg-ease) both;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"]
+    ) dialog.modal::before {
+        content: "";
+        display: block;
+        width: 40px;
+        height: 4px;
+        margin: 0 auto 12px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.42);
+    }
+
+    body[data-spa-page="students"] #student-drawer.is-open {
+        inset: auto 0 0 0 !important;
+        transform: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 88dvh;
+        border-radius: 22px 22px 0 0 !important;
+        padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        animation: rgSheetSlideUp 280ms var(--rg-ease) both;
+    }
+
+    /* ======================================================================
+       Top-Center Mobile Toast Alerts
+       ====================================================================== */
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .toast-region {
+        top: calc(66px + env(safe-area-inset-top, 0px)) !important;
+        right: 12px !important;
+        left: 12px !important;
+        width: auto !important;
+        align-items: center;
+    }
+
+    :is(
+        body[data-spa-page="dashboard"],
+        body[data-spa-page="classes"],
+        body[data-spa-page="students"],
+        body[data-spa-page="users"],
+        body[data-spa-page="take-attendance"],
+        body[data-spa-page="session-class"],
+        body[data-spa-page="reports"],
+        body[data-spa-page="leave-requests"],
+        body[data-spa-page="face-scan"],
+        body[data-spa-page="notifications"],
+        body[data-spa-page="audit-log"],
+        body[data-spa-page="settings"],
+        body[data-spa-page="profile"],
+        body[data-spa-page="teacher-dashboard"],
+        body[data-spa-page="user-dashboard"],
+        body[data-spa-page="student-dashboard"],
+        body[data-spa-page="check-in"]
+    ) .toast {
+        width: 100%;
+        max-width: 420px;
+        animation: rgToastDrop 260ms var(--rg-ease) both;
+    }
+}
+
+@keyframes rgSheetSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes rgToastDrop {
+    from {
+        opacity: 0;
+        transform: translateY(-14px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Shared app-shell coverage for role pages outside the original glass layer. */
+@media (min-width: 768px) {
+    body[data-spa-page] .app-shell :is(.topbar-mobile-brand, .topbar-mobile-avatar, .topbar-search-toggle, .mobile-primary-nav, .mobile-overflow-menu, .mobile-overflow-backdrop) {
+        display: none !important;
+    }
+}
+
+@media (min-width: 1024px) {
+    body[data-spa-page] .topbar-tablet-menu {
+        display: none !important;
+    }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+    body[data-spa-page] .app-shell .sidebar {
+        width: 76px;
+        padding-inline: 10px;
+    }
+
+    body[data-spa-page] .app-shell .app-main {
+        margin-left: 76px;
+    }
+
+    body[data-spa-page] .topbar-tablet-menu {
+        display: inline-flex;
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    body[data-spa-page] .topbar-mobile-brand,
+    body[data-spa-page] .topbar-mobile-avatar,
+    body[data-spa-page] .topbar-search-toggle {
+        display: none !important;
+    }
+
+    body[data-spa-page]:not(.tablet-nav-open) .sidebar-brand > span:not(.sidebar-brand-mark),
+    body[data-spa-page]:not(.tablet-nav-open) .sidebar nav a > span,
+    body[data-spa-page]:not(.tablet-nav-open) .sidebar-menu-title,
+    body[data-spa-page]:not(.tablet-nav-open) .sidebar-menu-chevron,
+    body[data-spa-page]:not(.tablet-nav-open) .sidebar-subnav,
+    body[data-spa-page]:not(.tablet-nav-open) .sidebar-user-details,
+    body[data-spa-page]:not(.tablet-nav-open) .sidebar-account-signout {
+        display: none;
+    }
+
+    body[data-spa-page]:not(.tablet-nav-open) .sidebar-brand,
+    body[data-spa-page]:not(.tablet-nav-open) .sidebar nav a,
+    body[data-spa-page]:not(.tablet-nav-open) .sidebar-menu-trigger,
+    body[data-spa-page]:not(.tablet-nav-open) .sidebar-account-row {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    body[data-spa-page].tablet-nav-open .sidebar {
+        width: 248px;
+        padding-inline: 14px;
+        box-shadow: 24px 0 60px rgb(0 0 0 / 42%);
+    }
+
+    body[data-spa-page].tablet-nav-open .app-shell .topbar {
+        z-index: 41;
+    }
+
+    body[data-spa-page].tablet-nav-open .app-shell .app-main {
+        margin-left: 76px;
+    }
+
+    body[data-spa-page] .sidebar .mobile-primary-nav,
+    body[data-spa-page] .sidebar .mobile-overflow-menu,
+    body[data-spa-page] .sidebar .mobile-overflow-backdrop {
+        display: none !important;
+    }
+
+    body[data-spa-page] .app-shell :is(.dashboard-stats, .overview-kpi-grid, .rp-summary-stats, .rp-stat-grid, .fd-stats) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    body[data-spa-page] .app-shell :is(.dashboard-chart-grid, .overview-chart-grid, .dashboard-grid, .profile-dashboard-grid, .fd-layout, .student-checkin-layout, .live-attendance-layout, .sc-sessions-grid) {
+        grid-template-columns: 1fr;
+    }
+
+    body[data-spa-page] .app-shell :is(.directory-filters, .students-filters, .users-filters, .users-filters-row, .fd-filters, .report-filters) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    body[data-spa-page] .app-shell :is(.directory-filters, .students-filters, .users-filters, .users-filters-row, .fd-filters, .report-filters) > :is(input, select, button, .users-search-wrap) {
+        min-width: 0;
+        width: 100%;
+    }
+}
+
+@media (max-width: 767px) {
+    body[data-spa-page] {
+        overflow-x: hidden;
+    }
+
+    body[data-spa-page] .app-shell :is(.directory-filters, .students-filters, .users-filters, .users-filters-row, .fd-filters, .report-filters, .al-filters, .lr-filters) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        justify-items: stretch;
+        width: 100%;
+        min-width: 0;
+        gap: 8px;
+    }
+
+    body[data-spa-page] .app-shell :is(.directory-filters, .students-filters, .users-filters, .users-filters-row, .fd-filters, .report-filters, .al-filters, .lr-filters) > :is(input[type="search"], .users-search-wrap) {
+        grid-column: 1 / -1;
+    }
+
+    body[data-spa-page] .app-shell :is(.directory-filters, .students-filters, .users-filters, .users-filters-row, .fd-filters, .report-filters, .al-filters, .lr-filters) > :is(input, select, button, .users-search-wrap) {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    body[data-spa-page] .app-shell :is(.directory-filters, .students-filters, .users-filters, .users-filters-row, .fd-filters, .report-filters, .al-filters, .lr-filters) > button[type="submit"] {
+        grid-column: 1 / -1;
+    }
+
+    body[data-spa-page="reports"] .app-shell .report-filters > .field-label {
+        min-width: 0;
+    }
+
+    body[data-spa-page="reports"] .app-shell .report-filters > .field-label > :is(input, select) {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    body[data-spa-page="users"] .app-shell .users-filters-row > label.sr-only {
+        width: 1px;
+        min-width: 1px;
+        max-width: 1px;
+    }
+
+    body[data-spa-page] :is(button, .button, input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
+        min-height: 44px;
+    }
+
+    body[data-spa-page] .app-shell .sidebar {
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 60;
+        width: 100%;
+        height: 0;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        pointer-events: none;
+    }
+
+    body[data-spa-page] .app-shell .sidebar > .sidebar-brand,
+    body[data-spa-page] .app-shell .sidebar > nav:not(.mobile-primary-nav):not(.mobile-overflow-menu),
+    body[data-spa-page] .app-shell .sidebar > .sidebar-footer {
+        display: none !important;
+    }
+
+    body[data-spa-page] .app-shell .app-main {
+        min-height: 100dvh;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    body[data-spa-page] .app-shell .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 45;
+        min-height: 60px;
+        flex-direction: row;
+        align-items: center;
+        gap: 8px;
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 10px 8px;
+    }
+
+    body[data-spa-page] .app-shell .topbar-left {
+        display: flex;
+        min-width: 0;
+        flex: 1 1 auto;
+        align-items: center;
+        gap: 8px;
+    }
+
+    body[data-spa-page] .app-shell .topbar-tablet-menu {
+        display: none !important;
+    }
+
+    body[data-spa-page] .app-shell .topbar-mobile-brand {
+        display: inline-flex;
+        flex: 0 0 auto;
+    }
+
+    body[data-spa-page] .app-shell .topbar-mobile-brand .sidebar-brand-mark {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border: 1px solid rgb(165 180 252 / 45%);
+        border-radius: 9px;
+        color: #ffffff;
+        background: linear-gradient(135deg, #60a5fa, #4f46e5);
+        box-shadow: 0 4px 14px -4px rgb(79 124 255 / 65%);
+    }
+
+    body[data-spa-page] .app-shell .topbar-page-name {
+        min-width: 0;
+        max-width: clamp(44px, 20vw, 130px);
+        overflow: hidden;
+        font-size: 0.9rem;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    body[data-spa-page] .app-shell .topbar-actions {
+        width: auto;
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        gap: 2px;
+    }
+
+    body[data-spa-page] .app-shell .topbar .button-quiet,
+    body[data-spa-page] .app-shell .topbar-mobile-avatar {
+        display: inline-flex;
+        width: 44px;
+        min-width: 44px;
+        height: 44px;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+    }
+
+    body[data-spa-page] .app-shell .topbar-language {
+        width: 44px;
+        min-width: 44px;
+        padding: 0;
+        font-size: 0.65rem;
+    }
+
+    body[data-spa-page] .app-shell .topbar-mobile-avatar {
+        border-radius: 50%;
+        border: 1px solid rgb(147 197 253 / 45%);
+        color: #ffffff;
+        background: linear-gradient(135deg, #3b82f6, #6366f1);
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    body[data-spa-page] .app-shell .topbar-search-toggle {
+        display: inline-flex;
+    }
+
+    body[data-spa-page] .app-shell .topbar-search-form:not([hidden]) {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 12px;
+        left: 12px;
+        z-index: 48;
+        display: block;
+        padding: 8px;
+        border: 1px solid rgb(148 163 184 / 25%);
+        border-radius: 14px;
+        background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+        box-shadow: 0 12px 30px rgb(0 0 0 / 30%);
+        backdrop-filter: blur(18px);
+    }
+
+    body[data-spa-page] .app-shell .topbar-search-input {
+        width: 100%;
+        min-height: 44px;
+        color: var(--color-text);
+        background: var(--color-surface);
+    }
+
+    body[data-spa-page] .app-shell .page-content {
+        width: 100%;
+        padding: 16px 14px calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* Clean dark glass mobile bottom nav (never white in dark mode) */
+    body[data-spa-page]:not([data-overview-theme="light"]) .app-shell .sidebar .mobile-primary-nav {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 65;
+        display: grid !important;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        align-items: center;
+        gap: 2px;
+        padding: 6px 6px calc(8px + env(safe-area-inset-bottom, 0px));
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-bottom: 0;
+        border-radius: 18px 18px 0 0;
+        background: rgba(11, 18, 35, 0.94);
+        box-shadow: 0 -10px 32px rgba(0, 0, 0, 0.62);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        pointer-events: auto;
+        overflow: visible;
+    }
+
+    body[data-spa-page]:not([data-overview-theme="light"]) .app-shell .sidebar .mobile-primary-nav :is(a, .mobile-more-button) {
+        display: flex;
+        min-width: 0;
+        min-height: 52px;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 3px;
+        padding: 4px 2px;
+        border: 0;
+        border-radius: 12px;
+        color: #94a3b8;
+        background: transparent;
+        font-size: 0.66rem;
+        font-weight: 500;
+        line-height: 1.1;
+        text-decoration: none;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: color 180ms var(--rg-ease), background 180ms var(--rg-ease), transform 180ms var(--rg-ease);
+    }
+
+    body[data-spa-page]:not([data-overview-theme="light"]) .app-shell .sidebar .mobile-primary-nav a[aria-current="page"]:not(.mobile-nav-center) {
+        color: #7dd3fc;
+        background: rgba(56, 189, 248, 0.16);
+        font-weight: 600;
+    }
+
+    body[data-spa-page] .app-shell .sidebar .mobile-primary-nav .sidebar-nav-icon {
+        width: 21px;
+        height: 21px;
+    }
+
+    body[data-spa-page] .app-shell .sidebar .mobile-primary-nav a.mobile-nav-center {
+        min-height: 56px;
+        margin-top: -12px;
+        border: 1px solid rgba(147, 197, 253, 0.55);
+        border-radius: 16px;
+        color: #ffffff !important;
+        font-weight: 600;
+        background: linear-gradient(135deg, #4b84ff, #3aa3ff 62%, #55c4ff) !important;
+        box-shadow: 0 10px 26px -6px rgba(56, 139, 255, 0.8);
+    }
+
+    body[data-spa-page] .app-shell .mobile-overflow-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 66;
+        display: block;
+        background: rgba(4, 8, 18, 0.72);
+        opacity: 0;
+        backdrop-filter: blur(8px);
+        pointer-events: auto;
+        transition: opacity 240ms var(--rg-ease);
+    }
+
+    body[data-spa-page] .app-shell .mobile-overflow-backdrop[hidden] {
+        display: none !important;
+    }
+
+    body[data-spa-page] .app-shell .mobile-overflow-backdrop.is-open {
+        opacity: 1;
+    }
+
+    body[data-spa-page]:not([data-overview-theme="light"]) .app-shell .sidebar .mobile-overflow-menu {
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 70;
+        display: flex !important;
+        width: 100%;
+        max-height: 82dvh;
+        flex-direction: column;
+        gap: 14px;
+        overflow-y: auto;
+        padding: 12px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-bottom: 0;
+        border-radius: 22px 22px 0 0;
+        background: rgba(13, 21, 38, 0.98);
+        box-shadow: 0 -20px 52px rgba(0, 0, 0, 0.78);
+        backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        pointer-events: auto;
+        transform: translateY(105%);
+        transition: transform 280ms var(--rg-ease);
+    }
+
+    body[data-spa-page] .app-shell .sidebar .mobile-overflow-menu[hidden] {
+        display: none !important;
+    }
+
+    body[data-spa-page] .app-shell .sidebar .mobile-overflow-menu.is-open {
+        transform: translateY(0);
+    }
+
+    body[data-spa-page] .app-shell .mobile-sheet-handle {
+        width: 40px;
+        height: 4px;
+        flex: 0 0 auto;
+        align-self: center;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.48);
+    }
+
+    body[data-spa-page] .app-shell .mobile-sheet-header {
+        display: flex;
+        min-height: 40px;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    body[data-spa-page]:not([data-overview-theme="light"]) .app-shell .mobile-sheet-header strong {
+        color: #f8fafc;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+
+    body[data-spa-page] .app-shell .mobile-sheet-close,
+    body[data-spa-page] .app-shell .mobile-sheet-logout {
+        min-width: 40px;
+        min-height: 44px;
+    }
+
+    body[data-spa-page] .app-shell .mobile-sheet-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    body[data-spa-page]:not([data-overview-theme="light"]) .app-shell .mobile-sheet-grid a {
+        display: flex;
+        min-height: 48px;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.055);
+        color: #e2e8f0;
+        font-size: 0.84rem;
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+    body[data-spa-page]:not([data-overview-theme="light"]) .app-shell .mobile-sheet-grid a[aria-current="page"] {
+        border-color: rgba(147, 197, 253, 0.5);
+        color: #ffffff;
+        background: linear-gradient(90deg, #4b84ff 0%, #3aa3ff 62%, #55c4ff 100%);
+        font-weight: 600;
+    }
+
+    body[data-spa-page] .app-shell .mobile-sheet-grid .sidebar-nav-icon {
+        width: 19px;
+        height: 19px;
+        flex: 0 0 auto;
+    }
+
+    body[data-spa-page]:not([data-overview-theme="light"]) .app-shell :is(.mobile-sheet-close, .mobile-sheet-language) {
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        border-radius: 12px;
+        color: #e2e8f0;
+        background: rgba(255, 255, 255, 0.07);
+    }
+
+    body[data-spa-page] .app-shell .mobile-sheet-language {
+        display: flex;
+        min-height: 46px;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 0.86rem;
+        font-weight: 500;
+    }
+
+    body[data-spa-page]:not([data-overview-theme="light"]) .app-shell .mobile-sheet-logout {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: 1px solid rgba(244, 63, 94, 0.44);
+        border-radius: 12px;
+        background: rgba(244, 63, 94, 0.16);
+        color: #fda4af;
+        font-size: 0.86rem;
+        font-weight: 600;
+    }
+
+    body[data-spa-page] .app-shell .mobile-sheet-logout .sidebar-nav-icon {
+        width: 19px;
+        height: 19px;
+    }
+
+    /* Clean mobile topbar: hide extra search toggle & language pill (language is in More sheet) so nothing overlaps */
+    body[data-spa-page] .app-shell .topbar-search-toggle,
+    body[data-spa-page] .app-shell .topbar-language {
+        display: none !important;
+    }
+
+    body[data-spa-page] .app-shell .topbar-actions {
+        gap: 8px !important;
+    }
+
+    body[data-spa-page] .app-shell .topbar .button-quiet {
+        width: 38px !important;
+        min-width: 38px !important;
+        height: 38px !important;
+        min-height: 38px !important;
+    }
+
+    /* Users page mobile action buttons side-by-side */
+    body[data-spa-page="users"] .users-actions-row {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+        gap: 10px;
+    }
+
+    body[data-spa-page="users"] .users-actions-row > button {
+        width: 100%;
+        justify-content: center;
+    }
+
+    body[data-spa-page] .app-shell .table-wrap {
+        overflow: visible;
+    }
+
+    body[data-spa-page] table:is(.data-table, .enrollment-table) {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        border: 0;
+        border-collapse: separate;
+    }
+
+    body[data-spa-page] table:is(.data-table, .enrollment-table) thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        clip-path: inset(50%);
+    }
+
+    body[data-spa-page] table:is(.data-table, .enrollment-table) tbody {
+        display: grid;
+        gap: 12px;
+    }
+
+    /* Dark glass mobile cards (fixes white card with white text bug!) */
+    body[data-spa-page]:not([data-overview-theme="light"]) table:is(.data-table, .enrollment-table) tbody tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 12px;
+        min-width: 0;
+        padding: 15px;
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 16px;
+        background: rgba(24, 34, 54, 0.78);
+        box-shadow: 0 14px 30px -16px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+        color: #f8fafc;
+        overflow-wrap: anywhere;
+    }
+
+    body[data-spa-page] table:is(.data-table, .enrollment-table) tbody td {
+        display: flex;
+        min-width: 0;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        padding: 0 !important;
+        border: 0 !important;
+        text-align: left !important;
+        overflow-wrap: anywhere;
+    }
+
+    body[data-spa-page]:not([data-overview-theme="light"]) table:is(.data-table, .enrollment-table) tbody td {
+        color: #e2e8f0;
+    }
+
+    /* Flush-left identity row inside mobile cards */
+    body[data-spa-page] table:is(.data-table, .enrollment-table) tbody td:first-child {
+        grid-column: 1 / -1;
+        padding-bottom: 10px !important;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.16) !important;
+    }
+
+    body[data-spa-page] table:is(.data-table, .enrollment-table) tbody td:first-child :is(.student-cell, .face-roster-identity, .live-recent-name, .users-identity) {
+        width: 100%;
+        justify-content: flex-start !important;
+        text-align: left !important;
+    }
+
+    body[data-spa-page] table:is(.data-table, .enrollment-table) tbody td[data-actions="true"] {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 8px;
+        padding-top: 10px !important;
+        border-top: 1px solid rgba(148, 163, 184, 0.16) !important;
+    }
+
+    body[data-spa-page] table:is(.data-table, .enrollment-table) tbody td[data-actions="true"] :is(button, a) {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    body[data-spa-page]:not([data-overview-theme="light"]) table:is(.data-table, .enrollment-table) tbody td:not(:first-child):not([colspan]):not([data-actions="true"])[data-label]::before {
+        content: attr(data-label);
+        color: #93a4be;
+        font-size: 0.64rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    body[data-spa-page] table:is(.data-table, .enrollment-table) tbody td[colspan] {
+        grid-column: 1 / -1;
+    }
+
+    body[data-spa-page] .app-shell .topbar-notifications {
+        position: relative;
+    }
+
+    body[data-spa-page] .app-shell .topbar-notification-badge:not([hidden]) {
+        position: absolute;
+        top: 3px;
+        right: 3px;
+        display: grid;
+        min-width: 16px;
+        height: 16px;
+        place-items: center;
+        padding: 0 3px;
+        border: 1px solid var(--color-background);
+        border-radius: 999px;
+        color: #ffffff;
+        background: #f43f5e;
+        font-size: 0.56rem;
+        font-weight: 700;
+    }
+
+    body[data-spa-page] dialog.modal {
+        position: fixed;
+        inset: auto 0 0;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 88dvh;
+        margin: 0 !important;
+        padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)) !important;
+        border: 1px solid rgb(148 163 184 / 24%);
+        border-bottom: 0;
+        border-radius: 22px 22px 0 0 !important;
+        animation: rgSheetSlideUp 280ms var(--rg-ease) both;
+    }
+
+    body[data-spa-page] dialog.modal[open] {
+        display: block;
+    }
+
+    body[data-spa-page] dialog.modal::before {
+        content: "";
+        display: block;
+        width: 40px;
+        height: 4px;
+        margin: 0 auto 12px;
+        border-radius: 999px;
+        background: rgb(148 163 184 / 48%);
+    }
+
+    body[data-spa-page] dialog.modal :is(.form-stack, form) {
+        max-height: calc(88dvh - 60px - env(safe-area-inset-bottom, 0px));
+        overflow-y: auto;
+    }
+
+    body[data-spa-page] dialog.modal .modal-footer {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        padding: 12px 0 0;
+        background: inherit;
+    }
+
+    body[data-spa-page] .toast-region {
+        top: calc(66px + env(safe-area-inset-top, 0px)) !important;
+        right: 12px !important;
+        left: 12px !important;
+        width: auto !important;
+        align-items: center;
+    }
+
+    body[data-spa-page] .toast {
+        width: 100%;
+        max-width: 420px;
+        animation: rgToastDrop 260ms var(--rg-ease) both;
+    }
+}
+
+@media (max-width: 390px) {
+    body[data-spa-page] .app-shell .topbar-language {
+        display: none;
+    }
+}
+
+@media (max-width: 767px) {
+    body[data-spa-page][data-overview-theme="light"] .app-shell .sidebar .mobile-primary-nav {
+        border-color: rgb(15 23 42 / 10%);
+        background: rgb(255 255 255 / 92%);
+        box-shadow: 0 -8px 24px rgb(15 23 42 / 12%);
+    }
+
+    body[data-spa-page][data-overview-theme="light"] .app-shell .sidebar .mobile-primary-nav :is(a, .mobile-more-button) {
+        color: #64748b;
+    }
+
+    body[data-spa-page][data-overview-theme="light"] .app-shell .sidebar .mobile-overflow-menu {
+        border-color: rgb(15 23 42 / 12%);
+        background: rgb(255 255 255 / 96%);
+    }
+
+    body[data-spa-page][data-overview-theme="light"] .app-shell .mobile-sheet-grid a {
+        color: #334155;
+        border-color: rgb(15 23 42 / 12%);
+    }
+
+    body[data-spa-page][data-overview-theme="light"] table:is(.data-table, .enrollment-table) tbody tr {
+        border-color: var(--color-border);
+        background: color-mix(in srgb, var(--color-surface-raised) 95%, transparent);
+        box-shadow: var(--shadow-card);
+    }
+
+    body[data-spa-page][data-overview-theme="light"] table:is(.data-table, .enrollment-table) tbody td:not(:first-child):not([colspan]):not([data-actions="true"])[data-label]::before {
+        color: #64748b;
+    }
+}
